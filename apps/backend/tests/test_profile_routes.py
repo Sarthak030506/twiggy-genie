@@ -60,6 +60,14 @@ async def test_null_budget_clears_it_and_a_missing_one_does_not(client: AsyncCli
     assert with_null.json()["budget"] is None
 
 
+async def test_largest_budget_is_saved(client: AsyncClient) -> None:
+    headers = await sign_up(client)
+
+    response = await client.patch("/api/profile", headers=headers, json={"budget": 2_147_483_647})
+
+    assert response.json()["budget"] == 2_147_483_647
+
+
 async def test_no_token_gives_401(client: AsyncClient) -> None:
     assert (await client.get("/api/profile")).status_code == 401
     assert (await client.patch("/api/profile", json={"diet": "jain"})).status_code == 401
@@ -75,7 +83,10 @@ async def test_no_token_gives_401(client: AsyncClient) -> None:
         {"address": None},
         {"address": {"street": "Flat 9"}},  # an Address must be sent whole
         {"address": SIGNUP["address"] | {"area": "Powai"}},  # an Area in Mumbai
+        {"address": SIGNUP["address"] | {"street": ""}},
+        {"address": SIGNUP["address"] | {"street": "Flat\x00 4"}},
         {"budget": -1},
+        {"budget": 2_147_483_648},  # one more than the column can hold
     ],
 )
 async def test_bad_update_gives_422_and_changes_nothing(client: AsyncClient, body: dict) -> None:

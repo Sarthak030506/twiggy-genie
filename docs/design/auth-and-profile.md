@@ -124,4 +124,5 @@ Inspector once `/mcp` exists.
 - **An Area far from the Restaurants ruins every ETA.** Each city's Restaurants spread about 9 to
   12 km from their middle, so an Area should sit well inside that.
 - **A value can pass the request shape and still be refused by Postgres.** A Budget above 2,147,483,647
-  or a NUL character in the street gives a 500, not a 422. Found while building; not fixed yet.
+  or a NUL character in the street gave a 500. The request shapes now refuse both with a 422, so a new
+  text or number field needs the same limits.

@@ -77,6 +77,20 @@ async def test_failed_login_gives_one_message(client: AsyncClient) -> None:
     assert wrong_email.json() == wrong_password.json()
 
 
+async def test_spaces_around_the_email_are_ignored(client: AsyncClient) -> None:
+    await sign_up(client, email=" asha@example.com ")
+
+    response = await client.post("/api/auth/login", json=LOGIN | {"email": " asha@example.com "})
+
+    assert response.status_code == 200
+
+
+async def test_login_with_a_nul_character_gives_422(client: AsyncClient) -> None:
+    response = await client.post("/api/auth/login", json=LOGIN | {"email": "asha\x00@example.com"})
+
+    assert response.status_code == 422
+
+
 async def test_repeated_email_gives_409(client: AsyncClient) -> None:
     await sign_up(client)
 
@@ -94,6 +108,9 @@ async def test_repeated_email_gives_409(client: AsyncClient) -> None:
         {"allergens": ["peanuts"]},
         {"address": SIGNUP["address"] | {"area": "Bandra West"}},  # an Area in Mumbai
         {"address": SIGNUP["address"] | {"lat": 12.9}},  # coordinates are never accepted
+        {"address": SIGNUP["address"] | {"street": "   "}},
+        {"address": SIGNUP["address"] | {"street": "Flat\x00 4"}},
+        {"budget": 2_147_483_648},  # one more than the column can hold
     ],
 )
 async def test_signup_with_a_bad_value_gives_422(client: AsyncClient, changes: dict) -> None:

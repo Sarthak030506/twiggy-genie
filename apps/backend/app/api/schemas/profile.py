@@ -1,8 +1,8 @@
 """Request and response shapes for the Profile."""
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel
 
-from app.api.schemas.auth import AddressIn, Allergen, Diet
+from app.api.schemas.auth import AddressIn, Allergen, Budget, Diet
 
 
 class ProfileUpdateIn(BaseModel, extra="forbid"):
@@ -13,7 +13,7 @@ class ProfileUpdateIn(BaseModel, extra="forbid"):
     address: AddressIn = None
     diet: Diet = None
     allergens: list[Allergen] = None
-    budget: int | None = Field(default=None, ge=0)
+    budget: Budget | None = None
 
 
 class AddressOut(BaseModel, from_attributes=True):  # can be built from an Address row

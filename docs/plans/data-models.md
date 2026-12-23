@@ -143,21 +143,47 @@ marked `(head)`. The commands are below.
 
 **Blocked by:** step 6
 
+### ✅ 8. Switch to async SQLAlchemy with asyncpg
+
+**Proves:** the eleven tables and the migration work through `asyncpg` on Windows, with the models and
+the migration file unchanged.
+
+**Files**
+- modify `apps/backend/pyproject.toml`, `apps/backend/uv.lock`: remove `psycopg[binary]`; add `asyncpg`
+  and `sqlalchemy[asyncio]>=2.1`, which adds `greenlet`; dev: `anyio`, which runs the async tests
+- modify `apps/backend/alembic/env.py`, `.env.example`
+- modify `apps/backend/tests/conftest.py`, `apps/backend/tests/test_migration.py`,
+  `apps/backend/tests/test_catalogue_models.py`, `apps/backend/tests/test_customer_models.py`,
+  `apps/backend/tests/test_ordering_models.py`
+
+**Build:** `env.py` opens an async engine and runs the migration through `run_sync`. The `engine` and
+`session` fixtures become async, and so does every test that uses them. Tests that read attributes after
+`expire_all()` use `refresh()` instead, as the Design Record's trap says. No assertion is weakened. See
+Design Record decision 9.
+
+**Verify:**
+- the check, with the same 22 tests.
+- `alembic upgrade head`, `current` and `check` against a throwaway Postgres.
+- `git diff` shows no change under `app/models/` or `alembic/versions/`.
+
+**Blocked by:** step 6. It does not depend on step 7, and step 7 does not wait for it.
+
 ---
 
 ## A person must run
 
 - [x] Approve the `alembic revision` command: during step 6
 - [ ] Put the Neon dev database URL in `apps/backend/.env` as `DATABASE_URL=...`, using the direct
-      connection string (the host without `-pooler`): after step 6
+      connection string (the host without `-pooler`), edited as `.env.example` shows: after step 6
 - [ ] `uv run --directory apps/backend alembic upgrade head`: after step 6
 - [ ] `uv run --directory apps/backend alembic current`, which should print the revision and `(head)`
+- [x] Approve step 8, the switch to async: before it is built
 
 ## Not in this plan
 
 - **Seed script:** the next slice. Step 6 loads the dataset only as a check.
 - **The app's own database connection and sessions** (`app/core/`): the seed slice, the first code to
-  need them.
+  need them. They are async from the start.
 - **Signup, login, Bearer Token lookup and `POST /api/eval/token`:** the auth slice.
 - **Preset areas and default city locations:** the auth and Profile slice.
 - **Search, Cart, Order Preview, Order and Guardrail rules:** the commerce and order slices.

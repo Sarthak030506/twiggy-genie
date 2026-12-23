@@ -1,6 +1,6 @@
 import pytest
 from sqlalchemy.exc import IntegrityError
-from sqlalchemy.orm import Session
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models import Dish, Restaurant
 
@@ -38,14 +38,14 @@ def make_dish(**changes) -> Dish:
     return Dish(**(fields | changes))
 
 
-def test_dish_keeps_spice_level_zero_and_allergens(session: Session) -> None:
+async def test_dish_keeps_spice_level_zero_and_allergens(session: AsyncSession) -> None:
     session.add(make_restaurant())
-    session.flush()
+    await session.flush()
     session.add(make_dish(spice_level=0, allergens=["dairy", "tree_nut"]))
-    session.flush()
+    await session.flush()
     session.expire_all()  # forget the objects in memory, so the next read comes from Postgres
 
-    dish = session.get_one(Dish, "D0001")
+    dish = await session.get_one(Dish, "D0001")
 
     assert dish.spice_level == 0
     assert dish.allergens == ["dairy", "tree_nut"]
@@ -59,12 +59,12 @@ def test_dish_keeps_spice_level_zero_and_allergens(session: Session) -> None:
         ({"restaurant_id": "R999"}, "fk_dishes_restaurant_id"),
     ],
 )
-def test_dish_with_unknown_value_is_refused(
-    session: Session, changes: dict, constraint: str
+async def test_dish_with_unknown_value_is_refused(
+    session: AsyncSession, changes: dict, constraint: str
 ) -> None:
     session.add(make_restaurant())
-    session.flush()
+    await session.flush()
     session.add(make_dish(**changes))
 
     with pytest.raises(IntegrityError, match=constraint):
-        session.flush()
+        await session.flush()

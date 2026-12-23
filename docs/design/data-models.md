@@ -21,7 +21,7 @@ Related ADRs: `0001` (decisions 2 and 3), `0002` (decision 5), `0003` (decision 
 | 6 | Order Status is not stored. An Order holds `placed_at` and `cancelled_at`. | `docs/DECISIONS.md` derives status from time. A stored copy could disagree with it and would need a background job. |
 | 7 | An Order Item copies the Dish's name and unit price. | A later price change must not rewrite a past Order. |
 | 8 | Diet, `veg_type` and Allergens are text with `CHECK` constraints. | A typo such as `peanuts` would otherwise be stored happily and never match a Dish, so the Allergen Guardrail would let peanuts through. Postgres enum types do the same job but are awkward to change in a migration. |
-| 9 | Synchronous SQLAlchemy with `psycopg`. | Easier to read and explain than async, and the load is small. |
+| 9 | ~~Synchronous SQLAlchemy with `psycopg`.~~ **Reversed 24 Dec 2026:** async SQLAlchemy (`AsyncSession`) with `asyncpg` for all database code. `psycopg` is removed. Alembic runs its synchronous code over the same driver through `run_sync`. | ~~Easier to read and explain than async, and the load is small.~~ The author wants async, so one request waiting on the database does not hold up the others, and chose `asyncpg` for it. The app, Alembic and the tests share one driver, and it works on Windows' default event loop. The cost is that Neon's URL must be edited by hand: see Traps. |
 
 ## 1. Tables
 
@@ -95,3 +95,13 @@ Neon: a person applies it there.
   name never identifies a Dish.
 - **A test that commits leaks its rows.** The `session` fixture undoes a test by rolling back, so a
   committed row stays for every later test. Tests of code that commits need a changed fixture.
+- **Neon's connection string does not work as copied.** `asyncpg` refuses `sslmode` and
+  `channel_binding` with a `TypeError`. Start the URL with `postgresql+asyncpg://` and replace
+  everything after the `?` with `ssl=require`.
+- **Use Neon's direct host, not the `-pooler` one.** `asyncpg` prepares its statements, and a pooler
+  that shares connections between transactions can break that.
+- **An `asyncpg` connection belongs to the event loop that opened it.** The tests share one engine, so
+  `anyio_backend` in `conftest.py` has session scope to keep one loop for the whole run.
+- **An expired object cannot reload itself in async code.** After `expire_all()`, or after a commit
+  with the default settings, reading an attribute raises `MissingGreenlet`. Use
+  `await session.refresh(row)`, and create sessions with `expire_on_commit=False`.

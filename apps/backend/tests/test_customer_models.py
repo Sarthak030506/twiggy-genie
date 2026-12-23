@@ -1,20 +1,20 @@
 import pytest
 from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
-from sqlalchemy.orm import Session
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models import Address, Customer, Profile
 
 
-def add_customer_with_address(session: Session) -> tuple[Customer, Address]:
+async def add_customer_with_address(session: AsyncSession) -> tuple[Customer, Address]:
     customer = Customer()
     session.add(customer)
-    session.flush()  # the Customer row must exist before the Address points to it
+    await session.flush()  # the Customer row must exist before the Address points to it
     address = Address(
         customer_id=customer.id, city="Bengaluru", text="12 MG Road", lat=12.975, lng=77.606
     )
     session.add(address)
-    session.flush()
+    await session.flush()
     return customer, address
 
 
@@ -29,28 +29,27 @@ def make_profile(customer: Customer, address: Address, **changes) -> Profile:
     return Profile(**(fields | changes))
 
 
-def test_many_customers_can_have_no_email(session: Session) -> None:
+async def test_many_customers_can_have_no_email(session: AsyncSession) -> None:
     session.add_all([Customer(), Customer()])
-    session.flush()
+    await session.flush()
 
     without_email = select(func.count()).select_from(Customer).where(Customer.email.is_(None))
-    assert session.scalar(without_email) == 2
+    assert await session.scalar(without_email) == 2
 
 
-def test_repeated_email_is_refused(session: Session) -> None:
+async def test_repeated_email_is_refused(session: AsyncSession) -> None:
     session.add_all([Customer(email="a@example.com"), Customer(email="a@example.com")])
 
     with pytest.raises(IntegrityError, match="uq_customers_email"):
-        session.flush()
+        await session.flush()
 
 
-def test_blank_budget_is_accepted(session: Session) -> None:
-    customer, address = add_customer_with_address(session)
-    session.add(make_profile(customer, address, budget=None))
-    session.flush()
-    session.expire_all()
-
-    profile = session.get_one(Profile, customer.id)
+async def test_blank_budget_is_accepted(session: AsyncSession) -> None:
+    customer, address = await add_customer_with_address(session)
+    profile = make_profile(customer, address, budget=None)
+    session.add(profile)
+    await session.flush()
+    await session.refresh(profile)  # read the row back from Postgres
 
     assert profile.budget is None
     assert profile.allergens == ["peanut"]
@@ -64,11 +63,11 @@ def test_blank_budget_is_accepted(session: Session) -> None:
         ({"budget": -1}, "ck_profiles_budget"),
     ],
 )
-def test_profile_with_bad_value_is_refused(
-    session: Session, changes: dict, constraint: str
+async def test_profile_with_bad_value_is_refused(
+    session: AsyncSession, changes: dict, constraint: str
 ) -> None:
-    customer, address = add_customer_with_address(session)
+    customer, address = await add_customer_with_address(session)
     session.add(make_profile(customer, address, **changes))
 
     with pytest.raises(IntegrityError, match=constraint):
-        session.flush()
+        await session.flush()

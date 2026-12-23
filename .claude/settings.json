@@ -1,0 +1,42 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(uv run --directory apps/backend pytest*)",
+      "Bash(uv run --directory apps/backend ruff*)",
+      "Bash(uv run --directory apps/backend python scripts/*)",
+      "Bash(uv sync*)",
+      "Bash(uv add*)",
+      "Bash(uv lock*)",
+      "Bash(npm run lint*)",
+      "Bash(npm run build*)",
+      "Bash(npm run test*)",
+      "Bash(git status*)",
+      "Bash(git diff*)",
+      "Bash(git log*)",
+      "Bash(git show*)",
+      "Bash(git branch*)"
+    ],
+    "ask": [
+      "Bash(git push*)",
+      "Bash(git merge*)",
+      "Bash(gh pr create*)",
+      "Bash(uv run --directory apps/backend alembic revision*)",
+      "Bash(uv run --directory apps/backend alembic upgrade*)"
+    ],
+    "deny": [
+      "Read(./.env)",
+      "Read(./**/.env)",
+      "Bash(uv run --directory apps/backend alembic downgrade*)",
+      "Bash(psql*)",
+      "Bash(railway *)",
+      "Bash(northflank *)",
+      "Bash(vercel *)",
+      "Bash(docker push*)",
+      "Bash(git push*--force*)",
+      "Bash(git push*-f *)",
+      "Bash(git reset*--hard*)",
+      "Bash(git rebase*)",
+      "Bash(git add -f*)"
+    ]
+  }
+}

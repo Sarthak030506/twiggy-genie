@@ -93,3 +93,5 @@ Neon: a person applies it there.
   a hand-written migration.
 - **Dish names repeat inside a Restaurant.** `R001` sells two `Rava Upma` at different prices, so a
   name never identifies a Dish.
+- **A test that commits leaks its rows.** The `session` fixture undoes a test by rolling back, so a
+  committed row stays for every later test. Tests of code that commits need a changed fixture.

@@ -11,7 +11,7 @@ commit. Nothing is pushed.
 
 ## Steps
 
-### 1. Commit the agreed docs
+### ✅ 1. Commit the agreed docs
 
 **Proves:** the design is in git history before any code that follows it.
 
@@ -27,7 +27,7 @@ commit. Nothing is pushed.
 
 **Blocked by:** none
 
-### 2. Add Restaurant and Dish, tested on a throwaway Postgres
+### ✅ 2. Add Restaurant and Dish, tested on a throwaway Postgres
 
 **Proves:** a test can write to a real Postgres that disappears afterwards, and a Dish with an unknown
 Allergen is refused.
@@ -49,7 +49,7 @@ an unknown Allergen and an unknown Restaurant are each refused.
 
 **Blocked by:** step 1
 
-### 3. Add Customer, Address, Profile and Bearer Token
+### ✅ 3. Add Customer, Address, Profile and Bearer Token
 
 **Proves:** an Eval Token Customer can exist without an email, and a Profile cannot hold an unknown
 Diet or Allergen.
@@ -67,7 +67,7 @@ accepted.
 
 **Blocked by:** step 2
 
-### 4. Add Cart, Order Preview and Order
+### ✅ 4. Add Cart, Order Preview and Order
 
 **Proves:** the database refuses a second Cart for a Customer and a second Order from one Confirmation
 ID.
@@ -86,7 +86,7 @@ Previews, Orders and Addresses all require a Customer.
 
 **Blocked by:** step 3
 
-### 5. Set up Alembic
+### ✅ 5. Set up Alembic
 
 **Proves:** Alembic finds all eleven tables, and stops with a clear message when `DATABASE_URL` is
 empty.
@@ -106,7 +106,7 @@ with `DATABASE_URL` from the app settings. `alembic.ini` holds no URL.
 
 **Blocked by:** step 4
 
-### 6. Generate the first migration and test it
+### ✅ 6. Generate the first migration and test it
 
 **Proves:** the migration file builds exactly the tables the models describe, and the whole dataset
 fits in them.
@@ -147,7 +147,7 @@ marked `(head)`. The commands are below.
 
 ## A person must run
 
-- [ ] Approve the `alembic revision` command: during step 6
+- [x] Approve the `alembic revision` command: during step 6
 - [ ] Put the Neon dev database URL in `apps/backend/.env` as `DATABASE_URL=...`, using the direct
       connection string (the host without `-pooler`): after step 6
 - [ ] `uv run --directory apps/backend alembic upgrade head`: after step 6

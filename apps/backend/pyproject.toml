@@ -3,6 +3,7 @@ name = "twiggy-backend"
 version = "0.1.0"
 requires-python = ">=3.12"
 dependencies = [
+    "alembic>=1.20.1",
     "fastapi>=0.168.4",
     "psycopg[binary]>=3.3.11",
     "pydantic-settings>=2.16.4",
@@ -28,3 +29,7 @@ target-version = "py312"
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP"]
+
+[tool.ruff.lint.isort]
+# Our alembic/ folder has the same name as the package, so say which one an import means.
+known-third-party = ["alembic"]

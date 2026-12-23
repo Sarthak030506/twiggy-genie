@@ -130,7 +130,7 @@ from the models.
 
 **Blocked by:** step 5
 
-### 7. Apply the migration to Neon
+### ✅ 7. Apply the migration to Neon
 
 **Proves:** the tables exist on Neon.
 
@@ -173,10 +173,10 @@ Design Record decision 9.
 ## A person must run
 
 - [x] Approve the `alembic revision` command: during step 6
-- [ ] Put the Neon dev database URL in `apps/backend/.env` as `DATABASE_URL=...`, using the direct
+- [x] Put the Neon dev database URL in `apps/backend/.env` as `DATABASE_URL=...`, using the direct
       connection string (the host without `-pooler`), edited as `.env.example` shows: after step 6
-- [ ] `uv run --directory apps/backend alembic upgrade head`: after step 6
-- [ ] `uv run --directory apps/backend alembic current`, which should print the revision and `(head)`
+- [x] `uv run --directory apps/backend alembic upgrade head`: after step 6
+- [x] `uv run --directory apps/backend alembic current`, which should print the revision and `(head)`
 - [x] Approve step 8, the switch to async: before it is built
 
 ## Not in this plan

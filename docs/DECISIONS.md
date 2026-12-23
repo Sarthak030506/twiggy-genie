@@ -49,6 +49,7 @@ Model name, base URL and API key live in environment variables, so changing mode
 ### Users and data
 
 - Users are customers only. Restaurants and dishes are seeded data; there is no vendor side.
+- The seed script is run by hand, once per database. Running it again overwrites each restaurant and dish with the values from the files, so a value changed by accident is put right. Past orders keep their own copy of name and price.
 - The user id comes only from the bearer token. No endpoint or MCP tool accepts a user id.
 - Profile: city, address (preset areas with fixed coordinates), diet, allergens, default budget.
 - Eval users have only a city, so each city has a default coordinate for ETA.

@@ -137,11 +137,3 @@ async def test_an_area_that_is_not_preset_is_accepted(client: AsyncClient) -> No
 
     assert profile["address"]["text"] == "Flat 1, Manibag"
     assert (profile["address"]["lat"], profile["address"]["lng"]) == (18.5116, 73.8745)
-
-
-async def test_areas_are_listed_by_city(client: AsyncClient) -> None:
-    response = await client.get("/api/areas")
-
-    assert response.status_code == 200
-    assert len(response.json()) == 6
-    assert "Indiranagar" in response.json()["Bengaluru"]

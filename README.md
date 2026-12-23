@@ -52,7 +52,7 @@ Sign up. This returns a Bearer Token:
 curl -X POST http://localhost:8000/api/auth/signup -H "Content-Type: application/json" -d "{\"email\": \"asha@example.com\", \"password\": \"choose-your-own\", \"address\": {\"city\": \"Bengaluru\", \"area\": \"Indiranagar\", \"street\": \"Flat 4, 12th Main\"}, \"diet\": \"veg\", \"allergens\": [\"peanut\"], \"budget\": 500}"
 ```
 
-`allergens` must always be sent; use `[]` for none. `budget` is optional. `city` must be one of the six listed at http://localhost:8000/api/areas. `area` can be any neighbourhood: the ones listed there have their own coordinates, and any other is placed at the city's centre.
+`allergens` must always be sent; use `[]` for none. `budget` is optional. `city` must be Bengaluru, Mumbai, Delhi, Hyderabad, Pune or Chennai. `area` can be any neighbourhood: a few well-known ones have their own coordinates, and any other is placed at the city's centre.
 
 Log in. Each login returns a new Bearer Token:
 
@@ -99,7 +99,7 @@ To be added.
 | 23 Dec 2026 | Planning, stack research, repo skeleton, workflow skills and rules | Claude Code |
 | 24 Dec 2026 | Data models, first migration and their tests | Claude Code |
 | 24 Dec 2026 | Seed script, shared database engine and their tests | Claude Code |
-| 24 Dec 2026 | Signup, login, logout, Profile and Areas endpoints, and their tests | Claude Code |
+| 24 Dec 2026 | Signup, login, logout and Profile endpoints, and their tests | Claude Code |
 
 ## More
 

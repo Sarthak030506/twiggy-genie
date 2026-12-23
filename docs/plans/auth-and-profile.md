@@ -95,14 +95,14 @@ working; an unknown and an expired token find nobody; a token with a blank `expi
 
 **Blocked by:** step 4
 
-### ✅ 6. Add the auth and Areas endpoints
+### ✅ 6. Add the auth endpoints
 
 **Proves:** a caller can sign up, log in and log out over HTTP, and a bad token gets 401.
 
 **Files**
 - create `apps/backend/app/core/auth.py`
 - create `apps/backend/app/api/schemas/auth.py`
-- create `apps/backend/app/api/routes/auth.py`, `apps/backend/app/api/routes/areas.py`
+- create `apps/backend/app/api/routes/auth.py`
 - modify `apps/backend/app/main.py`
 - modify `apps/backend/pyproject.toml`, `apps/backend/uv.lock`: add `email-validator`
 - modify `apps/backend/tests/conftest.py`: an HTTP client that uses the test's session

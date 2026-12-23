@@ -2,14 +2,13 @@
 
 from fastapi import FastAPI
 
-from app.api.routes import areas, auth, profile
+from app.api.routes import auth, profile
 from app.core.settings import get_settings
 
 settings = get_settings()
 
 app = FastAPI(title=settings.app_name)
 app.include_router(auth.router)
-app.include_router(areas.router)
 app.include_router(profile.router)
 
 

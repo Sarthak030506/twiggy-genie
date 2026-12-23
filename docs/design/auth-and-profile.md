@@ -38,7 +38,6 @@ contract.
 | `POST /api/auth/logout` | yes | deletes the token it was called with |
 | `GET /api/profile` | yes | returns the Profile with its current Address |
 | `PATCH /api/profile` | yes | changes the fields that were sent |
-| `GET /api/areas` | no | lists each city's preset Areas, as suggestions for the signup form |
 
 A missing, unknown or expired token gives 401. An email already in use gives 409. A bad value, such as
 a city that is not on our list, gives 422.

@@ -1,6 +1,7 @@
 """A throwaway Postgres for the test run. It never reads DATABASE_URL, so it cannot touch Neon."""
 
 from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 from pathlib import Path
 
 import pixeltable_pgserver
@@ -41,8 +42,21 @@ async def engine(tmp_path_factory: pytest.TempPathFactory) -> AsyncIterator[Asyn
     server.cleanup()
 
 
+@asynccontextmanager
+async def undone_session(engine: AsyncEngine) -> AsyncIterator[AsyncSession]:
+    """A session whose commits are undone when the block ends."""
+    async with engine.connect() as connection:
+        outer = await connection.begin()
+        # With create_savepoint, commit() and rollback() inside the session only reach a savepoint.
+        # The outer transaction stays open, so rolling it back undoes everything.
+        async with AsyncSession(
+            connection, expire_on_commit=False, join_transaction_mode="create_savepoint"
+        ) as session:
+            yield session
+        await outer.rollback()
+
+
 @pytest.fixture
 async def session(engine: AsyncEngine) -> AsyncIterator[AsyncSession]:
-    # Tests flush but never commit. Closing the session rolls everything back.
-    async with AsyncSession(engine) as session:
+    async with undone_session(engine) as session:
         yield session

@@ -1,9 +1,13 @@
 from collections.abc import Iterator
 
 import pytest
+from sqlalchemy import func, select
+from sqlalchemy.ext.asyncio import AsyncEngine
 
 from app.core import database
 from app.core.settings import Settings
+from app.models import Customer
+from tests.conftest import undone_session
 
 
 @pytest.fixture(autouse=True)
@@ -32,3 +36,15 @@ def test_every_call_returns_the_same_engine(monkeypatch: pytest.MonkeyPatch) -> 
     use_database_url(monkeypatch, "postgresql+asyncpg://user:password@example.invalid/db")
 
     assert database.get_engine() is database.get_engine()
+
+
+async def test_a_commit_in_one_test_is_gone_in_the_next(engine: AsyncEngine) -> None:
+    count = select(func.count()).select_from(Customer)
+
+    async with undone_session(engine) as session:
+        session.add(Customer())
+        await session.commit()
+        assert await session.scalar(count) == 1
+
+    async with undone_session(engine) as session:
+        assert await session.scalar(count) == 0

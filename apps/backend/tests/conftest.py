@@ -8,8 +8,12 @@ import pixeltable_pgserver
 import pytest
 from alembic import command
 from alembic.config import Config
+from httpx import ASGITransport, AsyncClient
 from sqlalchemy import Connection
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, create_async_engine
+
+from app.core.database import get_session
+from app.main import app
 
 ALEMBIC_INI = Path(__file__).parents[1] / "alembic.ini"
 
@@ -60,3 +64,12 @@ async def undone_session(engine: AsyncEngine) -> AsyncIterator[AsyncSession]:
 async def session(engine: AsyncEngine) -> AsyncIterator[AsyncSession]:
     async with undone_session(engine) as session:
         yield session
+
+
+@pytest.fixture
+async def client(session: AsyncSession) -> AsyncIterator[AsyncClient]:
+    """Calls the app directly, with no server. Every request uses the test's own session."""
+    app.dependency_overrides[get_session] = lambda: session
+    async with AsyncClient(transport=ASGITransport(app), base_url="http://test") as client:
+        yield client
+    app.dependency_overrides.clear()

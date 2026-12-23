@@ -72,7 +72,7 @@ Places a plan most often goes wrong in this project:
   parameter is wrong.
 - **Time.** Confirmation ID expiry and the Simulator depend on the clock. Ask how the plan is tested
   without waiting.
-- **The data.** `spice_level` includes 0; `18:00-02:00` wraps midnight; six Descriptions carry
+- **The data.** `spice_level` includes 0; `18:00-02:00` wraps midnight; eight Descriptions carry
   injections; Eval Tokens have a city but no address. Ask what the plan does in each case it touches.
 - **Unattended until 31 Jan.** Anything that needs a background process, a manual restart, or a
   third-party free tier is a risk to the live link. Name it.

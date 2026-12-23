@@ -20,6 +20,9 @@ dist/
 .DS_Store
 Thumbs.db
 
+# Problem statement copied from the hackathon dashboard
+docs/raw_info.md
+
 # Claude Code local files
 .claude/settings.local.json
 

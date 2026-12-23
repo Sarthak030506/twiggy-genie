@@ -9,8 +9,11 @@ This file is a glossary and nothing else. Decisions live in `docs/DECISIONS.md`,
 **Customer**: A person who orders food. The only kind of user in the system.
 _Avoid_: vendor, admin, account, member
 
-**Profile**: A Customer's delivery address, Diet, Allergens and default Budget.
+**Profile**: A Customer's current Address, Diet, Allergens and default Budget.
 _Avoid_: preferences, settings
+
+**Address**: One delivery location belonging to a Customer: city, text and coordinates. It never changes once saved; moving means a new Address.
+_Avoid_: location, area
 
 **Genie**: Twiggy's own chat agent, which orders through the MCP Tools on a Customer's behalf.
 _Avoid_: bot, assistant, the agent
@@ -115,9 +118,11 @@ _Avoid_: red team, security test
 ## Relationships
 
 - One **Customer** has one **Profile** and many **Bearer Tokens**.
-- One **Customer** has at most one active **Cart**; a **Cart** holds **Cart Items** from one **Restaurant**.
+- One **Customer** has many **Addresses**; the **Profile** points to the current one.
+- One **Customer** has at most one **Cart**, emptied when an **Order** is placed; a **Cart** holds **Cart Items** from one **Restaurant**.
 - One **Cart** can produce many **Order Previews**; each has one **Confirmation ID**.
 - One **Confirmation ID** produces at most one **Order**.
+- An **Order Preview** and an **Order** each point to the **Address** they were made for.
 - One **Customer** has many **Orders** and many **Conversations**.
 
 ## Open terms: not yet decided

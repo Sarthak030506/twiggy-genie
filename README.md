@@ -40,6 +40,8 @@ uv run --directory apps/backend uvicorn app.main:app --reload
 
 The seed script can be run again at any time. It overwrites the Restaurants and Dishes and touches nothing else.
 
+With `make` installed there are shortcuts: `make migrate`, `make current`, `make seed`, `make run` and `make check`. Plain `make` lists them.
+
 Run the checks:
 
 ```

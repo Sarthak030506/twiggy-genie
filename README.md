@@ -42,6 +42,36 @@ The seed script can be run again at any time. It overwrites the Restaurants and 
 
 With `make` installed there are shortcuts: `make migrate`, `make current`, `make seed`, `make run` and `make check`. Plain `make` lists them.
 
+## Signing up and logging in
+
+With the app running, these commands work in Git Bash, CMD, macOS and Linux. In PowerShell, use the forms at http://localhost:8000/docs instead.
+
+Sign up. This returns a Bearer Token:
+
+```
+curl -X POST http://localhost:8000/api/auth/signup -H "Content-Type: application/json" -d "{\"email\": \"asha@example.com\", \"password\": \"choose-your-own\", \"address\": {\"city\": \"Bengaluru\", \"area\": \"Indiranagar\", \"street\": \"Flat 4, 12th Main\"}, \"diet\": \"veg\", \"allergens\": [\"peanut\"], \"budget\": 500}"
+```
+
+`allergens` must always be sent; use `[]` for none. `budget` is optional. The cities and their Areas are listed at http://localhost:8000/api/areas.
+
+Log in. Each login returns a new Bearer Token:
+
+```
+curl -X POST http://localhost:8000/api/auth/login -H "Content-Type: application/json" -d "{\"email\": \"asha@example.com\", \"password\": \"choose-your-own\"}"
+```
+
+Read your Profile, with your token in place of `YOUR_TOKEN`:
+
+```
+curl http://localhost:8000/api/profile -H "Authorization: Bearer YOUR_TOKEN"
+```
+
+An MCP Client will use the same kind of token: once `/mcp` exists, set its URL to `/mcp` on this server and add the header `Authorization: Bearer YOUR_TOKEN`. Log in separately for each MCP Client, because logging out ends only the token it was called with. A token lasts 30 days; after that, log in again for a new one.
+
+Known gaps: there is no password reset, no email verification and no limit on login attempts.
+
+## Checks
+
 Run the checks:
 
 ```

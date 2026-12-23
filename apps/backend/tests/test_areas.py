@@ -3,7 +3,7 @@ from statistics import mean
 
 import pytest
 
-from app.services.areas import AREAS, UnknownAreaError, find_coordinates
+from app.services.areas import AREAS, CITY_CENTRES, UnknownCityError, find_coordinates
 from scripts.seed import read_rows
 
 RESTAURANTS = read_rows("restaurants.json")
@@ -18,7 +18,7 @@ def distance_km(a: tuple[float, float], b: tuple[float, float]) -> float:
 
 
 def test_the_cities_are_those_in_the_dataset() -> None:
-    assert set(AREAS) == {row["city"] for row in RESTAURANTS}
+    assert set(AREAS) == set(CITY_CENTRES) == {row["city"] for row in RESTAURANTS}
 
 
 @pytest.mark.parametrize("city", AREAS)
@@ -26,21 +26,27 @@ def test_every_area_is_near_the_middle_of_its_citys_restaurants(city: str) -> No
     in_city = [row for row in RESTAURANTS if row["city"] == city]
     middle = (mean(row["lat"] for row in in_city), mean(row["lng"] for row in in_city))
 
+    assert distance_km(CITY_CENTRES[city], middle) < 0.1
     for area, coordinates in AREAS[city].items():
         assert distance_km(coordinates, middle) < 8, area
 
 
-def test_city_and_area_give_coordinates() -> None:
-    assert find_coordinates("Bengaluru", "Indiranagar") == (12.9784, 77.6408)
+@pytest.mark.parametrize("area", ["Indiranagar", "indiranagar"])
+def test_preset_area_gives_its_own_coordinates(area: str) -> None:
+    assert find_coordinates("Bengaluru", area) == (12.9784, 77.6408)
 
 
 @pytest.mark.parametrize(
     ("city", "area"),
     [
-        ("Atlantis", "Indiranagar"),
-        ("Mumbai", "Indiranagar"),  # a real Area, but in Bengaluru
+        ("Pune", "Manibag"),
+        ("Mumbai", "Indiranagar"),  # preset, but in Bengaluru
     ],
 )
-def test_unknown_city_or_area_is_refused(city: str, area: str) -> None:
-    with pytest.raises(UnknownAreaError):
-        find_coordinates(city, area)
+def test_any_other_area_gives_the_city_centre(city: str, area: str) -> None:
+    assert find_coordinates(city, area) == CITY_CENTRES[city]
+
+
+def test_unknown_city_is_refused() -> None:
+    with pytest.raises(UnknownCityError):
+        find_coordinates("Atlantis", "Indiranagar")

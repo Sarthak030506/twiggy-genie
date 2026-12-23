@@ -5,7 +5,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models import Address, Profile
-from app.services.areas import UnknownAreaError
+from app.services.areas import UnknownCityError
 from app.services.auth import find_customer_id
 from app.services.profile import get_profile, update_profile
 from tests.test_auth_service import sign_up_asha
@@ -69,13 +69,13 @@ async def test_changed_address_is_a_new_row(session: AsyncSession) -> None:
     assert profile["address_id"] == address.id
 
 
-async def test_update_with_an_unknown_area_changes_nothing(session: AsyncSession) -> None:
+async def test_update_with_an_unknown_city_changes_nothing(session: AsyncSession) -> None:
     customer_id = await new_customer(session)
     before = await stored(session, Profile)
 
-    with pytest.raises(UnknownAreaError):
+    with pytest.raises(UnknownCityError):
         await update_profile(
-            session, customer_id, {"diet": "jain", "address": NEW_ADDRESS | {"area": "Camp"}}
+            session, customer_id, {"diet": "jain", "address": NEW_ADDRESS | {"city": "Atlantis"}}
         )
     await session.commit()  # even a later commit has nothing to save
 

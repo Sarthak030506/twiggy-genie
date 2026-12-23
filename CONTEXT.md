@@ -15,7 +15,7 @@ _Avoid_: preferences, settings
 **Address**: One delivery location belonging to a Customer: city, text and coordinates. It never changes once saved; moving means a new Address.
 _Avoid_: location, area (an **Area** is only the neighbourhood)
 
-**Area**: A preset neighbourhood within a city, with fixed coordinates, such as Indiranagar in Bengaluru.
+**Area**: A neighbourhood within a city, such as Indiranagar in Bengaluru. A preset Area has its own coordinates; any other uses its city's centre.
 _Avoid_: zone, locality, location
 
 **Genie**: Twiggy's own chat agent, which orders through the MCP Tools on a Customer's behalf.

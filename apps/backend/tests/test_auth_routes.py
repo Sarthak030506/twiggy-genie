@@ -106,7 +106,8 @@ async def test_repeated_email_gives_409(client: AsyncClient) -> None:
         {"password": "7 chars"},
         {"diet": "vegan"},
         {"allergens": ["peanuts"]},
-        {"address": SIGNUP["address"] | {"area": "Bandra West"}},  # an Area in Mumbai
+        {"address": SIGNUP["address"] | {"city": "Atlantis"}},
+        {"address": SIGNUP["address"] | {"area": "  "}},
         {"address": SIGNUP["address"] | {"lat": 12.9}},  # coordinates are never accepted
         {"address": SIGNUP["address"] | {"street": "   "}},
         {"address": SIGNUP["address"] | {"street": "Flat\x00 4"}},
@@ -126,6 +127,16 @@ async def test_signup_without_allergens_gives_422(client: AsyncClient) -> None:
 
     assert response.status_code == 422
     assert response.json()["detail"][0]["loc"] == ["body", "allergens"]
+
+
+async def test_an_area_that_is_not_preset_is_accepted(client: AsyncClient) -> None:
+    address = {"city": "Pune", "area": "Manibag", "street": "Flat 1"}
+    headers = await sign_up(client, address=address)
+
+    profile = (await client.get("/api/profile", headers=headers)).json()
+
+    assert profile["address"]["text"] == "Flat 1, Manibag"
+    assert (profile["address"]["lat"], profile["address"]["lng"]) == (18.5116, 73.8745)
 
 
 async def test_areas_are_listed_by_city(client: AsyncClient) -> None:

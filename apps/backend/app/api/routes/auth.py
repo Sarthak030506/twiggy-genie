@@ -10,7 +10,7 @@ from app.api.schemas.auth import LoginIn, SignupIn, TokenOut
 from app.core.auth import bearer_header, get_customer_id
 from app.core.database import get_session
 from app.services import auth
-from app.services.areas import UnknownAreaError
+from app.services.areas import UnknownCityError
 
 router = APIRouter(prefix="/api/auth")
 
@@ -33,7 +33,7 @@ async def signup(
         )
     except auth.EmailTakenError:
         raise HTTPException(status_code=409, detail="This email is already in use") from None
-    except UnknownAreaError as error:
+    except UnknownCityError as error:
         raise HTTPException(status_code=422, detail=str(error)) from None
     return TokenOut(token=token)
 

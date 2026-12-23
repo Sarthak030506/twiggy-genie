@@ -16,7 +16,7 @@ earlier in `docs/DECISIONS.md` and `CLAUDE.md`.
 |---|---|---|
 | 1 | Signup takes everything in one request: email, password, Address, Diet, Allergens and an optional Budget. Customer, Address, Profile and Bearer Token are saved together or not at all. | If a Customer could exist without a Profile, the Allergen and Diet Guardrails would have nothing to check, and every service would need a "no Profile yet" case. Forgetting it once lets a peanut Dish through. The cost is a longer form. |
 | 2 | Allergens must be sent at signup, even as `[]`. | If the field were optional, a frontend bug that dropped it would silently record "no allergies". |
-| 3 | An Address is a city, an Area from a short preset list, and typed flat and street. The backend looks up the coordinates from the Area and never accepts them from the caller. | The ETA needs coordinates and there is no geocoding service. Accepting them from the caller would let anyone fake a shorter ETA. The cost is that ETA is measured from the Area's centre, not the house. |
+| 3 | An Address is a city, ~~an Area from a short preset list~~ any Area, and typed flat and street. **Changed 24 Dec 2026:** only the city must be on our list. An Area that is not preset uses its city's centre. The backend looks up the coordinates from the Area and never accepts them from the caller. | The ETA needs coordinates and there is no geocoding service. Accepting them from the caller would let anyone fake a shorter ETA. The cost is that ETA is measured from the Area's centre, not the house. Changed because the dataset gives cities but no Areas, so refusing a real one like Manibag in Pune was our own invention. The cost is a rougher ETA for an unlisted Area, and a misspelt one is not noticed. |
 | 4 | The Area's name is saved inside the Address text, not in its own column. | Nothing reads the Area after the coordinates are known, so a column would be a migration with no use. The cost is that an edit form cannot pre-select the old Area. |
 | 5 | A login's Bearer Token lasts 30 days. An Eval Token does not expire. | A leaked token stops working by itself. An expiring Eval Token could fail the organisers' tests for no gain. The cost is replacing the token in an MCP Client every 30 days. |
 | 6 | Each login creates its own Bearer Token, and logout deletes only the one it was called with. | Logging out of the website must not break Claude Desktop when it uses a token from a separate login. |
@@ -38,17 +38,17 @@ contract.
 | `POST /api/auth/logout` | yes | deletes the token it was called with |
 | `GET /api/profile` | yes | returns the Profile with its current Address |
 | `PATCH /api/profile` | yes | changes the fields that were sent |
-| `GET /api/areas` | no | lists each city's Areas, for the signup form |
+| `GET /api/areas` | no | lists each city's preset Areas, as suggestions for the signup form |
 
 A missing, unknown or expired token gives 401. An email already in use gives 409. A bad value, such as
-an Area that is not in that city, gives 422.
+a city that is not on our list, gives 422.
 
 ## 2. Request shapes
 
 ```python
 class AddressIn(BaseModel):
     city: str
-    area: str       # must be one of that city's Areas
+    area: str       # any neighbourhood (decision 3)
     street: str     # flat and street, typed by the Customer
 
 class SignupIn(BaseModel):
@@ -79,7 +79,7 @@ blank `expires_at` means the token never expires.
 |---|---|
 | `apps/backend/app/services/auth.py` | signup, login, logout and `find_customer_id` |
 | `apps/backend/app/services/profile.py` | reading and updating the Profile, adding an Address |
-| `apps/backend/app/services/areas.py` | the preset Areas and their coordinates |
+| `apps/backend/app/services/areas.py` | the preset Areas, each city's centre, and their coordinates |
 | `apps/backend/app/core/auth.py` | the FastAPI dependency: reads the header, calls the service, gives 401 |
 | `apps/backend/app/core/database.py` | gains one database session per request |
 | `apps/backend/app/api/routes/`, `app/api/schemas/` | the endpoints and shapes above, with no rules in them |

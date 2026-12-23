@@ -1,6 +1,6 @@
-"""The preset Areas. There is no geocoding service, so an Address gets its coordinates from here."""
+"""Where an Address gets its coordinates. There is no geocoding service, so they come from here."""
 
-# City -> Area -> (lat, lng). Approximate neighbourhood centres, good enough for an ETA.
+# The preset Areas: city -> Area -> (lat, lng). Approximate centres, good enough for an ETA.
 AREAS: dict[str, dict[str, tuple[float, float]]] = {
     "Bengaluru": {
         "Indiranagar": (12.9784, 77.6408),
@@ -41,12 +41,26 @@ AREAS: dict[str, dict[str, tuple[float, float]]] = {
 }
 
 
-class UnknownAreaError(Exception):
-    """The city is not one of ours, or the Area is not in that city."""
+# Used for an Area that is not listed above. The middle of the city's Restaurants in the dataset.
+CITY_CENTRES: dict[str, tuple[float, float]] = {
+    "Bengaluru": (12.9680, 77.5871),
+    "Mumbai": (19.0590, 72.8782),
+    "Delhi": (28.6225, 77.2146),
+    "Hyderabad": (17.3892, 78.4804),
+    "Pune": (18.5116, 73.8745),
+    "Chennai": (13.0689, 80.2747),
+}
+
+
+class UnknownCityError(Exception):
+    """The city is not one of the six in the dataset."""
 
 
 def find_coordinates(city: str, area: str) -> tuple[float, float]:
-    try:
-        return AREAS[city][area]
-    except KeyError:
-        raise UnknownAreaError(f"{area!r} is not an Area in {city!r}") from None
+    """A preset Area gives its own coordinates. Any other Area gives the city's centre."""
+    if city not in AREAS:
+        raise UnknownCityError(f"{city!r} is not one of our cities: {', '.join(AREAS)}")
+    for name, coordinates in AREAS[city].items():
+        if name.lower() == area.lower():  # typed by hand, so capitals do not matter
+            return coordinates
+    return CITY_CENTRES[city]

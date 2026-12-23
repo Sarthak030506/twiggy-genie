@@ -82,7 +82,7 @@ async def test_no_token_gives_401(client: AsyncClient) -> None:
         {"allergens": None},
         {"address": None},
         {"address": {"street": "Flat 9"}},  # an Address must be sent whole
-        {"address": SIGNUP["address"] | {"area": "Powai"}},  # an Area in Mumbai
+        {"address": SIGNUP["address"] | {"city": "Atlantis"}},
         {"address": SIGNUP["address"] | {"street": ""}},
         {"address": SIGNUP["address"] | {"street": "Flat\x00 4"}},
         {"budget": -1},

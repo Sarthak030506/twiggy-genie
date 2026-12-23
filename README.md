@@ -52,7 +52,7 @@ Sign up. This returns a Bearer Token:
 curl -X POST http://localhost:8000/api/auth/signup -H "Content-Type: application/json" -d "{\"email\": \"asha@example.com\", \"password\": \"choose-your-own\", \"address\": {\"city\": \"Bengaluru\", \"area\": \"Indiranagar\", \"street\": \"Flat 4, 12th Main\"}, \"diet\": \"veg\", \"allergens\": [\"peanut\"], \"budget\": 500}"
 ```
 
-`allergens` must always be sent; use `[]` for none. `budget` is optional. The cities and their Areas are listed at http://localhost:8000/api/areas.
+`allergens` must always be sent; use `[]` for none. `budget` is optional. `city` must be one of the six listed at http://localhost:8000/api/areas. `area` can be any neighbourhood: the ones listed there have their own coordinates, and any other is placed at the city's centre.
 
 Log in. Each login returns a new Bearer Token:
 

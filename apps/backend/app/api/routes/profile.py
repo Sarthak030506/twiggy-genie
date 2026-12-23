@@ -11,7 +11,7 @@ from app.core.auth import get_customer_id
 from app.core.database import get_session
 from app.models import Address, Profile
 from app.services import profile as profile_service
-from app.services.areas import UnknownAreaError
+from app.services.areas import UnknownCityError
 
 router = APIRouter(prefix="/api/profile")
 
@@ -44,6 +44,6 @@ async def change_profile(
     changes = body.model_dump(exclude_unset=True)
     try:
         profile, address = await profile_service.update_profile(session, customer_id, changes)
-    except UnknownAreaError as error:
+    except UnknownCityError as error:
         raise HTTPException(status_code=422, detail=str(error)) from None
     return to_response(profile, address)

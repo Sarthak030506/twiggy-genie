@@ -6,7 +6,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models import Address, BearerToken, Customer, Profile
-from app.services.areas import UnknownAreaError
+from app.services.areas import UnknownCityError
 from app.services.auth import (
     EmailTakenError,
     LoginFailedError,
@@ -92,7 +92,7 @@ async def test_repeated_email_in_other_capitals_is_refused(session: AsyncSession
 @pytest.mark.parametrize(
     ("changes", "error"),
     [
-        ({"area": "Bandra West"}, UnknownAreaError),  # fails after the Customer is flushed
+        ({"city": "Atlantis"}, UnknownCityError),  # fails after the Customer is flushed
         ({"diet": "vegan"}, IntegrityError),  # fails after the Address is flushed too
     ],
 )

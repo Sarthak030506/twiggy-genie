@@ -1,4 +1,4 @@
-"""The Areas a Customer can choose from when signing up."""
+"""The cities we serve, and suggested Areas in each. Any other Area is accepted too."""
 
 from fastapi import APIRouter
 

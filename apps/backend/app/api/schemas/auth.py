@@ -19,8 +19,8 @@ Text = Annotated[str, StringConstraints(strip_whitespace=True, pattern=r"^[^\x00
 
 
 class AddressIn(BaseModel, extra="forbid"):
-    city: str
-    area: str  # must be one of that city's Areas
+    city: str  # must be one of our six
+    area: Text = Field(min_length=1)  # any neighbourhood, not only the preset Areas
     street: Text = Field(min_length=1)  # flat and street, typed by the Customer
 
 

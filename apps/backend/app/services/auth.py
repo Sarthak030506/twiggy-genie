@@ -1,4 +1,4 @@
-"""Signing up, and the Bearer Tokens that say which Customer is calling."""
+"""Signup, login, logout, and finding which Customer a Bearer Token belongs to."""
 
 import asyncio
 import hashlib
@@ -7,6 +7,8 @@ import uuid
 from datetime import UTC, datetime, timedelta
 
 from argon2 import PasswordHasher
+from argon2.exceptions import VerifyMismatchError
+from sqlalchemy import delete, or_, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -20,6 +22,10 @@ password_hasher = PasswordHasher()
 
 class EmailTakenError(Exception):
     """Another Customer already uses this email."""
+
+
+class LoginFailedError(Exception):
+    """The email or the password is wrong. It does not say which."""
 
 
 def hash_token(token: str) -> str:
@@ -86,3 +92,36 @@ async def sign_up(
     token = add_bearer_token(session, customer.id)
     await session.commit()
     return token
+
+
+async def log_in(session: AsyncSession, email: str, password: str) -> str:
+    """Returns a new Bearer Token. The Customer's other tokens keep working."""
+    customer = await session.scalar(select(Customer).where(Customer.email == email.lower()))
+    if customer is None or customer.password_hash is None:
+        raise LoginFailedError
+    try:
+        await asyncio.to_thread(password_hasher.verify, customer.password_hash, password)
+    except VerifyMismatchError:
+        raise LoginFailedError from None
+
+    token = add_bearer_token(session, customer.id)
+    await session.commit()
+    return token
+
+
+async def log_out(session: AsyncSession, token: str) -> None:
+    await session.execute(delete(BearerToken).where(BearerToken.token_hash == hash_token(token)))
+    await session.commit()
+
+
+async def find_customer_id(session: AsyncSession, token: str) -> uuid.UUID | None:
+    """The Customer this Bearer Token belongs to, or None if it is unknown or expired."""
+    not_expired = or_(
+        BearerToken.expires_at.is_(None),  # blank means it never expires
+        BearerToken.expires_at > datetime.now(UTC),
+    )
+    return await session.scalar(
+        select(BearerToken.customer_id).where(
+            BearerToken.token_hash == hash_token(token), not_expired
+        )
+    )

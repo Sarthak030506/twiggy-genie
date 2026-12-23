@@ -7,7 +7,16 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models import Address, BearerToken, Customer, Profile
 from app.services.areas import UnknownAreaError
-from app.services.auth import EmailTakenError, hash_token, password_hasher, sign_up
+from app.services.auth import (
+    EmailTakenError,
+    LoginFailedError,
+    find_customer_id,
+    hash_token,
+    log_in,
+    log_out,
+    password_hasher,
+    sign_up,
+)
 
 PASSWORD = "correct horse"
 
@@ -96,3 +105,86 @@ async def test_sign_up_that_fails_part_way_leaves_no_rows(
 
     for model in (Customer, Address, Profile, BearerToken):
         assert await count_rows(session, model) == 0
+
+
+async def test_token_finds_its_own_customer(session: AsyncSession) -> None:
+    asha_token = await sign_up_asha(session)
+    ravi_token = await sign_up_asha(session, email="ravi@example.com")
+    ids = dict((await session.execute(select(Customer.email, Customer.id))).all())
+
+    assert await find_customer_id(session, asha_token) == ids["asha@example.com"]
+    assert await find_customer_id(session, ravi_token) == ids["ravi@example.com"]
+
+
+async def test_log_in_ignores_capitals_in_the_email(session: AsyncSession) -> None:
+    signup_token = await sign_up_asha(session)
+
+    login_token = await log_in(session, "ASHA@example.com", PASSWORD)
+
+    signup_customer = await find_customer_id(session, signup_token)
+    assert signup_customer is not None
+    assert await find_customer_id(session, login_token) == signup_customer
+
+
+@pytest.mark.parametrize(
+    ("email", "password"),
+    [("ravi@example.com", PASSWORD), ("asha@example.com", "wrong password")],
+)
+async def test_wrong_email_and_wrong_password_raise_the_same_error(
+    session: AsyncSession, email: str, password: str
+) -> None:
+    await sign_up_asha(session)
+
+    with pytest.raises(LoginFailedError):
+        await log_in(session, email, password)
+
+
+async def test_customer_without_a_password_cannot_log_in(session: AsyncSession) -> None:
+    session.add(Customer(email="eval@example.com"))
+    await session.commit()
+
+    with pytest.raises(LoginFailedError):
+        await log_in(session, "eval@example.com", "")
+
+
+async def test_each_login_gives_a_token_that_logs_out_alone(session: AsyncSession) -> None:
+    await sign_up_asha(session)
+    website_token = await log_in(session, "asha@example.com", PASSWORD)
+    client_token = await log_in(session, "asha@example.com", PASSWORD)
+    assert website_token != client_token
+
+    await log_out(session, website_token)
+
+    assert await find_customer_id(session, website_token) is None
+    assert await find_customer_id(session, client_token) is not None
+
+
+async def test_unknown_token_finds_nobody(session: AsyncSession) -> None:
+    await sign_up_asha(session)
+
+    assert await find_customer_id(session, "made-up") is None
+
+
+@pytest.mark.parametrize(
+    ("expires_at", "works"),
+    [
+        (datetime.now(UTC) - timedelta(seconds=1), False),
+        (None, True),  # an Eval Token never expires
+    ],
+)
+async def test_expiry_decides_whether_a_token_works(
+    session: AsyncSession, expires_at: datetime | None, works: bool
+) -> None:
+    customer = Customer()
+    session.add(customer)
+    await session.flush()
+    session.add(
+        BearerToken(
+            token_hash=hash_token("a-token"), customer_id=customer.id, expires_at=expires_at
+        )
+    )
+    await session.commit()
+
+    found = await find_customer_id(session, "a-token")
+
+    assert found == (customer.id if works else None)

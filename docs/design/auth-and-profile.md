@@ -123,3 +123,5 @@ Inspector once `/mcp` exists.
   and the live link must last until 31 Jan. The README must show the login command instead.
 - **An Area far from the Restaurants ruins every ETA.** Each city's Restaurants spread about 9 to
   12 km from their middle, so an Area should sit well inside that.
+- **A value can pass the request shape and still be refused by Postgres.** A Budget above 2,147,483,647
+  or a NUL character in the street gives a 500, not a 422. Found while building; not fixed yet.

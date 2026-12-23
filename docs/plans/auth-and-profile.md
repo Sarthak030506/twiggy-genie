@@ -11,7 +11,7 @@ step ends with the check green and one local commit. Nothing is pushed.
 
 ## Steps
 
-### 1. Commit the agreed docs
+### ✅ 1. Commit the agreed docs
 
 **Proves:** the design and plan are in git history before the code that follows them.
 
@@ -24,7 +24,7 @@ step ends with the check green and one local commit. Nothing is pushed.
 
 **Blocked by:** none
 
-### 2. Add the preset Areas
+### ✅ 2. Add the preset Areas
 
 **Proves:** a city and an Area give coordinates, and an Area from another city is refused.
 
@@ -41,7 +41,7 @@ are refused.
 
 **Blocked by:** step 1
 
-### 3. Add a database session per request
+### ✅ 3. Add a database session per request
 
 **Proves:** code that commits can be tested without leaving rows behind.
 
@@ -59,7 +59,7 @@ fixture session is gone in the next.
 
 **Blocked by:** step 1
 
-### 4. Add the signup service
+### ✅ 4. Add the signup service
 
 **Proves:** signup saves the Customer, Address, Profile and Bearer Token together, or nothing.
 
@@ -78,7 +78,7 @@ email in different capitals is refused; a signup that fails part-way leaves no r
 
 **Blocked by:** steps 2 and 3
 
-### 5. Add login, logout and the Bearer Token lookup
+### ✅ 5. Add login, logout and the Bearer Token lookup
 
 **Proves:** a Bearer Token identifies exactly one Customer until it expires or is logged out.
 
@@ -95,7 +95,7 @@ working; an unknown and an expired token find nobody; a token with a blank `expi
 
 **Blocked by:** step 4
 
-### 6. Add the auth and Areas endpoints
+### ✅ 6. Add the auth and Areas endpoints
 
 **Proves:** a caller can sign up, log in and log out over HTTP, and a bad token gets 401.
 
@@ -120,7 +120,7 @@ server on a throwaway Postgres.
 
 **Blocked by:** step 5
 
-### 7. Add the Profile service
+### ✅ 7. Add the Profile service
 
 **Proves:** an update changes only what was sent, and a new Address leaves the old one unchanged.
 
@@ -137,7 +137,7 @@ Profile unchanged.
 
 **Blocked by:** step 4
 
-### 8. Add the Profile endpoints
+### ✅ 8. Add the Profile endpoints
 
 **Proves:** a Customer reads and updates only their own Profile over HTTP.
 
@@ -156,7 +156,7 @@ running server on a throwaway Postgres.
 
 **Blocked by:** steps 6 and 7
 
-### 9. Document auth in the README
+### ✅ 9. Document auth in the README
 
 **Proves:** a reader can get a Bearer Token by copying a command.
 
@@ -190,7 +190,7 @@ their city's Restaurants and have at least two open Restaurants within 5 km.
 
 ## A person must run
 
-- [ ] Look over the proposed Areas: before step 2.
+- [x] Look over the proposed Areas: before step 2.
 - [ ] Sign up and log in against the Neon dev database, with the README's commands: after step 9.
 
 ## Not in this plan

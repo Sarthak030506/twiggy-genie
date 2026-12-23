@@ -11,7 +11,7 @@ migration is involved. Each step ends with the check green and one local commit.
 
 ## Steps
 
-### 1. Commit the agreed docs
+### ✅ 1. Commit the agreed docs
 
 **Proves:** the plan is in git history before the code that follows it.
 
@@ -24,7 +24,7 @@ migration is involved. Each step ends with the check green and one local commit.
 
 **Blocked by:** none
 
-### 2. Add the shared database engine
+### ✅ 2. Add the shared database engine
 
 **Proves:** the app has one async engine, and code that needs it stops with a clear message when
 `DATABASE_URL` is empty.
@@ -42,7 +42,7 @@ same engine. Neither test connects to anything or reads the real `DATABASE_URL`.
 
 **Blocked by:** step 1
 
-### 3. Write the seed script
+### ✅ 3. Write the seed script
 
 **Proves:** the whole dataset loads exactly as given, and running the script again overwrites changed
 rows without adding any.

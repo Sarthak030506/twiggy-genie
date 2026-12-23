@@ -9,7 +9,7 @@ Built for India AI Open, Round 2.
 | Requirement | Status | Notes |
 |---|---|---|
 | M1 Auth and profile | Partial | Tables for Customers, Addresses, Profiles and Bearer Tokens; no signup, login or endpoints yet |
-| M2 Commerce API | Partial | Tables for Restaurants, Dishes, Carts, Order Previews and Orders; no routes, services or seed yet |
+| M2 Commerce API | Partial | Tables for Restaurants, Dishes, Carts, Order Previews and Orders, and a seed script for the dataset; no routes or services yet |
 | M3 MCP server | Not started | |
 | M4 Genie agent | Not started | |
 | M5 Guardrails | Not started | |
@@ -28,8 +28,17 @@ Requires Python 3.12 and [uv](https://docs.astral.sh/uv/).
 ```
 cp .env.example apps/backend/.env
 uv sync --directory apps/backend
+```
+
+Set `DATABASE_URL` in `apps/backend/.env`, then create the tables, load the dataset and start the app:
+
+```
+uv run --directory apps/backend alembic upgrade head
+uv run --directory apps/backend python -m scripts.seed
 uv run --directory apps/backend uvicorn app.main:app --reload
 ```
+
+The seed script can be run again at any time. It overwrites the Restaurants and Dishes and touches nothing else.
 
 Run the checks:
 
@@ -57,6 +66,7 @@ To be added.
 |---|---|---|
 | 23 Dec 2026 | Planning, stack research, repo skeleton, workflow skills and rules | Claude Code |
 | 24 Dec 2026 | Data models, first migration and their tests | Claude Code |
+| 24 Dec 2026 | Seed script, shared database engine and their tests | Claude Code |
 
 ## More
 

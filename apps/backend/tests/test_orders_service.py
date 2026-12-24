@@ -20,7 +20,7 @@ from app.models import (
     Profile,
     Restaurant,
 )
-from app.services.cart import set_cart_item, view_cart
+from app.services.cart import CartView, set_cart_item, view_cart
 from app.services.guardrails import RefusedError
 from app.services.orders import (
     OrderView,
@@ -138,6 +138,33 @@ async def test_only_a_total_above_2000_needs_the_high_value_acknowledgement(
 
     assert preview.total == price
     assert preview.needs_high_value_acknowledgement is needed
+
+
+async def test_an_address_changed_during_the_preview_does_not_mix_with_the_old_eta(
+    session: AsyncSession, seed_restaurants, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    await seed_restaurants("R001")
+    customer_id = await fill_cart(session)
+    _, old_address = await get_profile(session, customer_id)
+
+    async def view_cart_then_move(session: AsyncSession, customer_id: uuid.UUID) -> CartView:
+        cart = await view_cart(session, customer_id)
+        address = {"city": "Bengaluru", "area": "Indiranagar", "street": "Flat 4, 12th Main"}
+        await update_profile(session, customer_id, {"address": address})
+        return cart
+
+    with monkeypatch.context() as patch:  # only for this one call
+        patch.setattr("app.services.orders.view_cart", view_cart_then_move)
+        preview = await preview_order(session, customer_id)
+
+    # Both belong to the old Address: 51 minutes is the ETA for the centre of Bengaluru.
+    assert (preview.address, preview.eta_minutes) == ("City centre, Bengaluru", 51)
+    saved = await session.get_one(OrderPreview, preview.confirmation_id)
+    assert saved.address_id == old_address.id
+    # So the Customer has to preview again, and then sees the new Address with its own ETA.
+    refusal = await refused(session, customer_id, str(preview.confirmation_id))
+    assert refusal.reason_code == "ADDRESS_CHANGED"
+    assert (await preview_order(session, customer_id)).eta_minutes == 49
 
 
 # Placing the Order

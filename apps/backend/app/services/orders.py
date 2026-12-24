@@ -101,12 +101,14 @@ def find_warnings(total: int, budget: int | None) -> list[PreviewWarning]:
 
 async def preview_order(session: AsyncSession, customer_id: uuid.UUID) -> OrderPreviewView:
     """Saves a frozen copy of the Cart. Its id is the Confirmation ID. The Cart is not changed."""
+    # Read first and kept, so view_cart works out the ETA for this same Address. Read afterwards, it
+    # could be a new Address that was saved in between.
+    profile, address = await get_profile(session, customer_id)
     cart = await view_cart(session, customer_id)
     if not cart.items:
         raise RefusedError("EMPTY_CART")
     refuse_blocked_dishes(cart)
 
-    profile, address = await get_profile(session, customer_id)
     now = datetime.now(UTC)
     preview = OrderPreview(
         customer_id=customer_id,

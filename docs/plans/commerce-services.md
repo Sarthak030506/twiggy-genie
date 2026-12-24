@@ -12,7 +12,7 @@ the check green and one local commit. Nothing is pushed.
 
 ## Steps
 
-### 1. Commit the agreed docs
+### ✅ 1. Commit the agreed docs
 
 **Proves:** the design and plan are in git history before the code that follows them.
 
@@ -25,7 +25,7 @@ the check green and one local commit. Nothing is pushed.
 
 **Blocked by:** none
 
-### 2. Work out travel time
+### ✅ 2. Work out travel time
 
 **Proves:** two pairs of coordinates give the travel minutes in design decision 2.
 
@@ -41,7 +41,7 @@ R007 gives 11; a part of a minute is rounded up; both directions give the same a
 
 **Blocked by:** step 1
 
-### 3. Decide which Dishes are blocked
+### ✅ 3. Decide which Dishes are blocked
 
 **Proves:** one function gives the right Reason Code for every Guardrail in this slice.
 
@@ -59,7 +59,7 @@ city; a Dish blocked for all four reasons gives `ALLERGEN_BLOCKED`.
 
 **Blocked by:** step 1
 
-### 4. Add search
+### ✅ 4. Add search
 
 **Proves:** a Customer gets only Dishes they can have, from Restaurants where one Dish passes every
 filter.
@@ -90,7 +90,7 @@ steps 2 and 3. See design decisions 1, 3, 8, 9, 10, 11, 13 and 14, and the wildc
 
 **Blocked by:** steps 2 and 3
 
-### 5. Add the menu
+### ✅ 5. Add the menu
 
 **Proves:** a menu shows every Dish, with a Reason Code on each one this Customer cannot have.
 
@@ -107,7 +107,7 @@ marked `OUTSIDE_CITY` for a Customer in Mumbai; R007 returns no Description; `R9
 
 **Blocked by:** step 4
 
-### 6. Add the Cart
+### ✅ 6. Add the Cart
 
 **Proves:** a Customer can set, change and remove Dishes in their own Cart, and a blocked Dish cannot
 enter it.
@@ -134,7 +134,7 @@ Dish raises an error of its own. See design decisions 4, 6, 7 and 12.
 
 **Blocked by:** steps 2 and 3
 
-### 7. Replace a Cart from another Restaurant
+### ✅ 7. Replace a Cart from another Restaurant
 
 **Proves:** a Cart is emptied only when the caller asks, and never holds two Restaurants.
 
@@ -152,12 +152,13 @@ is refused. It commits for real, so it deletes its own rows at the end.
 
 **Blocked by:** step 6
 
-### 8. Add the search and menu endpoints
+### ✅ 8. Add the search and menu endpoints
 
 **Proves:** a caller can search and open a menu over HTTP with a Bearer Token.
 
 **Files**
-- create `apps/backend/app/api/schemas/catalogue.py`
+- ~~create `apps/backend/app/api/schemas/catalogue.py`~~ not needed: step 4 put the shapes in the service
+  (24 Dec)
 - create `apps/backend/app/api/routes/catalogue.py`
 - modify `apps/backend/app/main.py`
 - test `apps/backend/tests/test_catalogue_routes.py`
@@ -171,7 +172,7 @@ response holds a Description. Then real requests to a running server on a throwa
 
 **Blocked by:** step 5
 
-### 9. Add the Cart endpoints
+### ✅ 9. Add the Cart endpoints
 
 **Proves:** a caller can fill and read their Cart over HTTP, and a refusal carries its Reason Code.
 
@@ -190,7 +191,7 @@ running server on a throwaway Postgres.
 
 **Blocked by:** steps 7 and 8
 
-### 10. Document search and the Cart in the README
+### ✅ 10. Document search and the Cart in the README
 
 **Proves:** a reader can search and fill a Cart by copying commands.
 

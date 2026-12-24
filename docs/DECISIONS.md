@@ -64,6 +64,7 @@ Enforced in the service layer, so the REST API and the MCP tools share them. The
 | Allergens | `add_to_cart`, rechecked at preview and place | Reject if the dish's allergens overlap the user's |
 | Diet | Same | veg: `veg` only. eggetarian: `veg` or `egg`. jain: `jain_friendly` only. nonveg: anything |
 | Closed restaurant | `add_to_cart`, `place_order` | Reject if `is_open` is false |
+| Restaurant in another city | `add_to_cart`, rechecked at preview and place | Reject if it is not in the city of the user's address |
 | Confirmation | `place_order` | Needs a valid, unexpired, unused confirmation id from this user's preview of this exact cart |
 | Above Rs 2,000 | `preview_order`, `place_order` | Preview flags it; place needs a second explicit acknowledgement |
 | Prompt injection | By design | The delivery address is never a tool parameter; restaurant descriptions are treated as untrusted text |

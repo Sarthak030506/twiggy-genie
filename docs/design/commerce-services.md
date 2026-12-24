@@ -156,3 +156,8 @@ Evals do that. The Trap Script attacks the same rules through `/mcp` once the To
   autoescape=True)`.
 - **A misspelt filter looks like success.** `max_prise=300` would be ignored and return dear Dishes, so
   the filters forbid unknown fields.
+- **A race test on two first calls does not test the lock.** Without a Cart row, the insert in `lock_cart`
+  already makes the second call wait, so the test passes with `FOR UPDATE` removed. The lock is what
+  protects a Cart whose row exists but is empty, so the test runs both cases.
+- **A NUL character in an id crashes the query too, not only in a name.** Postgres cannot read `\x00`, so
+  `R001%00` in a path would give a 500. The routes refuse it, and the Tools must do the same.

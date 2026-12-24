@@ -9,10 +9,10 @@ Built for India AI Open, Round 2.
 | Requirement | Status | Notes |
 |---|---|---|
 | M1 Auth and profile | Partial | Signup, login, logout, reading and updating the Profile, and `POST /api/eval/token` work over REST; no website screens yet |
-| M2 Commerce API | Partial | Tables for Restaurants, Dishes, Carts, Order Previews and Orders, and a seed script for the dataset; no routes or services yet |
+| M2 Commerce API | Partial | Tables for Restaurants, Dishes, Carts, Order Previews and Orders, and a seed script for the dataset; search with filters and ETA, menus and the Cart work over REST; no Order Previews, Orders or tracking yet |
 | M3 MCP server | Not started | |
 | M4 Genie agent | Not started | |
-| M5 Guardrails | Not started | |
+| M5 Guardrails | Partial | Allergen, Diet, closed Restaurant and other-city rules are enforced when a Dish is added to the Cart; no Confirmation ID or High-Value rule yet |
 | M6 Evals | Not started | |
 | G1 Streaming and tool trace | Not started | |
 | G2 Preference memory | Not started | |
@@ -167,6 +167,7 @@ To be added.
 | 24 Dec 2026 | Seed script, shared database engine and their tests | Claude Code |
 | 24 Dec 2026 | Signup, login, logout and Profile endpoints, and their tests | Claude Code |
 | 24 Dec 2026 | Eval Token endpoint, its rate limit and their tests | Claude Code |
+| 24 Dec 2026 | Search, menus, the Cart, their Guardrails and endpoints, and their tests | Claude Code |
 
 ## More
 

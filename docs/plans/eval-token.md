@@ -125,7 +125,7 @@ the Neon dev database.
 
 ## A person must run
 
-- [ ] The README's command against the Neon dev database: after step 6.
+- [x] The README's command against the Neon dev database: after step 6.
 - [ ] After the first deploy, set `FORWARDED_ALLOW_IPS` to the host's proxy, then check that two different
       networks are counted separately and that a made-up `X-Forwarded-For` header does not avoid the limit.
       See the first two traps in the Design Record.

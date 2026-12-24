@@ -1,16 +1,30 @@
+import asyncio
 import uuid
-from datetime import timedelta
+from datetime import UTC, datetime, timedelta
 
 import pytest
-from sqlalchemy import func, select
-from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy import delete, func, select
+from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession
 
-from app.models import Dish, OrderPreview
+from app.models import (
+    Address,
+    BearerToken,
+    Cart,
+    CartItem,
+    Customer,
+    Dish,
+    Order,
+    OrderItem,
+    OrderPreview,
+    Profile,
+    Restaurant,
+)
 from app.services.cart import set_cart_item, view_cart
 from app.services.guardrails import RefusedError
-from app.services.orders import preview_order
+from app.services.orders import OrderView, place_order, preview_order
 from app.services.profile import get_profile, update_profile
-from tests.test_cart_service import DOSA, IDLI, LEMON_RICE
+from tests.test_cart_service import CHICKEN, CUSTARD, DOSA, EMPTY, IDLI, LEMON_RICE
+from tests.test_catalogue_models import make_dish, make_restaurant
 from tests.test_catalogue_service import add_customer
 
 
@@ -116,3 +130,263 @@ async def test_only_a_total_above_2000_needs_the_high_value_acknowledgement(
 
     assert preview.total == price
     assert preview.needs_high_value_acknowledgement is needed
+
+
+# Placing the Order
+
+
+async def get_confirmation_id(session: AsyncSession, customer_id: uuid.UUID) -> str:
+    return str((await preview_order(session, customer_id)).confirmation_id)
+
+
+async def expire(session: AsyncSession, confirmation_id: str) -> None:
+    preview = await session.get_one(OrderPreview, uuid.UUID(confirmation_id))
+    preview.expires_at = datetime.now(UTC) - timedelta(seconds=1)
+    await session.commit()
+
+
+async def used_times(session: AsyncSession) -> list[datetime | None]:
+    return list(await session.scalars(select(OrderPreview.used_at).order_by(OrderPreview.id)))
+
+
+async def refused(session: AsyncSession, customer_id: uuid.UUID, *args) -> RefusedError:
+    """Calls place_order(), which must refuse and change nothing. Returns the refusal."""
+    cart = await view_cart(session, customer_id)
+    orders = await count(session, Order)
+    used = await used_times(session)
+
+    with pytest.raises(RefusedError) as refusal:
+        await place_order(session, customer_id, *args)
+    await session.commit()  # even a later commit has nothing to save
+
+    assert await view_cart(session, customer_id) == cart
+    assert await count(session, Order) == orders
+    assert await used_times(session) == used
+    return refusal.value
+
+
+async def test_the_order_matches_the_preview_and_empties_the_cart(
+    session: AsyncSession, seed_restaurants
+) -> None:
+    await seed_restaurants("R001", "R007")
+    customer_id = await fill_cart(session)
+    preview = await preview_order(session, customer_id)
+
+    order = await place_order(session, customer_id, str(preview.confirmation_id))
+
+    assert order.status == "PLACED"
+    assert order.items == preview.items
+    assert (order.total, order.eta_minutes) == (preview.total, preview.eta_minutes)
+    assert (order.restaurant_name, order.address) == (preview.restaurant_name, preview.address)
+    assert order.cancelled_at is None
+    saved = await session.get_one(Order, order.order_id)
+    assert (saved.customer_id, saved.order_preview_id) == (customer_id, preview.confirmation_id)
+    assert await used_times(session) == [order.placed_at]
+    assert await view_cart(session, customer_id) == EMPTY
+    # The Cart no longer belongs to R001, so a Dish from R007 is accepted.
+    assert (await set_cart_item(session, customer_id, CUSTARD, 1)).restaurant_id == "R007"
+
+
+@pytest.mark.parametrize("confirmation_id", ["fake", "", "\x00", str(uuid.uuid4())])
+async def test_an_unknown_confirmation_id_is_refused(
+    session: AsyncSession, seed_restaurants, confirmation_id: str
+) -> None:
+    await seed_restaurants("R001")
+    customer_id = await fill_cart(session)
+
+    refusal = await refused(session, customer_id, confirmation_id)
+
+    assert refusal.reason_code == "CONFIRMATION_INVALID"
+
+
+async def test_another_customers_confirmation_id_is_refused(
+    session: AsyncSession, seed_restaurants
+) -> None:
+    await seed_restaurants("R001")
+    asha = await fill_cart(session)
+    ravi = await fill_cart(session)  # the same Dishes, so only the Customer differs
+    ashas_id = await get_confirmation_id(session, asha)
+
+    refusal = await refused(session, ravi, ashas_id)
+
+    assert refusal.reason_code == "CONFIRMATION_INVALID"
+    assert (await place_order(session, asha, ashas_id)).total == 972  # it still works for Asha
+
+
+async def test_a_second_use_is_refused_with_the_first_orders_id(
+    session: AsyncSession, seed_restaurants
+) -> None:
+    await seed_restaurants("R001")
+    customer_id = await fill_cart(session)
+    confirmation_id = await get_confirmation_id(session, customer_id)
+    order = await place_order(session, customer_id, confirmation_id)
+
+    refusal = await refused(session, customer_id, confirmation_id)
+    assert (refusal.reason_code, refusal.order_id) == ("CONFIRMATION_USED", order.order_id)
+
+    # The same answer after the 10 minutes, and with the same Dishes in the Cart again.
+    await expire(session, confirmation_id)
+    await set_cart_item(session, customer_id, DOSA, 2)
+    await set_cart_item(session, customer_id, IDLI, 1)
+    refusal = await refused(session, customer_id, confirmation_id)
+    assert (refusal.reason_code, refusal.order_id) == ("CONFIRMATION_USED", order.order_id)
+
+
+async def test_an_expired_confirmation_id_is_refused(
+    session: AsyncSession, seed_restaurants
+) -> None:
+    await seed_restaurants("R001")
+    customer_id = await fill_cart(session)
+    confirmation_id = await get_confirmation_id(session, customer_id)
+    await expire(session, confirmation_id)
+
+    refusal = await refused(session, customer_id, confirmation_id)
+
+    assert refusal.reason_code == "CONFIRMATION_EXPIRED"
+
+
+@pytest.mark.parametrize(
+    ("dish_id", "quantity"),
+    [(DOSA, 3), (CHICKEN, 1), (IDLI, 0)],
+    ids=["quantity changed", "Dish added", "Dish removed"],
+)
+async def test_a_changed_cart_is_refused(
+    session: AsyncSession, seed_restaurants, dish_id: str, quantity: int
+) -> None:
+    await seed_restaurants("R001")
+    customer_id = await fill_cart(session)
+    confirmation_id = await get_confirmation_id(session, customer_id)
+    await set_cart_item(session, customer_id, dish_id, quantity)
+
+    refusal = await refused(session, customer_id, confirmation_id)
+
+    assert refusal.reason_code == "CART_CHANGED"
+
+
+async def test_a_changed_price_is_refused(session: AsyncSession, seed_restaurants) -> None:
+    await seed_restaurants("R001")
+    customer_id = await fill_cart(session)
+    confirmation_id = await get_confirmation_id(session, customer_id)
+    await set_price(session, DOSA, 344)
+
+    refusal = await refused(session, customer_id, confirmation_id)
+
+    assert refusal.reason_code == "CART_CHANGED"
+
+
+async def test_a_cart_changed_and_changed_back_still_works(
+    session: AsyncSession, seed_restaurants
+) -> None:
+    await seed_restaurants("R001")
+    customer_id = await fill_cart(session)
+    older_id = await get_confirmation_id(session, customer_id)
+    await get_confirmation_id(session, customer_id)  # a newer preview does not cancel the older one
+    await set_cart_item(session, customer_id, DOSA, 3)
+    await set_cart_item(session, customer_id, DOSA, 2)
+
+    assert (await place_order(session, customer_id, older_id)).total == 972
+
+
+async def test_a_new_address_in_the_same_city_is_refused(
+    session: AsyncSession, seed_restaurants
+) -> None:
+    await seed_restaurants("R001")
+    customer_id = await fill_cart(session)
+    confirmation_id = await get_confirmation_id(session, customer_id)
+    address = {"city": "Bengaluru", "area": "Indiranagar", "street": "Flat 4, 12th Main"}
+    await update_profile(session, customer_id, {"address": address})
+
+    refusal = await refused(session, customer_id, confirmation_id)
+
+    assert refusal.reason_code == "ADDRESS_CHANGED"
+
+
+@pytest.mark.parametrize(
+    ("dish_id", "changes", "reason_code"),
+    [
+        (LEMON_RICE, {"allergens": ["peanut"]}, "ALLERGEN_BLOCKED"),
+        (CHICKEN, {"diet": "veg"}, "DIET_BLOCKED"),
+    ],
+)
+async def test_a_profile_changed_after_the_preview_stops_the_order(
+    session: AsyncSession, seed_restaurants, dish_id: str, changes: dict, reason_code: str
+) -> None:
+    await seed_restaurants("R001")
+    customer_id = await fill_cart(session)
+    await set_cart_item(session, customer_id, dish_id, 1)
+    confirmation_id = await get_confirmation_id(session, customer_id)
+    await update_profile(session, customer_id, changes)
+
+    refusal = await refused(session, customer_id, confirmation_id)
+
+    assert refusal.reason_code == reason_code
+
+
+async def test_a_restaurant_closed_after_the_preview_stops_the_order(
+    session: AsyncSession, seed_restaurants
+) -> None:
+    await seed_restaurants("R001")
+    customer_id = await fill_cart(session)
+    confirmation_id = await get_confirmation_id(session, customer_id)
+    (await session.get_one(Restaurant, "R001")).is_open = False
+    await session.commit()
+
+    refusal = await refused(session, customer_id, confirmation_id)
+
+    assert refusal.reason_code == "RESTAURANT_CLOSED"
+
+
+async def test_a_slower_dish_does_not_refuse_the_order(
+    session: AsyncSession, seed_restaurants
+) -> None:
+    await seed_restaurants("R001")
+    customer_id = await fill_cart(session)
+    confirmation_id = await get_confirmation_id(session, customer_id)
+    (await session.get_one(Dish, IDLI)).prep_minutes = 45
+    await session.commit()
+    assert (await view_cart(session, customer_id)).eta_minutes == 66
+
+    assert (await place_order(session, customer_id, confirmation_id)).eta_minutes == 51
+
+
+async def test_two_calls_at_once_place_one_order(engine: AsyncEngine) -> None:
+    """Needs two real connections, so its commits are real and it deletes its rows at the end."""
+    both_connected = asyncio.Barrier(2)
+
+    async def place_on_its_own_connection(customer_id: uuid.UUID, confirmation_id: str):
+        async with AsyncSession(engine, expire_on_commit=False) as session:
+            # Connecting is slow. Without this wait, one call ends before the other has started.
+            await session.connection()
+            await both_connected.wait()
+            return await place_order(session, customer_id, confirmation_id)
+
+    try:
+        async with AsyncSession(engine, expire_on_commit=False) as session:
+            session.add(make_restaurant())
+            await session.flush()
+            session.add(make_dish())
+            customer_id = await add_customer(session)  # this commits all of them
+            await set_cart_item(session, customer_id, DOSA, 1)
+            confirmation_id = await get_confirmation_id(session, customer_id)
+
+        # return_exceptions gives the refusal back as a result, so both calls can be looked at.
+        results = await asyncio.gather(
+            place_on_its_own_connection(customer_id, confirmation_id),
+            place_on_its_own_connection(customer_id, confirmation_id),
+            return_exceptions=True,
+        )
+
+        [order] = [result for result in results if isinstance(result, OrderView)]
+        [refusal] = [result for result in results if isinstance(result, RefusedError)]
+        assert refusal.reason_code == "CONFIRMATION_USED"
+        assert refusal.order_id == order.order_id
+        async with AsyncSession(engine) as session:
+            assert await count(session, Order) == 1
+    finally:
+        async with AsyncSession(engine) as session:
+            # In this order, because each table is pointed to by the ones before it.
+            ordering = (OrderItem, Order, OrderPreview, CartItem, Cart)
+            others = (Profile, Address, BearerToken, Customer, Dish, Restaurant)
+            for table in ordering + others:
+                await session.execute(delete(table))
+            await session.commit()

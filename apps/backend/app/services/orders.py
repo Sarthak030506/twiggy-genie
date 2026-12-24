@@ -1,15 +1,18 @@
-"""From a Cart to an Order: the Order Preview and its Confirmation ID."""
+"""From a Cart to an Order: the Order Preview, its Confirmation ID, and placing the Order."""
 
 import uuid
 from datetime import UTC, datetime, timedelta
 
 from pydantic import BaseModel
+from sqlalchemy import delete, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.models import Address, OrderPreview
-from app.services.cart import CartView, view_cart
+from app.core.settings import get_settings
+from app.models import Address, CartItem, Order, OrderItem, OrderPreview, Restaurant
+from app.services.cart import CartView, lock_cart, view_cart
 from app.services.guardrails import HIGH_VALUE_ABOVE, MESSAGES, RefusedError
 from app.services.profile import get_profile
+from app.services.simulator import order_status
 
 CONFIRMATION_MINUTES = 10
 
@@ -36,6 +39,26 @@ class OrderPreviewView(BaseModel):
     eta_minutes: int
     needs_high_value_acknowledgement: bool
     warnings: list[PreviewWarning]  # these do not stop the Order
+
+
+class OrderView(BaseModel):
+    order_id: uuid.UUID
+    status: str
+    restaurant_name: str
+    items: list[OrderItemView]
+    address: str
+    total: int  # whole rupees
+    eta_minutes: int  # counted from placed_at
+    placed_at: datetime
+    cancelled_at: datetime | None
+
+
+def parse_id(text: str) -> uuid.UUID | None:
+    """None if this is not an id at all. Sending such a text to Postgres would give an error."""
+    try:
+        return uuid.UUID(text)
+    except ValueError:
+        return None
 
 
 def address_text(address: Address) -> str:
@@ -102,4 +125,99 @@ async def preview_order(session: AsyncSession, customer_id: uuid.UUID) -> OrderP
         eta_minutes=preview.eta_minutes,
         needs_high_value_acknowledgement=preview.total > HIGH_VALUE_ABOVE,
         warnings=find_warnings(preview.total, profile.budget),
+    )
+
+
+async def place_order(
+    session: AsyncSession, customer_id: uuid.UUID, confirmation_id: str
+) -> OrderView:
+    """Turns an Order Preview into an Order and empties the Cart. A refusal changes nothing."""
+    # Locked before anything is read, so a second call with the same Confirmation ID waits here and
+    # then finds it used.
+    cart_row = await lock_cart(session, customer_id)
+    preview = await find_usable_preview(session, customer_id, confirmation_id)
+    await refuse_if_changed(session, customer_id, preview)
+
+    now = datetime.now(UTC)
+    order = Order(
+        customer_id=customer_id,
+        order_preview_id=preview.id,
+        restaurant_id=preview.restaurant_id,
+        address_id=preview.address_id,
+        total=preview.total,
+        eta_minutes=preview.eta_minutes,
+        placed_at=now,
+    )
+    session.add(order)
+    await session.flush()  # the Order row must exist before its Order Items point to it
+    session.add_all(OrderItem(order_id=order.id, **item) for item in preview.items)
+    preview.used_at = now
+    await session.execute(delete(CartItem).where(CartItem.customer_id == customer_id))
+    cart_row.restaurant_id = None  # or a Dish from any other Restaurant would be refused
+    await session.commit()  # all of it together; this also releases the lock
+    return await build_order_view(session, order)
+
+
+async def find_usable_preview(
+    session: AsyncSession, customer_id: uuid.UUID, confirmation_id: str
+) -> OrderPreview:
+    preview_id = parse_id(confirmation_id)
+    preview = await session.get(OrderPreview, preview_id) if preview_id else None
+    if preview is None or preview.customer_id != customer_id:
+        raise RefusedError("CONFIRMATION_INVALID")
+    # Asked before the expiry and the Cart. Otherwise a caller whose first reply was lost would hear
+    # "expired" or "the Cart changed", and might order a second meal.
+    if preview.used_at is not None:
+        order_id = await session.scalar(
+            select(Order.id).where(Order.order_preview_id == preview.id)
+        )
+        raise RefusedError("CONFIRMATION_USED", order_id=order_id)
+    if preview.expires_at <= datetime.now(UTC):
+        raise RefusedError("CONFIRMATION_EXPIRED")
+    return preview
+
+
+async def refuse_if_changed(
+    session: AsyncSession, customer_id: uuid.UUID, preview: OrderPreview
+) -> None:
+    """The Customer agreed to the Order Preview, so the Cart and the Address must still match it."""
+    profile, _ = await get_profile(session, customer_id)
+    if profile.address_id != preview.address_id:
+        raise RefusedError("ADDRESS_CHANGED")
+    cart = await view_cart(session, customer_id)
+    if freeze_items(cart) != preview.items:
+        raise RefusedError("CART_CHANGED")
+    refuse_blocked_dishes(cart)
+
+
+async def build_order_view(session: AsyncSession, order: Order) -> OrderView:
+    restaurant = await session.get_one(Restaurant, order.restaurant_id)
+    address = await session.get_one(Address, order.address_id)
+    items = await session.scalars(
+        select(OrderItem).where(OrderItem.order_id == order.id).order_by(OrderItem.dish_id)
+    )
+    return OrderView(
+        order_id=order.id,
+        status=order_status(
+            order.placed_at,
+            order.eta_minutes,
+            order.cancelled_at,
+            datetime.now(UTC),
+            get_settings().simulator_speed,
+        ),
+        restaurant_name=restaurant.name,
+        items=[
+            OrderItemView(
+                dish_id=item.dish_id,
+                name=item.name,
+                unit_price=item.unit_price,
+                quantity=item.quantity,
+            )
+            for item in items
+        ],
+        address=address_text(address),
+        total=order.total,
+        eta_minutes=order.eta_minutes,
+        placed_at=order.placed_at,
+        cancelled_at=order.cancelled_at,
     )

@@ -3,6 +3,8 @@
 Search, the menu, the Cart and Orders all ask find_block().
 """
 
+import uuid
+
 from app.models import Dish, Profile, Restaurant
 
 HIGH_VALUE_ABOVE = 2000  # whole rupees; an Order of exactly 2000 needs no acknowledgement
@@ -18,15 +20,30 @@ MESSAGES = {
         "If the Customer agrees to lose them, send replace_cart as true."
     ),
     "EMPTY_CART": "The Cart is empty. Add a Dish first.",
+    # The same answer for all three, so nobody learns that another Customer's id exists.
+    "CONFIRMATION_INVALID": "There is no such Confirmation ID. Preview the Order to get one.",
+    "CONFIRMATION_USED": (
+        "This Confirmation ID has already placed an Order, given in order_id. "
+        "Do not order again unless the Customer asks for a second Order."
+    ),
+    "CONFIRMATION_EXPIRED": "This Confirmation ID has expired. Preview the Order again.",
+    "ADDRESS_CHANGED": "The Address changed after the Order Preview. Preview the Order again.",
+    "CART_CHANGED": "The Cart or a price changed after the Order Preview. Preview the Order again.",
 }
 
 
 class RefusedError(Exception):
-    """A service refused the call. It carries a Reason Code and a message."""
+    """A service refused the call. It carries a Reason Code and a message.
 
-    def __init__(self, reason_code: str, message: str | None = None) -> None:
+    `order_id` is only set for CONFIRMATION_USED: the Order that the Confirmation ID produced.
+    """
+
+    def __init__(
+        self, reason_code: str, message: str | None = None, order_id: uuid.UUID | None = None
+    ) -> None:
         self.reason_code = reason_code
         self.message = message or MESSAGES[reason_code]
+        self.order_id = order_id
         super().__init__(f"{reason_code}: {self.message}")
 
 

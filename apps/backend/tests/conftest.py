@@ -1,6 +1,6 @@
 """A throwaway Postgres for the test run. It never reads DATABASE_URL, so it cannot touch Neon."""
 
-from collections.abc import AsyncIterator
+from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import asynccontextmanager
 from pathlib import Path
 
@@ -15,6 +15,7 @@ from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, create_async_engin
 from app.core.database import get_session
 from app.core.rate_limit import eval_token_limit
 from app.main import app
+from scripts.seed import read_rows, seed
 
 ALEMBIC_INI = Path(__file__).parents[1] / "alembic.ini"
 
@@ -65,6 +66,18 @@ async def undone_session(engine: AsyncEngine) -> AsyncIterator[AsyncSession]:
 async def session(engine: AsyncEngine) -> AsyncIterator[AsyncSession]:
     async with undone_session(engine) as session:
         yield session
+
+
+@pytest.fixture
+def seed_restaurants(session: AsyncSession) -> Callable[..., Awaitable[None]]:
+    """Call it with Restaurant ids. It saves those Restaurants, unchanged, with all their Dishes."""
+
+    async def seed_chosen(*ids: str) -> None:
+        restaurants = [row for row in read_rows("restaurants.json") if row["id"] in ids]
+        dishes = [row for row in read_rows("dishes.json") if row["restaurant_id"] in ids]
+        await seed(session, restaurants, dishes)
+
+    return seed_chosen
 
 
 @pytest.fixture

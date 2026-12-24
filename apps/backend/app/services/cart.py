@@ -81,9 +81,17 @@ async def lock_cart(session: AsyncSession, customer_id: uuid.UUID) -> Cart:
 
 
 async def set_cart_item(
-    session: AsyncSession, customer_id: uuid.UUID, dish_id: str, quantity: int
+    session: AsyncSession,
+    customer_id: uuid.UUID,
+    dish_id: str,
+    quantity: int,
+    replace_cart: bool = False,
 ) -> CartView:
-    """`quantity` is the final number of this Dish, not how many to add. 0 removes it."""
+    """`quantity` is the final number of this Dish, not how many to add. 0 removes it.
+
+    `replace_cart` lets a Dish from another Restaurant empty the Cart first. Otherwise it does
+    nothing.
+    """
     if not 0 <= quantity <= MAX_QUANTITY:
         raise ValueError(f"quantity must be from 0 to {MAX_QUANTITY}")
     dish = await session.get(Dish, dish_id)
@@ -93,7 +101,7 @@ async def set_cart_item(
     if quantity == 0:
         await remove_dish(session, customer_id, dish)
     else:
-        await put_dish(session, customer_id, dish, quantity)
+        await put_dish(session, customer_id, dish, quantity, replace_cart)
     await session.commit()  # this also releases the lock
     return await view_cart(session, customer_id)
 
@@ -112,8 +120,9 @@ async def remove_dish(session: AsyncSession, customer_id: uuid.UUID, dish: Dish)
 
 
 async def put_dish(
-    session: AsyncSession, customer_id: uuid.UUID, dish: Dish, quantity: int
+    session: AsyncSession, customer_id: uuid.UUID, dish: Dish, quantity: int, replace_cart: bool
 ) -> None:
+    # Checked before the Cart is touched, so a blocked Dish can never cost the Customer their Cart.
     restaurant = await session.get_one(Restaurant, dish.restaurant_id)
     profile, address = await get_profile(session, customer_id)
     reason_code = find_block(dish, restaurant, profile, address.city)
@@ -122,7 +131,9 @@ async def put_dish(
 
     cart = await lock_cart(session, customer_id)
     if cart.restaurant_id not in (None, dish.restaurant_id):
-        raise RefusedError("DIFFERENT_RESTAURANT")
+        if not replace_cart:
+            raise RefusedError("DIFFERENT_RESTAURANT")
+        await session.execute(delete(CartItem).where(CartItem.customer_id == customer_id))
     cart.restaurant_id = dish.restaurant_id
     # merge updates the row with this key, or adds it if there is none.
     await session.merge(CartItem(customer_id=customer_id, dish_id=dish.id, quantity=quantity))

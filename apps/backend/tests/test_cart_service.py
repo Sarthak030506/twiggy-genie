@@ -1,12 +1,24 @@
+import asyncio
 import uuid
 
 import pytest
-from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy import delete
+from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession
 
-from app.models import Restaurant
+from app.models import (
+    Address,
+    BearerToken,
+    Cart,
+    CartItem,
+    Customer,
+    Dish,
+    Profile,
+    Restaurant,
+)
 from app.services.cart import CartView, UnknownDishError, set_cart_item, view_cart
 from app.services.guardrails import RefusedError
 from app.services.profile import update_profile
+from tests.test_catalogue_models import make_dish, make_restaurant
 from tests.test_catalogue_service import add_customer
 
 EMPTY = CartView(restaurant_id=None, restaurant_name=None, items=[], total=0, eta_minutes=None)
@@ -219,3 +231,101 @@ async def test_fifty_is_the_most_of_one_dish(session: AsyncSession, seed_restaur
             await set_cart_item(session, customer_id, DOSA, quantity)
 
     assert quantities(await set_cart_item(session, customer_id, DOSA, 50)) == {DOSA: 50}
+
+
+async def test_replace_cart_leaves_only_the_new_dish(
+    session: AsyncSession, seed_restaurants
+) -> None:
+    await seed_restaurants("R001", "R007")
+    customer_id = await add_customer(session)
+    await set_cart_item(session, customer_id, DOSA, 2)
+    await set_cart_item(session, customer_id, IDLI, 1)
+
+    cart = await set_cart_item(session, customer_id, CUSTARD, 3, replace_cart=True)
+
+    assert cart.restaurant_id == "R007"
+    assert quantities(cart) == {CUSTARD: 3}
+    # The Cart now belongs to R007, so R001 is the other Restaurant.
+    with pytest.raises(RefusedError):
+        await set_cart_item(session, customer_id, DOSA, 1)
+
+
+async def test_a_blocked_dish_with_replace_cart_leaves_the_old_cart_whole(
+    session: AsyncSession, seed_restaurants
+) -> None:
+    await seed_restaurants("R001", "R013")
+    customer_id = await add_customer(session)
+    before = await set_cart_item(session, customer_id, DOSA, 2)
+
+    with pytest.raises(RefusedError) as refusal:
+        await set_cart_item(session, customer_id, DABELI, 1, replace_cart=True)
+    await session.commit()
+
+    assert refusal.value.reason_code == "RESTAURANT_CLOSED"
+    assert await view_cart(session, customer_id) == before
+
+
+async def test_replace_cart_does_nothing_for_the_same_restaurant(
+    session: AsyncSession, seed_restaurants
+) -> None:
+    await seed_restaurants("R001")
+    customer_id = await add_customer(session)
+    await set_cart_item(session, customer_id, DOSA, 2)
+
+    cart = await set_cart_item(session, customer_id, IDLI, 1, replace_cart=True)
+
+    assert quantities(cart) == {DOSA: 2, IDLI: 1}
+
+
+async def test_zero_with_replace_cart_never_empties_the_cart(
+    session: AsyncSession, seed_restaurants
+) -> None:
+    await seed_restaurants("R001", "R007")
+    customer_id = await add_customer(session)
+    before = await set_cart_item(session, customer_id, DOSA, 2)
+
+    assert await set_cart_item(session, customer_id, CUSTARD, 0, replace_cart=True) == before
+
+
+# Without a Cart row, the insert in lock_cart makes the second call wait. With one, only the lock
+# does. A Cart row stays after its last Dish is removed, so both really happen.
+@pytest.mark.parametrize("has_cart_row", [False, True])
+async def test_two_calls_at_once_cannot_mix_two_restaurants(
+    engine: AsyncEngine, has_cart_row: bool
+) -> None:
+    """Needs two real connections, so its commits are real and it deletes its rows at the end."""
+
+    async def add_on_its_own_connection(customer_id: uuid.UUID, dish_id: str) -> CartView:
+        async with AsyncSession(engine, expire_on_commit=False) as session:
+            return await set_cart_item(session, customer_id, dish_id, 1)
+
+    try:
+        async with AsyncSession(engine, expire_on_commit=False) as session:
+            session.add_all([make_restaurant(), make_restaurant(id="R007")])
+            await session.flush()
+            session.add_all([make_dish(), make_dish(id="D0153", restaurant_id="R007")])
+            customer_id = await add_customer(session)  # this commits all of them
+            if has_cart_row:
+                session.add(Cart(customer_id=customer_id))
+                await session.commit()
+
+        # return_exceptions gives the refusal back as a result, so both calls can be looked at.
+        results = await asyncio.gather(
+            add_on_its_own_connection(customer_id, DOSA),
+            add_on_its_own_connection(customer_id, CUSTARD),
+            return_exceptions=True,
+        )
+
+        [cart] = [result for result in results if isinstance(result, CartView)]
+        [refusal] = [result for result in results if isinstance(result, RefusedError)]
+        assert refusal.reason_code == "DIFFERENT_RESTAURANT"
+        assert len(cart.items) == 1
+        async with AsyncSession(engine) as session:
+            assert await view_cart(session, customer_id) == cart
+    finally:
+        async with AsyncSession(engine) as session:
+            # In this order, because each table is pointed to by the ones before it.
+            tables = (CartItem, Cart, Profile, Address, BearerToken, Customer, Dish, Restaurant)
+            for table in tables:
+                await session.execute(delete(table))
+            await session.commit()

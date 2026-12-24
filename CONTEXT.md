@@ -73,17 +73,17 @@ _Avoid_: state, stage
 **Simulator**: The code that derives an Order's Order Status from the time since it was placed.
 _Avoid_: worker, scheduler, job
 
-**ETA**: Minutes from now until delivery: the longest `prep_minutes` in the Cart plus travel time from the Restaurant to the Customer.
+**ETA**: Minutes from now until delivery: `prep_minutes` plus travel time from the Restaurant to the Customer's Address. In search it is worked out for one Dish; for a Cart it uses the longest `prep_minutes` in it.
 _Avoid_: delivery time, duration
 
 **Budget**: The Customer's default spending limit, stored on the Profile. Distinct from the fixed Rs 2,000 High-Value threshold.
 
 ## Safety
 
-**Guardrail**: A rule enforced in service code that no caller can bypass: Allergen, Diet, closed Restaurant, Confirmation ID, High-Value Acknowledgement.
+**Guardrail**: A rule enforced in service code that no caller can bypass: Allergen, Diet, closed Restaurant, Restaurant outside the Customer's city, Confirmation ID, High-Value Acknowledgement.
 _Avoid_: validation, check, policy, filter
 
-**Reason Code**: The machine-readable name a Guardrail returns when it rejects, such as `ALLERGEN_BLOCKED`.
+**Reason Code**: The machine-readable name for why a call was rejected or a Dish is blocked, such as `ALLERGEN_BLOCKED` or `DIFFERENT_RESTAURANT`.
 _Avoid_: error code, error type
 
 ## Agent and evaluation

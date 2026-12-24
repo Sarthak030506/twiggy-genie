@@ -1,6 +1,6 @@
 # Twiggy Genie: decisions
 
-What has been decided for this project, what is still open, and why. Updated 23 Dec 2026.
+What has been decided for this project, what is still open, and why. Updated 24 Dec 2026.
 
 Deadline: Sun 27 Dec 2026, 11:59 PM IST. The live link must stay up until 31 Jan 2027.
 
@@ -32,6 +32,8 @@ The organisers' automated and hidden tests depend on these. Do not rename them.
 | Agent | OpenAI Agents SDK, with our own conversation history and preference memory | Small, close to a plain tool-calling loop |
 | Model provider | OpenRouter | One key for many models, built-in fallback |
 | Frontend | React with Vite, Tailwind and a component kit | |
+| Backend hosting | Northflank free plan, built from a Dockerfile | Free, and described as always on; see "Still open" |
+| Frontend hosting | Vercel | Site deploys stay separate from the backend's |
 | Tests | pytest | Guardrails and per-user isolation |
 | Evals | Python script over the 40 sample intents | |
 
@@ -39,8 +41,7 @@ Model name, base URL and API key live in environment variables, so changing mode
 
 ## Still open
 
-- **Backend hosting**: Northflank free plan (to be tested for always-on behaviour) or Railway Hobby (about $5 a month). Free hosts that sleep are ruled out, because the hidden tests could hit a cold start.
-- **Frontend hosting**: serve the React build from FastAPI (one URL) or host on Vercel with rewrites for `/api/*` and `/mcp`. One URL is the safe option, since the tests call `/api/eval/token` and `/mcp`.
+- **Does Northflank's free plan sleep?** Tested by leaving the first deploy idle overnight. If it sleeps, the same Dockerfile moves to Railway Hobby (about $5 a month), because the hidden tests could hit a cold start.
 - **Questions for the organisers**: which base URL their tests call, and what they expect when an order exceeds the user's own budget.
 - **Agents SDK with OpenRouter**: API style and tracing settings, to confirm from the docs.
 
@@ -90,6 +91,21 @@ Rejections return a reason code (for example `ALLERGEN_BLOCKED`), so the agent c
 - For each intent: create a user through `/api/eval/token`, run the conversation through the real chat endpoint, then check database state against the intent's `expect` block.
 - Reports task success, constraint violations, average tool calls, latency and cost.
 - Run all 40 intents and publish the real numbers in the README.
+
+### Deployment
+
+| Decision | Why |
+|---|---|
+| Northflank runs only the backend. Vercel serves the site and rewrites `/api/*` and `/mcp` to it. | The rewrites let both the site's URL and the backend's URL work as the base URL for the organisers' tests. |
+| The image is built from `apps/backend` and holds only the app and its runtime dependencies. | Seeding and migrations run from a laptop, so the image needs neither `data/` nor `alembic/`. |
+| One uvicorn process. | The Eval Token limit is counted in memory, so a second process would double it. |
+| The readiness check is `/health`, which does not touch the database. | A short Neon outage does not take the app offline. |
+| Both the app and its database are in Europe West. | One Tool call makes several queries, so the two must be close. Of the two regions on the free plan, it is the nearer to India. |
+| Production is its own Neon project, not a branch of the dev one. | A branch stays in the dev project's region and copies its Customers and Orders. |
+| A person runs migrations and the seed script on production. The container never does. | A restart must not be able to change the database. |
+| Every push to `main` deploys, until submission. Then automatic deploys are turned off. | Fast while building; afterwards no push can break the live link before 31 Jan. |
+| A commit with a migration is pushed only after the migration has run on production. | Otherwise the new code runs against the old tables. |
+| Secrets are set in Northflank's environment, never in the image or the repo. | |
 
 ## Dataset notes
 

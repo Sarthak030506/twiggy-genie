@@ -52,7 +52,7 @@ Sign up. This returns a Bearer Token:
 curl -X POST http://localhost:8000/api/auth/signup -H "Content-Type: application/json" -d "{\"email\": \"asha@example.com\", \"password\": \"choose-your-own\", \"address\": {\"city\": \"Bengaluru\", \"area\": \"Indiranagar\", \"street\": \"Flat 4, 12th Main\"}, \"diet\": \"veg\", \"allergens\": [\"peanut\"], \"budget\": 500}"
 ```
 
-`allergens` must always be sent; use `[]` for none. `budget` is optional. `city` must be Bengaluru, Mumbai, Delhi, Hyderabad, Pune or Chennai. `area` can be any neighbourhood: a few well-known ones have their own coordinates, and any other is placed at the city's centre.
+`allergens` must always be sent; use `[]` for none. `budget` is optional. `city` must be Bengaluru, Mumbai, Delhi, Hyderabad, Pune or Chennai, in any capitals. `area` can be any neighbourhood: a few well-known ones have their own coordinates, and any other is placed at the city's centre.
 
 Log in. Each login returns a new Bearer Token:
 
@@ -82,7 +82,21 @@ uv run --directory apps/backend pytest
 
 ## Getting a test token
 
-To be written once `POST /api/eval/token` exists.
+`POST /api/eval/token` creates a fresh Customer and returns a Bearer Token for them, with no signup:
+
+```
+curl -X POST http://localhost:8000/api/eval/token -H "Content-Type: application/json" -d "{\"diet\": \"veg\", \"allergens\": [\"peanut\"], \"city\": \"Bengaluru\", \"budget\": 500}"
+```
+
+In PowerShell:
+
+```
+Invoke-RestMethod -Method Post -Uri http://localhost:8000/api/eval/token -ContentType "application/json" -Body '{"diet": "veg", "allergens": ["peanut"], "city": "Bengaluru", "budget": 500}'
+```
+
+`diet` is `veg`, `eggetarian`, `jain` or `nonveg`. `allergens` must always be sent; use `[]` for none. `city` is one of the six above, in any capitals. `budget` is optional.
+
+Use the token like any other: `Authorization: Bearer YOUR_TOKEN`. It does not expire. Each IP address can create 200 an hour; after that the answer is 429, with the seconds to wait in the `Retry-After` header.
 
 ## Test logins
 

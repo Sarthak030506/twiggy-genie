@@ -38,5 +38,14 @@ class LoginIn(BaseModel, extra="forbid"):
     password: str
 
 
+# Unlike the others, this ignores unknown fields. The organisers write the request, so an extra
+# field must not fail their tests.
+class EvalTokenIn(BaseModel):
+    diet: Diet
+    allergens: list[Allergen]  # no default, so a misspelt field cannot mean "no allergies"
+    city: str  # must be one of our six
+    budget: Budget | None = None
+
+
 class TokenOut(BaseModel):
     token: str

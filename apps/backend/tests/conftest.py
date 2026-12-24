@@ -13,6 +13,7 @@ from sqlalchemy import Connection
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, create_async_engine
 
 from app.core.database import get_session
+from app.core.rate_limit import eval_token_limit
 from app.main import app
 
 ALEMBIC_INI = Path(__file__).parents[1] / "alembic.ini"
@@ -70,6 +71,7 @@ async def session(engine: AsyncEngine) -> AsyncIterator[AsyncSession]:
 async def client(session: AsyncSession) -> AsyncIterator[AsyncClient]:
     """Calls the app directly, with no server. Every request uses the test's own session."""
     app.dependency_overrides[get_session] = lambda: session
+    eval_token_limit.calls.clear()  # every test has the same IP, so they would share one count
     async with AsyncClient(transport=ASGITransport(app), base_url="http://test") as client:
         yield client
     app.dependency_overrides.clear()

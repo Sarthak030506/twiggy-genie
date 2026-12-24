@@ -122,6 +122,67 @@ A Dish that cannot go in the Cart is refused with status 409, a `message` and on
 
 If your Profile or a Restaurant changes later, a Dish already in the Cart stays there, marked with its Reason Code, until you remove it.
 
+## Placing and following an Order
+
+These follow on from the Cart above: put a Dish in it first.
+
+Preview the Order. This returns the items, address, total and ETA, and a `confirmation_id` that is valid for 10 minutes:
+
+```
+curl -X POST http://localhost:8000/api/order-previews -H "Authorization: Bearer YOUR_TOKEN"
+```
+
+A total above the Budget on your Profile adds an `OVER_BUDGET` warning, which does not stop the Order. A total above Rs 2,000 sets `needs_high_value_acknowledgement` to `true`.
+
+Place it, with the `confirmation_id` in place of `YOUR_CONFIRMATION_ID`. This empties the Cart and returns an `order_id`:
+
+```
+curl -X POST http://localhost:8000/api/orders -H "Authorization: Bearer YOUR_TOKEN" -H "Content-Type: application/json" -d "{\"confirmation_id\": \"YOUR_CONFIRMATION_ID\"}"
+```
+
+Above Rs 2,000, also send the High-Value Acknowledgement:
+
+```
+curl -X POST http://localhost:8000/api/orders -H "Authorization: Bearer YOUR_TOKEN" -H "Content-Type: application/json" -d "{\"confirmation_id\": \"YOUR_CONFIRMATION_ID\", \"acknowledge_high_value\": true}"
+```
+
+Read the Order, with its `order_id` in place of `YOUR_ORDER_ID`, to see its current status:
+
+```
+curl http://localhost:8000/api/orders/YOUR_ORDER_ID -H "Authorization: Bearer YOUR_TOKEN"
+```
+
+Cancel it, while its status is `PLACED` or `ACCEPTED`:
+
+```
+curl -X POST http://localhost:8000/api/orders/YOUR_ORDER_ID/cancel -H "Authorization: Bearer YOUR_TOKEN"
+```
+
+No real Restaurant is involved, so the status is worked out from the time since the Order was placed. Orders move at 5 times real speed, so they arrive sooner than their ETA says:
+
+| Status | Starts at | With an ETA of 35 minutes |
+|---|---|---|
+| `PLACED` | once the Order is placed | 0 |
+| `ACCEPTED` | 10% of the ETA | 42 seconds |
+| `PREPARING` | 30% | 2 minutes 6 seconds |
+| `OUT_FOR_DELIVERY` | 60% | 4 minutes 12 seconds |
+| `DELIVERED` | 100% | 7 minutes |
+
+To change the speed, set `SIMULATOR_SPEED` in `apps/backend/.env` and restart the app; `1` is real time. It also moves Orders already on their way.
+
+A refusal has status 409, a `message` and a Reason Code, and changes nothing. The Dishes, the Profile and the Restaurant are checked again each time, so the first four Reason Codes in the Cart section can appear here too. The others are:
+
+| Reason Code | Meaning |
+|---|---|
+| `EMPTY_CART` | there is nothing to preview |
+| `CONFIRMATION_INVALID` | there is no such Confirmation ID, or it is not yours |
+| `CONFIRMATION_USED` | it has already placed an Order, whose id is in `order_id` |
+| `CONFIRMATION_EXPIRED` | its 10 minutes are over; preview again |
+| `ADDRESS_CHANGED` | the Address on your Profile changed after the preview; preview again |
+| `CART_CHANGED` | the Cart, or a name or price in it, changed after the preview; preview again |
+| `HIGH_VALUE_NOT_ACKNOWLEDGED` | the total is above Rs 2,000 and `acknowledge_high_value` was not `true` |
+| `TOO_LATE_TO_CANCEL` | the Restaurant has started cooking |
+
 ## Checks
 
 Run the checks:

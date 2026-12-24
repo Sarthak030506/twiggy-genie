@@ -6,10 +6,11 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models import Address, BearerToken, Customer, Profile
-from app.services.areas import UnknownCityError
+from app.services.areas import CITY_CENTRES, UnknownCityError
 from app.services.auth import (
     EmailTakenError,
     LoginFailedError,
+    create_eval_customer,
     find_customer_id,
     hash_token,
     log_in,
@@ -110,6 +111,69 @@ async def test_sign_up_that_fails_part_way_leaves_no_rows(
 ) -> None:
     with pytest.raises(error):
         await sign_up_asha(session, **changes)
+    await session.rollback()  # what closing the session does at the end of a request
+
+    for model in (Customer, Address, Profile, BearerToken):
+        assert await count_rows(session, model) == 0
+
+
+async def make_eval_customer(session: AsyncSession, **changes) -> str:
+    fields = {"city": "Pune", "diet": "jain", "allergens": ["dairy"], "budget": 400}
+    return await create_eval_customer(session, **(fields | changes))
+
+
+async def test_eval_customer_has_all_four_rows(session: AsyncSession) -> None:
+    token = await make_eval_customer(session)
+    session.expire_all()  # forget the objects in memory, so the next reads come from Postgres
+
+    customer = (await session.scalars(select(Customer))).one()
+    address = (await session.scalars(select(Address))).one()
+    profile = (await session.scalars(select(Profile))).one()
+    bearer_token = (await session.scalars(select(BearerToken))).one()
+
+    assert (customer.email, customer.password_hash) == (None, None)
+    assert address.customer_id == customer.id
+    assert (address.city, address.text) == ("Pune", "City centre")
+    assert (address.lat, address.lng) == CITY_CENTRES["Pune"]
+    assert (profile.customer_id, profile.address_id) == (customer.id, address.id)
+    assert (profile.diet, profile.allergens, profile.budget) == ("jain", ["dairy"], 400)
+    assert bearer_token.customer_id == customer.id
+    assert bearer_token.token_hash == hash_token(token)
+    assert bearer_token.expires_at is None
+
+
+async def test_eval_customer_gets_our_spelling_of_the_city(session: AsyncSession) -> None:
+    await make_eval_customer(session, city="bengaluru")
+
+    assert await session.scalar(select(Address.city)) == "Bengaluru"
+
+
+async def test_eval_customer_may_have_no_budget(session: AsyncSession) -> None:
+    await make_eval_customer(session, budget=None)
+
+    assert (await session.scalars(select(Profile.budget))).all() == [None]
+
+
+async def test_same_eval_request_twice_creates_two_customers(session: AsyncSession) -> None:
+    first = await find_customer_id(session, await make_eval_customer(session))
+    second = await find_customer_id(session, await make_eval_customer(session))
+
+    assert None not in (first, second)
+    assert first != second
+
+
+@pytest.mark.parametrize(
+    ("changes", "error"),
+    [
+        ({"city": "Atlantis"}, UnknownCityError),
+        ({"diet": "vegan"}, IntegrityError),  # fails after the Customer and Address are flushed
+    ],
+)
+async def test_eval_customer_that_fails_part_way_leaves_no_rows(
+    session: AsyncSession, changes: dict, error: type[Exception]
+) -> None:
+    with pytest.raises(error):
+        await make_eval_customer(session, **changes)
     await session.rollback()  # what closing the session does at the end of a request
 
     for model in (Customer, Address, Profile, BearerToken):

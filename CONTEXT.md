@@ -127,7 +127,3 @@ _Avoid_: red team, security test
 - One **Confirmation ID** produces at most one **Order**.
 - An **Order Preview** and an **Order** each point to the **Address** they were made for.
 - One **Customer** has many **Orders** and many **Conversations**.
-
-## Open terms: not yet decided
-
-- **Over-Budget Acknowledgement**: whether exceeding the Profile's Budget blocks an Order or only needs acknowledgement is unanswered by the organisers. Do not introduce the term in code until it is settled.

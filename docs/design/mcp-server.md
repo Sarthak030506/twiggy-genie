@@ -167,3 +167,8 @@ the Trap Script attacks the Guardrails.
   becomes `/mcp/mcp`, because the app already has it inside. At `/` it catches everything that is left:
   REST's 404 turns into plain text, a wrong method gives 404 and not 405, and a React build served from
   `/` would compete with it. A single route at `/mcp` does none of this.
+- **A refusal fails the published output schema, and some MCP Clients then hide it.** The TypeScript SDK
+  1.x (checked on 1.32.3) compares `structuredContent` with the output schema even when `isError` is true.
+  It throws "Structured content does not match the tool's output schema", and the Reason Code is lost.
+  The Python SDK and MCP Inspector 2.20 skip the comparison for errors, so tests with them do not show it.
+  A schema that allows either shape worked with all three.

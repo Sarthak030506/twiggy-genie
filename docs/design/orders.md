@@ -151,7 +151,8 @@ exist.
 - **What the hidden "budget traps" check.** Decision 2 takes them to mean the Rs 2,000 rule, the only one
   the brief states. If they expect an Order above the Profile's Budget to be stopped, decision 2 fails
   them. Worth asking the organisers; changing it needs no migration.
-- **Whether `track_order` works without an order id**, giving the latest Order. Decided in the MCP slice.
+- ~~**Whether `track_order` works without an order id**, giving the latest Order.~~ Settled: it does. See
+  decision 5 in `mcp-server.md`.
 
 ## Traps
 

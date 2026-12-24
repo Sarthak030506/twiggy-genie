@@ -11,7 +11,7 @@ local commit. Nothing is pushed.
 
 ## Steps
 
-### 1. Commit the agreed docs
+### ✅ 1. Commit the agreed docs
 
 **Proves:** the design and plan are in git history before the code that follows them.
 
@@ -24,7 +24,7 @@ local commit. Nothing is pushed.
 
 **Blocked by:** none
 
-### 2. Find the Orders to track
+### ✅ 2. Find the Orders to track
 
 **Proves:** a Customer's Orders that are on the way can be found without an id.
 
@@ -46,7 +46,7 @@ local commit. Nothing is pushed.
 
 **Blocked by:** step 1
 
-### 3. Serve `/mcp` with a Bearer Token and the first Tool
+### ✅ 3. Serve `/mcp` with a Bearer Token and the first Tool
 
 **Proves:** an MCP request with a valid Bearer Token reaches a Tool as the right Customer, and one without
 never does.
@@ -79,7 +79,7 @@ decisions 8, 9 and 10, and every trap except the ones on spice limits and `quant
 
 **Blocked by:** step 1
 
-### 4. Add the menu and Cart Tools, with refusals
+### ✅ 4. Add the menu and Cart Tools, with refusals
 
 **Proves:** a Guardrail that refuses a call over MCP is visible as an error with its Reason Code.
 
@@ -104,7 +104,7 @@ for the same values. See design decisions 1, 2 and 4, and the trap on `quantity`
 
 **Blocked by:** step 3
 
-### 5. Add the search Tool
+### ✅ 5. Add the search Tool
 
 **Proves:** a caller can search over MCP, and a filter that we do not have is never dropped in silence.
 
@@ -128,7 +128,7 @@ also says that no other argument is allowed. See design decision 3 and the trap 
 
 **Blocked by:** step 4
 
-### 6. Add the Order Tools
+### ✅ 6. Add the Order Tools
 
 **Proves:** a whole Order can be placed over MCP, and never without a valid Confirmation ID.
 
@@ -159,7 +159,7 @@ and place one Order. The client also checks each result against its published ou
 
 **Blocked by:** steps 2 and 5
 
-### 7. Document `/mcp` in the README
+### ✅ 7. Document `/mcp` in the README
 
 **Proves:** a reader can connect an MCP Client by following the README.
 

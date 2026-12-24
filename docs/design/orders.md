@@ -168,3 +168,6 @@ exist.
 - **Changing the speed moves Orders already on their way** (ADR `0003`). An Order may jump to `DELIVERED`
   when the setting changes.
 - **Two cancels at once would overwrite `cancelled_at`.** Lock the Order row before reading it.
+- **A race test can pass with no lock at all.** Opening a connection is slow, so the first call ended
+  before the second began, and removing `FOR UPDATE` broke nothing. The test connects both calls first,
+  then starts them together.

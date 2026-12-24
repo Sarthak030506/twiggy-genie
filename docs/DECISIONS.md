@@ -76,7 +76,7 @@ Rejections return a reason code (for example `ALLERGEN_BLOCKED`), so the agent c
 - Delivery ETA = longest prep time in the cart + travel time from the restaurant's coordinates to the user's.
 - Lifecycle: PLACED, ACCEPTED, PREPARING, OUT_FOR_DELIVERY, DELIVERED.
 - The simulator computes status from the placed-at timestamp when asked. There is no background job. A speed setting shortens the timeline for demos.
-- Cancellation cutoff: to be decided during implementation.
+- Cancellation cutoff: an Order can be cancelled while it is PLACED or ACCEPTED, not from PREPARING on.
 
 ### Genie
 

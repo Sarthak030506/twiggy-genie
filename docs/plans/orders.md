@@ -11,7 +11,7 @@ check green and one local commit. Nothing is pushed.
 
 ## Steps
 
-### 1. Commit the agreed docs
+### ✅ 1. Commit the agreed docs
 
 **Proves:** the design and plan are in git history before the code that follows them.
 
@@ -24,7 +24,7 @@ check green and one local commit. Nothing is pushed.
 
 **Blocked by:** none
 
-### 2. Add the Simulator
+### ✅ 2. Add the Simulator
 
 **Proves:** the Order Status follows from the times, the ETA and the speed, and nothing else.
 
@@ -47,7 +47,7 @@ settings: both arrive as arguments.
 
 **Blocked by:** step 1
 
-### 3. Add the Order Preview
+### ✅ 3. Add the Order Preview
 
 **Proves:** a Customer gets a Confirmation ID for their exact Cart, and none for a Cart that cannot be
 ordered.
@@ -74,7 +74,7 @@ frozen items are sorted by Dish id. The function commits before it returns. See 
 
 **Blocked by:** step 1
 
-### 4. Place an Order with a Confirmation ID
+### ✅ 4. Place an Order with a Confirmation ID
 
 **Proves:** no Order exists without a valid Confirmation ID, and one Confirmation ID gives at most one
 Order.
@@ -109,7 +109,7 @@ the other gets `CONFIRMATION_USED`. It commits for real, so it deletes its own r
 
 **Blocked by:** steps 2 and 3
 
-### 5. Require the High-Value Acknowledgement
+### ✅ 5. Require the High-Value Acknowledgement
 
 **Proves:** an Order above Rs 2,000 is not placed without the flag.
 
@@ -126,7 +126,7 @@ Confirmation ID and a total of Rs 2,001, the answer is `CONFIRMATION_EXPIRED`.
 
 **Blocked by:** step 4
 
-### 6. Read and cancel an Order
+### ✅ 6. Read and cancel an Order
 
 **Proves:** a Customer can follow and cancel their own Order, only until cooking starts.
 
@@ -149,7 +149,7 @@ its own. See design decisions 5 and 6, and the last trap.
 
 **Blocked by:** step 4
 
-### 7. Add the Order endpoints
+### ✅ 7. Add the Order endpoints
 
 **Proves:** a caller can preview, place, follow and cancel over HTTP, and a refusal carries its Reason
 Code.
@@ -172,7 +172,7 @@ cancels another's. Then real requests to a running server on a throwaway Postgre
 
 **Blocked by:** steps 5 and 6
 
-### 8. Document Orders in the README
+### ✅ 8. Document Orders in the README
 
 **Proves:** a reader can place and cancel an Order by copying commands.
 

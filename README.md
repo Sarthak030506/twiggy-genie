@@ -66,7 +66,7 @@ Read your Profile, with your token in place of `YOUR_TOKEN`:
 curl http://localhost:8000/api/profile -H "Authorization: Bearer YOUR_TOKEN"
 ```
 
-An MCP Client will use the same kind of token: once `/mcp` exists, set its URL to `/mcp` on this server and add the header `Authorization: Bearer YOUR_TOKEN`. Log in separately for each MCP Client, because logging out ends only the token it was called with. A token lasts 30 days; after that, log in again for a new one.
+An MCP Client uses the same kind of token: see "Connecting an MCP Client" below. Log in separately for each MCP Client, because logging out ends only the token it was called with. A token lasts 30 days; after that, log in again for a new one.
 
 Known gaps: there is no password reset, no email verification and no limit on login attempts.
 
@@ -182,6 +182,93 @@ A refusal has status 409, a `message` and a Reason Code, and changes nothing. Th
 | `CART_CHANGED` | the Cart, or a name or price in it, changed after the preview; preview again |
 | `HIGH_VALUE_NOT_ACKNOWLEDGED` | the total is above Rs 2,000 and `acknowledge_high_value` was not `true` |
 | `TOO_LATE_TO_CANCEL` | the Restaurant has started cooking |
+
+## Connecting an MCP Client
+
+Any MCP Client that supports Streamable HTTP can order through this server. It needs two things, with a Bearer Token in place of `YOUR_TOKEN`:
+
+- the URL: `http://localhost:8000/mcp`
+- the header: `Authorization: Bearer YOUR_TOKEN`
+
+The token comes from signup, login, or "Getting a test token" below, and decides whose Cart and Orders the client sees. Without a valid token the answer is 401.
+
+### MCP Inspector
+
+[MCP Inspector](https://github.com/modelcontextprotocol/inspector) needs Node.js. This opens it in the browser, where you can connect, list the Tools and call them:
+
+```
+npx @modelcontextprotocol/inspector --transport http --server-url http://localhost:8000/mcp --header "Authorization: Bearer YOUR_TOKEN"
+```
+
+It also works without a browser. List the Tools:
+
+```
+npx @modelcontextprotocol/inspector --cli http://localhost:8000/mcp --transport http --header "Authorization: Bearer YOUR_TOKEN" --method tools/list
+```
+
+Call one:
+
+```
+npx @modelcontextprotocol/inspector --cli http://localhost:8000/mcp --transport http --header "Authorization: Bearer YOUR_TOKEN" --method tools/call --tool-name add_to_cart --tool-arg dish_id=D0001 quantity=2
+```
+
+### Cursor
+
+Put this in `.cursor/mcp.json` in your home folder, and not in this repo, because it holds your token:
+
+```json
+{
+  "mcpServers": {
+    "twiggy-genie": {
+      "url": "http://localhost:8000/mcp",
+      "headers": { "Authorization": "Bearer YOUR_TOKEN" }
+    }
+  }
+}
+```
+
+Then turn on `twiggy-genie` in Cursor's MCP settings, and ask for food in the chat.
+
+### The Tools
+
+| Tool | Arguments | What it does |
+|---|---|---|
+| `search_restaurants` | the filters in "Searching and filling a Cart", all optional | finds Dishes in your city |
+| `get_menu` | `restaurant_id` | shows every Dish of one Restaurant |
+| `add_to_cart` | `dish_id`; `quantity`, 1 if not sent; `replace_cart`, optional | sets the final number of a Dish, from 0 to 50; 0 removes it |
+| `view_cart` | none | shows the Cart |
+| `preview_order` | none | shows the Order before it is placed, and gives a `confirmation_id` |
+| `place_order` | `confirmation_id`; `acknowledge_high_value`, needed above Rs 2,000 | places the Order |
+| `track_order` | `order_id`, optional | returns a list, `orders`: that Order; or without an id, every Order on the way, or the latest one if none is |
+| `cancel_order` | `order_id` | cancels an Order that is still `PLACED` or `ACCEPTED` |
+
+`search_restaurants` refuses an argument it does not know, so that a misspelt filter is never ignored. The other Tools ignore one. No Tool accepts a user or an address: they come from the token and the Profile.
+
+A refusal is a result with `isError` set to `true` and these fields in `structuredContent`, and as JSON in the text. The output schema of a Tool describes only its successful results.
+
+| Field | Holds |
+|---|---|
+| `reason_code` | one of the Reason Codes in the two sections above, or one of the three below |
+| `message` | what went wrong, in words |
+| `order_id` | only with `CONFIRMATION_USED`: the Order that was already placed |
+
+| Reason Code | Meaning |
+|---|---|
+| `UNKNOWN_RESTAURANT` | there is no Restaurant with this id |
+| `UNKNOWN_DISH` | there is no Dish with this id |
+| `UNKNOWN_ORDER` | there is no Order with this id, or it is not yours |
+
+A mistake in the call, such as a missing argument or one of the wrong type, also has `isError` set to `true`, but only a text and no `reason_code`.
+
+### Hostnames
+
+`/mcp` answers only to the hostnames in `MCP_ALLOWED_HOSTS`, and gives 421 to any other. By default these are `localhost` and `127.0.0.1`. On a live server, add its hostname to the list in the environment and restart the app:
+
+```
+MCP_ALLOWED_HOSTS=["example.com", "localhost", "localhost:*", "127.0.0.1", "127.0.0.1:*"]
+```
+
+`:*` means "with any port", and does not match the name without one. A web page cannot call `/mcp` directly: a request with an `Origin` header gets 403.
 
 ## Checks
 

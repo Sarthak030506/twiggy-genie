@@ -15,7 +15,7 @@ SDK described below was checked on version 2.4.1.
 
 | # | Decision | Why |
 |---|---|---|
-| 1 | A refusal is an MCP error result (`isError: true`) with `reason_code` and `message` as structured fields, and the same as text. | The SDK's own error is one sentence, so a caller would have to pick the Reason Code out of it. A normal result with `refused: true` inside would look like success to a test that checks only `isError`. The cost is one small helper, and that the published output schema describes only successful results, so the README lists the refusal fields. |
+| 1 | A refusal is an MCP error result (`isError: true`) with `reason_code` and `message` as structured fields, and the same as text. | The SDK's own error is one sentence, so a caller would have to pick the Reason Code out of it. A normal result with `refused: true` inside would look like success to a test that checks only `isError`. The cost is one small helper~~, and that the published output schema describes only successful results, so the README lists the refusal fields~~. **Changed during the build:** each published output schema allows either the successful result or a refusal, because some MCP Clients hide a refusal that does not fit it. See the last trap. |
 | 2 | An unknown id is refused in the same way, with `UNKNOWN_RESTAURANT`, `UNKNOWN_DISH` or `UNKNOWN_ORDER`. | A Tool has no 404. Without a code, a caller could not tell a wrong id from a crash. |
 | 3 | `search_restaurants` refuses an argument it does not know. The other seven Tools ignore one. | The SDK drops unknown arguments silently. In search, a dropped `max_prise` returns dear Dishes that look like matches. Elsewhere, dropping is safe: an `address` changes nothing, and a misspelt `acknowledge_high_value` means the Order is refused. Refusing everywhere could fail a harmless call, such as `add_to_cart` with an extra `restaurant_id`, because the brief fixes the Tool names but not their arguments. The cost is that a test which guesses a search argument we lack gets an error. |
 | 4 | `quantity` in `add_to_cart` is 1 if it is not sent. | "Add D0001" plainly means one. It is still the final number and not how many to add (`commerce-services.md` decision 4), and the whole Cart comes back, so a wrong guess is visible. |
@@ -171,4 +171,4 @@ the Trap Script attacks the Guardrails.
   1.x (checked on 1.32.3) compares `structuredContent` with the output schema even when `isError` is true.
   It throws "Structured content does not match the tool's output schema", and the Reason Code is lost.
   The Python SDK and MCP Inspector 2.20 skip the comparison for errors, so tests with them do not show it.
-  A schema that allows either shape worked with all three.
+  So `allow_refusal` makes every output schema allow either shape, which works with all three.

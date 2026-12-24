@@ -10,7 +10,7 @@ Built for India AI Open, Round 2.
 |---|---|---|
 | M1 Auth and profile | Partial | Signup, login, logout, reading and updating the Profile, and `POST /api/eval/token` work over REST; no website screens yet |
 | M2 Commerce API | Done | Seeded Restaurants and Dishes, search with filters and ETA, menus, the Cart, Order Previews, Orders, cancelling and the Simulator work over REST |
-| M3 MCP server | Partial | All eight Tools work at `/mcp` with a Bearer Token, on a local server; not deployed yet. Known problem: MCP Clients built on the TypeScript SDK 1.x show a schema error in place of a refusal's Reason Code |
+| M3 MCP server | Partial | All eight Tools work at `/mcp` with a Bearer Token, on a local server; not deployed yet. |
 | M4 Genie agent | Not started | |
 | M5 Guardrails | Partial | Allergen, Diet, closed Restaurant and other-city rules are enforced when a Dish is added and checked again at preview and place; an Order needs a valid Confirmation ID, and the High-Value Acknowledgement above Rs 2,000; the same rules refuse calls through `/mcp`, which the Trap Script has not attacked yet |
 | M6 Evals | Not started | |
@@ -244,7 +244,7 @@ Then turn on `twiggy-genie` in Cursor's MCP settings, and ask for food in the ch
 
 `search_restaurants` refuses an argument it does not know, so that a misspelt filter is never ignored. The other Tools ignore one. No Tool accepts a user or an address: they come from the token and the Profile.
 
-A refusal is a result with `isError` set to `true` and these fields in `structuredContent`, and as JSON in the text. The output schema of a Tool describes only its successful results.
+A refusal is a result with `isError` set to `true` and these fields in `structuredContent`, and as JSON in the text. The output schema of a Tool allows either its successful result or a refusal.
 
 | Field | Holds |
 |---|---|

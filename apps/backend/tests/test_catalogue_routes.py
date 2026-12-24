@@ -77,6 +77,7 @@ async def test_unknown_restaurant_gives_404(client: AsyncClient) -> None:
         "?max_prise=300",
         "?max_price=-1",
         "?min_spice=6",
+        "?min_spice=4&max_spice=2",
         "?dish_name=do%00sa",  # %00 is a NUL character
         "/R001%00/menu",
     ],

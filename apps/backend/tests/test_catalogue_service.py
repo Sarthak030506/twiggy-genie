@@ -61,6 +61,7 @@ R007_BEST = ["D0169", "D0170", "D0160"]
         ({"min_rating": 4.8}, {}),
         ({"min_spice": 5}, {"R001": ["D0014", "D0012"]}),
         ({"max_spice": 0, "restaurant_name": "chaat"}, {"R001": ["D0013"]}),
+        ({"min_spice": 5, "max_spice": 5}, {"R001": ["D0014", "D0012"]}),  # equal is allowed
         ({"max_eta_minutes": 21}, {"R007": ["D0169", "D0162", "D0158"]}),  # 10 to cook, 11 to ride
         ({"max_eta_minutes": 20}, {}),
     ],
@@ -203,7 +204,7 @@ async def test_search_never_returns_a_description(session: AsyncSession, seed_re
 @pytest.mark.parametrize(
     "filters",
     [{"max_prise": 300}, {"max_price": -1}, {"max_price": 2_147_483_648}, {"min_spice": 6}]
-    + [{"dish_name": "do\x00sa"}],
+    + [{"dish_name": "do\x00sa"}, {"min_spice": 4, "max_spice": 2}],
 )
 def test_bad_filters_are_refused(filters: dict) -> None:
     with pytest.raises(ValidationError):

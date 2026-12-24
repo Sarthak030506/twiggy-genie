@@ -4,7 +4,7 @@ import uuid
 from collections import Counter
 from typing import Annotated
 
-from pydantic import BaseModel, Field, StringConstraints
+from pydantic import BaseModel, Field, StringConstraints, model_validator
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -38,6 +38,14 @@ class SearchFilters(BaseModel, extra="forbid"):
     min_spice: Spice | None = None
     max_spice: Spice | None = None
     max_eta_minutes: int | None = Field(default=None, ge=0)
+
+    @model_validator(mode="after")  # runs once every field has passed its own check
+    def refuse_swapped_spice(self) -> "SearchFilters":
+        """Otherwise nothing could match, and it would look as if no such food exists."""
+        if self.min_spice is not None and self.max_spice is not None:
+            if self.min_spice > self.max_spice:
+                raise ValueError("min_spice must not be above max_spice")
+        return self
 
 
 class DishView(BaseModel):

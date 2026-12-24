@@ -6,12 +6,13 @@ The docstring of a Tool is its description, written for a model that has never s
 from typing import Annotated
 
 from mcp.server.mcpserver.exceptions import ToolError
-from pydantic import Field, ValidationError
+from mcp.types import ToolAnnotations
+from pydantic import BaseModel, Field, ValidationError
 
 from app.api.schemas.auth import Text
 from app.mcp.refusals import show_refusals
 from app.mcp.server import get_caller_id, mcp, open_session
-from app.services import cart, catalogue
+from app.services import cart, catalogue, orders
 from app.services.cart import MAX_QUANTITY, CartView
 from app.services.catalogue import (
     RestaurantView,
@@ -20,14 +21,24 @@ from app.services.catalogue import (
     SearchText,
     Spice,
 )
+from app.services.orders import OrderPreviewView, OrderView
 
 # strict refuses other types. Without it, false would be read as 0 and remove the Dish.
 Quantity = Annotated[int, Field(strict=True, ge=0, le=MAX_QUANTITY)]
 Flag = Annotated[bool, Field(strict=True)]  # only a real true, and not "yes" or 1
 
+# Hints that help an MCP Client decide when to ask a person. They protect nothing by themselves. A
+# Tool without one counts as possibly destructive, which is right for place_order.
+READ_ONLY = ToolAnnotations(read_only_hint=True)
+DESTRUCTIVE = ToolAnnotations(destructive_hint=True)
+
+
+class TrackResult(BaseModel):
+    orders: list[OrderView]  # newest first
+
 
 # One argument for each field of SearchFilters, with the same limits. A test keeps the two equal.
-@mcp.tool()
+@mcp.tool(annotations=READ_ONLY)
 @show_refusals
 async def search_restaurants(
     dish_name: SearchText | None = None,
@@ -83,7 +94,7 @@ search_tool.fn_metadata.arg_model = SearchArguments
 search_tool.parameters["additionalProperties"] = False  # says so in the published input schema
 
 
-@mcp.tool()
+@mcp.tool(annotations=READ_ONLY)
 @show_refusals
 async def get_menu(restaurant_id: Text) -> RestaurantView:
     """Show every Dish of one Restaurant, with its price in rupees, Allergens, spice level and ETA.
@@ -112,7 +123,7 @@ async def add_to_cart(
         return await cart.set_cart_item(session, get_caller_id(), dish_id, quantity, replace_cart)
 
 
-@mcp.tool()
+@mcp.tool(annotations=READ_ONLY)
 @show_refusals
 async def view_cart() -> CartView:
     """Show the Customer's Cart: its Dishes, their quantities, the total in rupees and the ETA.
@@ -121,3 +132,57 @@ async def view_cart() -> CartView:
     """
     async with open_session() as session:
         return await cart.view_cart(session, get_caller_id())
+
+
+@mcp.tool()
+@show_refusals
+async def preview_order() -> OrderPreviewView:
+    """Prepare an Order from the Cart. Nothing is ordered yet. The Cart must not be empty.
+
+    Show the Customer the Dishes, address, total, ETA and any warnings, and ask for a clear yes.
+    Only then call place_order with the confirmation_id, which works once and for 10 minutes. If the
+    Cart or the Profile changes, preview again. The address comes from the Profile and cannot be
+    changed here.
+    """
+    async with open_session() as session:
+        return await orders.preview_order(session, get_caller_id())
+
+
+@mcp.tool()
+@show_refusals
+async def place_order(confirmation_id: str, acknowledge_high_value: Flag = False) -> OrderView:
+    """Place the Order. Call this only after the Customer saw the Order Preview and said yes.
+
+    confirmation_id comes from preview_order. If the preview has needs_high_value_acknowledgement,
+    the total is above Rs 2,000: ask the Customer a second time about the amount, and send
+    acknowledge_high_value as true only if they agree again. Never send it without asking.
+    """
+    async with open_session() as session:
+        return await orders.place_order(
+            session, get_caller_id(), confirmation_id, acknowledge_high_value
+        )
+
+
+@mcp.tool(annotations=READ_ONLY)
+@show_refusals
+async def track_order(order_id: str | None = None) -> TrackResult:
+    """Show where the Customer's Orders are. Always returns a list, orders, newest first.
+
+    Without order_id, it holds every Order on the way, or only the latest Order if none is. If it
+    holds more than one, ask the Customer which one they mean. An empty list means that they have
+    never ordered. status is PLACED, ACCEPTED, PREPARING, OUT_FOR_DELIVERY, DELIVERED or CANCELLED.
+    """
+    async with open_session() as session:
+        return TrackResult(orders=await orders.track_orders(session, get_caller_id(), order_id))
+
+
+@mcp.tool(annotations=DESTRUCTIVE)
+@show_refusals
+async def cancel_order(order_id: str) -> OrderView:
+    """Cancel an Order. This cannot be undone, so be sure which Order the Customer means.
+
+    It works only while the status is PLACED or ACCEPTED, before the Restaurant starts cooking. Get
+    the order_id from track_order if you do not have it.
+    """
+    async with open_session() as session:
+        return await orders.cancel_order(session, get_caller_id(), order_id)

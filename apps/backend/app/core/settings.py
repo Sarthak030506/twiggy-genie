@@ -21,6 +21,10 @@ class Settings(BaseSettings):
     # How many times faster than real time an Order moves. 1 is real time.
     simulator_speed: int = Field(default=5, ge=1)
 
+    # The hostnames /mcp answers to; any other gets a 421. ":*" means "with any port", and does not
+    # match the name without one.
+    mcp_allowed_hosts: list[str] = ["localhost", "localhost:*", "127.0.0.1", "127.0.0.1:*"]
+
 
 @lru_cache
 def get_settings() -> Settings:

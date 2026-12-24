@@ -8,6 +8,7 @@ import pixeltable_pgserver
 import pytest
 from alembic import command
 from alembic.config import Config
+from fastapi import FastAPI
 from httpx import ASGITransport, AsyncClient
 from sqlalchemy import Connection
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, create_async_engine
@@ -88,3 +89,30 @@ async def client(session: AsyncSession) -> AsyncIterator[AsyncClient]:
     async with AsyncClient(transport=ASGITransport(app), base_url="http://test") as client:
         yield client
     app.dependency_overrides.clear()
+
+
+@pytest.fixture(scope="session")
+async def started_app() -> AsyncIterator[FastAPI]:
+    """httpx never starts the app, and /mcp needs that. Once, because a second start fails."""
+    async with app.router.lifespan_context(app):
+        yield app
+
+
+@pytest.fixture
+def mcp_client(
+    client: AsyncClient,
+    session: AsyncSession,
+    started_app: FastAPI,
+    monkeypatch: pytest.MonkeyPatch,
+) -> AsyncClient:
+    """`client`, which can now also call /mcp. The Tools use the test's own session too."""
+
+    @asynccontextmanager
+    async def open_test_session() -> AsyncIterator[AsyncSession]:
+        yield session
+
+    # Each file that imported the function has its own name for it, so both are replaced.
+    monkeypatch.setattr("app.mcp.server.open_session", open_test_session)
+    monkeypatch.setattr("app.mcp.tools.open_session", open_test_session)
+    client.base_url = "http://localhost"  # /mcp refuses the name "test"
+    return client

@@ -29,6 +29,7 @@ from app.services.orders import (
     get_order,
     place_order,
     preview_order,
+    track_orders,
 )
 from app.services.profile import get_profile, update_profile
 from tests.test_cart_service import CHICKEN, CUSTARD, DOSA, EMPTY, IDLI, LEMON_RICE
@@ -445,13 +446,24 @@ async def test_the_acknowledgement_is_asked_for_last(
 async def add_order(session: AsyncSession, percent: int = 0) -> tuple[uuid.UUID, str]:
     """A Customer and the id of their Order, with this much of its ETA gone. Needs R001."""
     customer_id = await fill_cart(session)
+    return customer_id, await order_cart(session, customer_id, percent)
+
+
+async def order_cart(session: AsyncSession, customer_id: uuid.UUID, percent: int) -> str:
+    """Orders what is in the Cart. Returns the Order's id, with this much of its ETA gone."""
     confirmation_id = await get_confirmation_id(session, customer_id)
     order_id = (await place_order(session, customer_id, confirmation_id)).order_id
     order = await session.get_one(Order, order_id)
     eta = timedelta(minutes=order.eta_minutes) / get_settings().simulator_speed
     order.placed_at = datetime.now(UTC) - eta * percent / 100
     await session.commit()
-    return customer_id, str(order_id)
+    return str(order_id)
+
+
+async def order_again(session: AsyncSession, customer_id: uuid.UUID, percent: int) -> str:
+    """One more Order for this Customer: a single Dosa. Needs R001."""
+    await set_cart_item(session, customer_id, DOSA, 1)
+    return await order_cart(session, customer_id, percent)
 
 
 @pytest.mark.parametrize(
@@ -525,7 +537,7 @@ async def test_an_order_cannot_be_cancelled_once_cooking_starts(
     assert await get_order(session, customer_id, order_id) == before
 
 
-@pytest.mark.parametrize("call", [get_order, cancel_order])
+@pytest.mark.parametrize("call", [get_order, cancel_order, track_orders])
 async def test_an_unknown_order_and_another_customers_look_the_same(
     session: AsyncSession, seed_restaurants, call
 ) -> None:
@@ -538,6 +550,84 @@ async def test_an_unknown_order_and_another_customers_look_the_same(
             await call(session, ravi, order_id)
         assert str(error.value) == f"There is no Order {order_id}"
     assert (await get_order(session, asha, ashas_order)).status == "PLACED"
+
+
+# Tracking Orders
+
+
+async def tracked(session: AsyncSession, customer_id: uuid.UUID, *args) -> list[tuple[str, str]]:
+    """The id and the Order Status of each Order that track_orders() returns."""
+    orders = await track_orders(session, customer_id, *args)
+    return [(str(order.order_id), order.status) for order in orders]
+
+
+async def test_tracking_with_an_id_gives_only_that_order(
+    session: AsyncSession, seed_restaurants
+) -> None:
+    await seed_restaurants("R001")
+    customer_id, delivered = await add_order(session, 100)
+    cancelled = await order_again(session, customer_id, 0)
+    await cancel_order(session, customer_id, cancelled)
+    on_the_way = await order_again(session, customer_id, 0)
+
+    assert await tracked(session, customer_id, delivered) == [(delivered, "DELIVERED")]
+    assert await tracked(session, customer_id, cancelled) == [(cancelled, "CANCELLED")]
+    assert await tracked(session, customer_id, on_the_way) == [(on_the_way, "PLACED")]
+
+
+async def test_tracking_without_an_id_gives_every_order_on_the_way(
+    session: AsyncSession, seed_restaurants
+) -> None:
+    await seed_restaurants("R001")
+    customer_id, older = await add_order(session, 60)
+    await order_again(session, customer_id, 100)
+    newer = await order_again(session, customer_id, 10)
+    cancelled = await order_again(session, customer_id, 0)
+    await cancel_order(session, customer_id, cancelled)
+
+    assert await tracked(session, customer_id) == [
+        (newer, "ACCEPTED"),
+        (older, "OUT_FOR_DELIVERY"),
+    ]
+
+
+@pytest.mark.parametrize(
+    ("percent", "status"),
+    [(0, "PLACED"), (10, "ACCEPTED"), (30, "PREPARING"), (60, "OUT_FOR_DELIVERY")],
+)
+async def test_each_of_these_statuses_counts_as_on_the_way(
+    session: AsyncSession, seed_restaurants, percent: int, status: str
+) -> None:
+    await seed_restaurants("R001")
+    customer_id, order_id = await add_order(session, percent)
+    # Newer, so it would be the one returned if the first did not count as on the way.
+    cancelled = await order_again(session, customer_id, 0)
+    await cancel_order(session, customer_id, cancelled)
+
+    assert await tracked(session, customer_id) == [(order_id, status)]
+
+
+async def test_with_none_on_the_way_only_the_latest_order_comes_back(
+    session: AsyncSession, seed_restaurants
+) -> None:
+    await seed_restaurants("R001")
+    customer_id, _ = await add_order(session, 200)
+
+    delivered = await order_again(session, customer_id, 100)
+    assert await tracked(session, customer_id) == [(delivered, "DELIVERED")]
+
+    cancelled = await order_again(session, customer_id, 0)
+    await cancel_order(session, customer_id, cancelled)
+    assert await tracked(session, customer_id) == [(cancelled, "CANCELLED")]
+
+
+async def test_a_customer_who_never_ordered_has_nothing_to_track(
+    session: AsyncSession, seed_restaurants
+) -> None:
+    await seed_restaurants("R001")
+    await add_order(session)  # another Customer's
+
+    assert await track_orders(session, await add_customer(session)) == []
 
 
 async def test_two_calls_at_once_place_one_order_and_cancel_it_once(engine: AsyncEngine) -> None:

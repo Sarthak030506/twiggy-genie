@@ -16,6 +16,7 @@ from app.services.simulator import order_status
 
 CONFIRMATION_MINUTES = 10
 CAN_CANCEL = ("PLACED", "ACCEPTED")  # from PREPARING on, food would be wasted
+ON_THE_WAY = ("PLACED", "ACCEPTED", "PREPARING", "OUT_FOR_DELIVERY")
 
 
 class UnknownOrderError(Exception):
@@ -255,6 +256,22 @@ async def find_order(
 
 async def get_order(session: AsyncSession, customer_id: uuid.UUID, order_id: str) -> OrderView:
     return await build_order_view(session, await find_order(session, customer_id, order_id))
+
+
+async def track_orders(
+    session: AsyncSession, customer_id: uuid.UUID, order_id: str | None = None
+) -> list[OrderView]:
+    """Without an id: every Order on the way, newest first, or only the latest if none is."""
+    if order_id is not None:
+        return [await get_order(session, customer_id, order_id)]
+    query = select(Order).where(Order.customer_id == customer_id).order_by(Order.placed_at.desc())
+    # populate_existing takes the values just read, even if this session already held the rows.
+    rows = await session.scalars(query, execution_options={"populate_existing": True})
+    orders = rows.all()
+    # Order Status is not stored, so Postgres cannot filter by it.
+    on_the_way = [order for order in orders if current_status(order) in ON_THE_WAY]
+    # An empty list counts as false. orders[:1] is also empty for a Customer who never ordered.
+    return [await build_order_view(session, order) for order in on_the_way or orders[:1]]
 
 
 async def cancel_order(session: AsyncSession, customer_id: uuid.UUID, order_id: str) -> OrderView:

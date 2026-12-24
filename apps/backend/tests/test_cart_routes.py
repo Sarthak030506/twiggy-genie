@@ -93,6 +93,9 @@ async def test_unknown_dish_gives_404(client: AsyncClient) -> None:
         ("D0001", {}),
         ("D0001", {"quantity": -1}),
         ("D0001", {"quantity": 51}),
+        ("D0001", {"quantity": True}),
+        ("D0001", {"quantity": "1"}),
+        ("D0001", {"quantity": 1, "replace_cart": "yes"}),
         ("D0001", {"quantity": 1, "replace_crat": True}),
         ("D0001", {"quantity": 1, "customer_id": str(uuid.uuid4())}),
         ("D0001%00", {"quantity": 1}),  # %00 is a NUL character
@@ -106,6 +109,17 @@ async def test_bad_value_gives_422(
 
     assert (await put(client, headers, dish_id, **body)).status_code == 422
     assert (await client.get("/api/cart", headers=headers)).json() == EMPTY
+
+
+async def test_quantity_false_does_not_remove_the_dish(
+    client: AsyncClient, seed_restaurants
+) -> None:
+    await seed_restaurants("R001")
+    headers = await sign_up(client)
+    before = await put(client, headers, "D0001", quantity=2)
+
+    assert (await put(client, headers, "D0001", quantity=False)).status_code == 422
+    assert (await client.get("/api/cart", headers=headers)).json() == before.json()
 
 
 async def test_no_token_gives_401(client: AsyncClient) -> None:

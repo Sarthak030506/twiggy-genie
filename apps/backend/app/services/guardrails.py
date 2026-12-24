@@ -33,6 +33,7 @@ MESSAGES = {
         f"The total is above Rs {HIGH_VALUE_ABOVE}. Ask the Customer to confirm this amount. "
         "If they agree, send acknowledge_high_value as true with the same Confirmation ID."
     ),
+    "TOO_LATE_TO_CANCEL": "An Order can be cancelled only until the Restaurant starts cooking.",
 }
 
 

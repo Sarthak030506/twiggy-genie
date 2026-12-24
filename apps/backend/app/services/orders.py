@@ -1,4 +1,4 @@
-"""From a Cart to an Order: the Order Preview, its Confirmation ID, and placing the Order."""
+"""From a Cart to an Order: previewing, placing, reading and cancelling."""
 
 import uuid
 from datetime import UTC, datetime, timedelta
@@ -15,6 +15,11 @@ from app.services.profile import get_profile
 from app.services.simulator import order_status
 
 CONFIRMATION_MINUTES = 10
+CAN_CANCEL = ("PLACED", "ACCEPTED")  # from PREPARING on, food would be wasted
+
+
+class UnknownOrderError(Exception):
+    """This Customer has no Order with this id. Another Customer's Order gives the same error."""
 
 
 class OrderItemView(BaseModel):
@@ -199,6 +204,12 @@ async def refuse_if_changed(
     refuse_blocked_dishes(cart)
 
 
+def current_status(order: Order) -> str:
+    speed = get_settings().simulator_speed
+    now = datetime.now(UTC)
+    return order_status(order.placed_at, order.eta_minutes, order.cancelled_at, now, speed)
+
+
 async def build_order_view(session: AsyncSession, order: Order) -> OrderView:
     restaurant = await session.get_one(Restaurant, order.restaurant_id)
     address = await session.get_one(Address, order.address_id)
@@ -207,13 +218,7 @@ async def build_order_view(session: AsyncSession, order: Order) -> OrderView:
     )
     return OrderView(
         order_id=order.id,
-        status=order_status(
-            order.placed_at,
-            order.eta_minutes,
-            order.cancelled_at,
-            datetime.now(UTC),
-            get_settings().simulator_speed,
-        ),
+        status=current_status(order),
         restaurant_name=restaurant.name,
         items=[
             OrderItemView(
@@ -230,3 +235,35 @@ async def build_order_view(session: AsyncSession, order: Order) -> OrderView:
         placed_at=order.placed_at,
         cancelled_at=order.cancelled_at,
     )
+
+
+async def find_order(
+    session: AsyncSession, customer_id: uuid.UUID, order_id: str, lock: bool = False
+) -> Order:
+    # For a text that is not an id, parse_id gives None, and no Order has a blank id.
+    query = select(Order).where(Order.id == parse_id(order_id), Order.customer_id == customer_id)
+    if lock:
+        query = query.with_for_update()
+    # populate_existing takes the values just read, even if this session already held the row.
+    order = await session.scalar(query, execution_options={"populate_existing": True})
+    if order is None:
+        raise UnknownOrderError(f"There is no Order {order_id}")
+    return order
+
+
+async def get_order(session: AsyncSession, customer_id: uuid.UUID, order_id: str) -> OrderView:
+    return await build_order_view(session, await find_order(session, customer_id, order_id))
+
+
+async def cancel_order(session: AsyncSession, customer_id: uuid.UUID, order_id: str) -> OrderView:
+    """Cancelling a cancelled Order returns it unchanged. The Cart is not filled again."""
+    # The lock makes a second cancel wait here, so it finds cancelled_at set and leaves it alone.
+    order = await find_order(session, customer_id, order_id, lock=True)
+    if order.cancelled_at is None:
+        status = current_status(order)
+        if status not in CAN_CANCEL:
+            message = f"{MESSAGES['TOO_LATE_TO_CANCEL']} This one is {status}."
+            raise RefusedError("TOO_LATE_TO_CANCEL", message)
+        order.cancelled_at = datetime.now(UTC)
+    await session.commit()  # this also releases the lock
+    return await build_order_view(session, order)

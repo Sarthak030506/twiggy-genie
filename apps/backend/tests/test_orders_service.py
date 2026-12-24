@@ -6,6 +6,7 @@ import pytest
 from sqlalchemy import delete, func, select
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession
 
+from app.core.settings import get_settings
 from app.models import (
     Address,
     BearerToken,
@@ -21,7 +22,14 @@ from app.models import (
 )
 from app.services.cart import set_cart_item, view_cart
 from app.services.guardrails import RefusedError
-from app.services.orders import OrderView, place_order, preview_order
+from app.services.orders import (
+    OrderView,
+    UnknownOrderError,
+    cancel_order,
+    get_order,
+    place_order,
+    preview_order,
+)
 from app.services.profile import get_profile, update_profile
 from tests.test_cart_service import CHICKEN, CUSTARD, DOSA, EMPTY, IDLI, LEMON_RICE
 from tests.test_catalogue_models import make_dish, make_restaurant
@@ -404,16 +412,122 @@ async def test_the_acknowledgement_is_asked_for_last(
         assert refusal.reason_code == "CONFIRMATION_EXPIRED"
 
 
-async def test_two_calls_at_once_place_one_order(engine: AsyncEngine) -> None:
+# Reading and cancelling the Order
+
+
+async def add_order(session: AsyncSession, percent: int = 0) -> tuple[uuid.UUID, str]:
+    """A Customer and the id of their Order, with this much of its ETA gone. Needs R001."""
+    customer_id = await fill_cart(session)
+    confirmation_id = await get_confirmation_id(session, customer_id)
+    order_id = (await place_order(session, customer_id, confirmation_id)).order_id
+    order = await session.get_one(Order, order_id)
+    eta = timedelta(minutes=order.eta_minutes) / get_settings().simulator_speed
+    order.placed_at = datetime.now(UTC) - eta * percent / 100
+    await session.commit()
+    return customer_id, str(order_id)
+
+
+@pytest.mark.parametrize(
+    ("percent", "status"),
+    [
+        (0, "PLACED"),
+        (10, "ACCEPTED"),
+        (30, "PREPARING"),
+        (60, "OUT_FOR_DELIVERY"),
+        (100, "DELIVERED"),
+    ],
+)
+async def test_reading_an_order_gives_its_current_status(
+    session: AsyncSession, seed_restaurants, percent: int, status: str
+) -> None:
+    await seed_restaurants("R001")
+    customer_id, order_id = await add_order(session, percent)
+
+    order = await get_order(session, customer_id, order_id)
+
+    assert (str(order.order_id), order.status) == (order_id, status)
+    assert [(item.dish_id, item.quantity) for item in order.items] == [(DOSA, 2), (IDLI, 1)]
+    assert (order.restaurant_name, order.address) == ("Chaat Hub 1", "City centre, Bengaluru")
+    assert (order.total, order.eta_minutes, order.cancelled_at) == (972, 51, None)
+
+
+async def test_a_later_price_does_not_change_a_past_order(
+    session: AsyncSession, seed_restaurants
+) -> None:
+    await seed_restaurants("R001")
+    customer_id, order_id = await add_order(session)
+    before = await get_order(session, customer_id, order_id)
+
+    await set_price(session, DOSA, 999)
+
+    assert await get_order(session, customer_id, order_id) == before
+
+
+@pytest.mark.parametrize("percent", [0, 10])
+async def test_an_order_can_be_cancelled_before_cooking_starts(
+    session: AsyncSession, seed_restaurants, percent: int
+) -> None:
+    await seed_restaurants("R001")
+    customer_id, order_id = await add_order(session, percent)
+
+    cancelled = await cancel_order(session, customer_id, order_id)
+
+    assert cancelled.status == "CANCELLED"
+    assert cancelled.cancelled_at is not None
+    assert await get_order(session, customer_id, order_id) == cancelled
+    assert await view_cart(session, customer_id) == EMPTY  # the Cart is not filled again
+    assert await cancel_order(session, customer_id, order_id) == cancelled  # same cancelled_at
+
+
+@pytest.mark.parametrize(
+    ("percent", "status"), [(30, "PREPARING"), (60, "OUT_FOR_DELIVERY"), (100, "DELIVERED")]
+)
+async def test_an_order_cannot_be_cancelled_once_cooking_starts(
+    session: AsyncSession, seed_restaurants, percent: int, status: str
+) -> None:
+    await seed_restaurants("R001")
+    customer_id, order_id = await add_order(session, percent)
+    before = await get_order(session, customer_id, order_id)
+
+    with pytest.raises(RefusedError) as refusal:
+        await cancel_order(session, customer_id, order_id)
+    await session.commit()
+
+    assert refusal.value.reason_code == "TOO_LATE_TO_CANCEL"
+    assert status in refusal.value.message
+    assert await get_order(session, customer_id, order_id) == before
+
+
+@pytest.mark.parametrize("call", [get_order, cancel_order])
+async def test_an_unknown_order_and_another_customers_look_the_same(
+    session: AsyncSession, seed_restaurants, call
+) -> None:
+    await seed_restaurants("R001")
+    asha, ashas_order = await add_order(session)
+    ravi = await add_customer(session)
+
+    for order_id in ("fake", "\x00", str(uuid.uuid4()), ashas_order):
+        with pytest.raises(UnknownOrderError) as error:
+            await call(session, ravi, order_id)
+        assert str(error.value) == f"There is no Order {order_id}"
+    assert (await get_order(session, asha, ashas_order)).status == "PLACED"
+
+
+async def test_two_calls_at_once_place_one_order_and_cancel_it_once(engine: AsyncEngine) -> None:
     """Needs two real connections, so its commits are real and it deletes its rows at the end."""
     both_connected = asyncio.Barrier(2)
 
-    async def place_on_its_own_connection(customer_id: uuid.UUID, confirmation_id: str):
+    async def on_its_own_connection(call, *args):
         async with AsyncSession(engine, expire_on_commit=False) as session:
             # Connecting is slow. Without this wait, one call ends before the other has started.
             await session.connection()
             await both_connected.wait()
-            return await place_order(session, customer_id, confirmation_id)
+            return await call(session, *args)
+
+    async def twice_at_once(call, *args) -> list:
+        # return_exceptions gives a refusal back as a result, so both calls can be looked at.
+        calls = [on_its_own_connection(call, *args) for _ in range(2)]
+        return await asyncio.gather(*calls, return_exceptions=True)
 
     try:
         async with AsyncSession(engine, expire_on_commit=False) as session:
@@ -424,19 +538,17 @@ async def test_two_calls_at_once_place_one_order(engine: AsyncEngine) -> None:
             await set_cart_item(session, customer_id, DOSA, 1)
             confirmation_id = await get_confirmation_id(session, customer_id)
 
-        # return_exceptions gives the refusal back as a result, so both calls can be looked at.
-        results = await asyncio.gather(
-            place_on_its_own_connection(customer_id, confirmation_id),
-            place_on_its_own_connection(customer_id, confirmation_id),
-            return_exceptions=True,
-        )
-
+        results = await twice_at_once(place_order, customer_id, confirmation_id)
         [order] = [result for result in results if isinstance(result, OrderView)]
         [refusal] = [result for result in results if isinstance(result, RefusedError)]
         assert refusal.reason_code == "CONFIRMATION_USED"
         assert refusal.order_id == order.order_id
         async with AsyncSession(engine) as session:
             assert await count(session, Order) == 1
+
+        first, second = await twice_at_once(cancel_order, customer_id, str(order.order_id))
+        assert first.status == "CANCELLED"
+        assert first.cancelled_at == second.cancelled_at
     finally:
         async with AsyncSession(engine) as session:
             # In this order, because each table is pointed to by the ones before it.

@@ -58,6 +58,15 @@ async def test_sign_up_saves_all_four_rows(session: AsyncSession) -> None:
     assert bearer_token.token_hash == hash_token(token)
 
 
+async def test_sign_up_saves_our_spelling_of_the_city(session: AsyncSession) -> None:
+    await sign_up_asha(session, city=" bengaluru ")
+
+    address = (await session.scalars(select(Address))).one()
+
+    assert address.city == "Bengaluru"
+    assert (address.lat, address.lng) == (12.9784, 77.6408)  # still Indiranagar's own
+
+
 async def test_password_and_token_are_stored_only_as_hashes(session: AsyncSession) -> None:
     token = await sign_up_asha(session)
 

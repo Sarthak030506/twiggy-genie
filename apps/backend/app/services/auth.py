@@ -13,7 +13,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models import Address, BearerToken, Customer, Profile
-from app.services.areas import find_coordinates
+from app.services.areas import find_city, find_coordinates
 
 TOKEN_LIFETIME = timedelta(days=30)
 
@@ -46,6 +46,7 @@ def add_bearer_token(session: AsyncSession, customer_id: uuid.UUID) -> str:
 
 
 def build_address(customer_id: uuid.UUID, city: str, area: str, street: str) -> Address:
+    city = find_city(city)  # saved in our spelling, the one the Restaurants use
     lat, lng = find_coordinates(city, area)
     return Address(customer_id=customer_id, city=city, text=f"{street}, {area}", lat=lat, lng=lng)
 

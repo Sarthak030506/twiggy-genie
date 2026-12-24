@@ -56,10 +56,17 @@ class UnknownCityError(Exception):
     """The city is not one of the six in the dataset."""
 
 
+def find_city(city: str) -> str:
+    """Our own spelling of the city. Capitals and outer spaces do not matter."""
+    for name in AREAS:
+        if name.lower() == city.strip().lower():
+            return name
+    raise UnknownCityError(f"{city!r} is not one of our cities: {', '.join(AREAS)}")
+
+
 def find_coordinates(city: str, area: str) -> tuple[float, float]:
     """A preset Area gives its own coordinates. Any other Area gives the city's centre."""
-    if city not in AREAS:
-        raise UnknownCityError(f"{city!r} is not one of our cities: {', '.join(AREAS)}")
+    city = find_city(city)
     for name, coordinates in AREAS[city].items():
         if name.lower() == area.lower():  # typed by hand, so capitals do not matter
             return coordinates

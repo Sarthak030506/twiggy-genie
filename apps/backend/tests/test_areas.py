@@ -3,7 +3,13 @@ from statistics import mean
 
 import pytest
 
-from app.services.areas import AREAS, CITY_CENTRES, UnknownCityError, find_coordinates
+from app.services.areas import (
+    AREAS,
+    CITY_CENTRES,
+    UnknownCityError,
+    find_city,
+    find_coordinates,
+)
 from scripts.seed import read_rows
 
 RESTAURANTS = read_rows("restaurants.json")
@@ -29,6 +35,18 @@ def test_every_area_is_near_the_middle_of_its_citys_restaurants(city: str) -> No
     assert distance_km(CITY_CENTRES[city], middle) < 0.1
     for area, coordinates in AREAS[city].items():
         assert distance_km(coordinates, middle) < 8, area
+
+
+@pytest.mark.parametrize("city", AREAS)
+def test_city_is_found_whatever_its_capitals_and_outer_spaces(city: str) -> None:
+    for typed in (city, city.lower(), city.upper(), f"  {city} "):
+        assert find_city(typed) == city
+
+
+@pytest.mark.parametrize("city", ["Atlantis", "", "   "])
+def test_city_that_is_not_ours_is_refused(city: str) -> None:
+    with pytest.raises(UnknownCityError):
+        find_city(city)
 
 
 @pytest.mark.parametrize("area", ["Indiranagar", "indiranagar"])

@@ -69,6 +69,16 @@ async def test_changed_address_is_a_new_row(session: AsyncSession) -> None:
     assert profile["address_id"] == address.id
 
 
+async def test_changed_address_saves_our_spelling_of_the_city(session: AsyncSession) -> None:
+    customer_id = await new_customer(session)
+
+    _, address = await update_profile(
+        session, customer_id, {"address": NEW_ADDRESS | {"city": "mumbai"}}
+    )
+
+    assert (address.city, address.lat, address.lng) == ("Mumbai", 19.1176, 72.9060)
+
+
 async def test_update_with_an_unknown_city_changes_nothing(session: AsyncSession) -> None:
     customer_id = await new_customer(session)
     before = await stored(session, Profile)

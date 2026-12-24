@@ -23,7 +23,7 @@ not installed on the laptop, so the image is built for the first time on Northfl
 
 **Blocked by:** none
 
-### 2. Write the Dockerfile
+### ✅ 2. Write the Dockerfile
 
 **Proves:** the repo says how to build and start the backend, and the app starts without the dev
 dependencies.

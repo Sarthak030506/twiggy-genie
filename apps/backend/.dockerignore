@@ -1,0 +1,8 @@
+# Never sent to the build, so none of these can end up in the image.
+.env
+.env.*
+.venv
+tests
+**/__pycache__
+.pytest_cache
+.ruff_cache

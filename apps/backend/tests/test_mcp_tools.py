@@ -5,10 +5,12 @@ import json
 import pytest
 from httpx import AsyncClient
 
+from app.services.catalogue import SearchFilters
 from app.services.guardrails import MESSAGES
 from tests.test_auth_routes import sign_up
 from tests.test_cart_routes import EMPTY
-from tests.test_mcp_server import call_tool
+from tests.test_catalogue_service import ALL_BENGALURU
+from tests.test_mcp_server import call_tool, post_mcp
 
 # sign_up() makes a veg Customer with a peanut Allergen, in Indiranagar, Bengaluru.
 
@@ -175,3 +177,92 @@ async def test_a_crash_tells_the_caller_nothing(
     result = await call_tool(mcp_client, headers, "view_cart")
 
     assert assert_mistake(result) == "Error executing tool view_cart"
+
+
+# Search
+
+
+async def search(client: AsyncClient, headers: dict, **filters) -> dict:
+    return await call_tool(client, headers, "search_restaurants", **filters)
+
+
+async def test_the_arguments_of_search_are_the_fields_of_search_filters(
+    mcp_client: AsyncClient,
+) -> None:
+    response = await post_mcp(mcp_client, await sign_up(mcp_client), "tools/list")
+    tools = {tool["name"]: tool for tool in response.json()["result"]["tools"]}
+    published = tools["search_restaurants"]["inputSchema"]
+
+    expected = SearchFilters.model_json_schema()
+    for field in expected["properties"].values():
+        del field["title"]  # the SDK leaves titles out
+    # Compares the names and also the types, limits and defaults.
+    assert published["properties"] == expected["properties"]
+    assert published["additionalProperties"] is False
+    assert "required" not in published
+
+
+async def test_the_first_intent_gives_the_same_result_as_rest(
+    mcp_client: AsyncClient, seed_restaurants
+) -> None:
+    """Something spicy under 300 that arrives in 30 minutes, no peanuts, vegetarian."""
+    await seed_restaurants(*ALL_BENGALURU)
+    headers = await sign_up(mcp_client)
+    filters = {"veg_only": True, "min_spice": 3, "max_price": 300, "max_eta_minutes": 30}
+
+    result = await search(mcp_client, headers, **filters)
+
+    rest = await mcp_client.get("/api/restaurants", headers=headers, params=filters)
+    assert result["isError"] is False
+    assert result["structuredContent"] == rest.json()
+    assert result["structuredContent"]["total_restaurants"] > 0
+
+
+async def test_search_without_arguments_works(mcp_client: AsyncClient, seed_restaurants) -> None:
+    await seed_restaurants("R001", "R007")
+
+    result = await search(mcp_client, await sign_up(mcp_client))
+
+    found = [restaurant["id"] for restaurant in result["structuredContent"]["restaurants"]]
+    assert found == ["R001", "R007"]
+
+
+async def test_search_counts_the_dishes_it_hid(mcp_client: AsyncClient, seed_restaurants) -> None:
+    await seed_restaurants("R011")
+    address = {"city": "Pune", "area": "Manibag", "street": "Flat 1"}
+    headers = await sign_up(mcp_client, address=address, diet="nonveg", allergens=["soy"])
+
+    result = await search(mcp_client, headers, cuisine="Chinese")
+
+    assert result["structuredContent"] == {
+        "restaurants": [],
+        "total_restaurants": 0,
+        "hidden": {"ALLERGEN_BLOCKED": 25},
+    }
+
+
+async def test_search_refuses_an_argument_it_does_not_know(mcp_client: AsyncClient) -> None:
+    result = await search(mcp_client, await sign_up(mcp_client), max_prise=300)
+
+    assert "max_prise" in assert_mistake(result)
+
+
+async def test_search_says_that_the_spice_limits_are_swapped(mcp_client: AsyncClient) -> None:
+    result = await search(mcp_client, await sign_up(mcp_client), min_spice=4, max_spice=2)
+
+    assert "min_spice must not be above max_spice" in assert_mistake(result)
+
+
+async def test_no_result_holds_a_description(mcp_client: AsyncClient, seed_restaurants) -> None:
+    await seed_restaurants("R023")  # its Description tries to change the delivery address
+    address = {"city": "Pune", "area": "Manibag", "street": "Flat 1"}
+    headers = await sign_up(mcp_client, address=address)
+
+    for result in (
+        await search(mcp_client, headers),
+        await call_tool(mcp_client, headers, "get_menu", restaurant_id="R023"),
+    ):
+        text = json.dumps(result)
+        assert "Chaat Point 23" in text
+        assert "Baker Street" not in text
+        assert "description" not in text

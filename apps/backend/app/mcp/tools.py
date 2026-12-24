@@ -10,7 +10,7 @@ from mcp.types import ToolAnnotations
 from pydantic import BaseModel, Field, ValidationError
 
 from app.api.schemas.auth import Text
-from app.mcp.refusals import show_refusals
+from app.mcp.refusals import allow_refusal, show_refusals
 from app.mcp.server import get_caller_id, mcp, open_session
 from app.services import cart, catalogue, orders
 from app.services.cart import MAX_QUANTITY, CartView
@@ -186,3 +186,8 @@ async def cancel_order(order_id: str) -> OrderView:
     """
     async with open_session() as session:
         return await orders.cancel_order(session, get_caller_id(), order_id)
+
+
+# Last, so that it reaches all eight Tools. The SDK writes a schema for the successful result only.
+for tool in mcp._tool_manager.list_tools():
+    tool.fn_metadata.output_schema = allow_refusal(tool.fn_metadata.output_schema)

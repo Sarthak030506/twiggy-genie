@@ -32,6 +32,18 @@ def refusal_result(
     return CallToolResult(is_error=True, structured_content=fields, content=[text])
 
 
+def allow_refusal(output_schema: dict) -> dict:
+    """A Tool's output schema, changed to describe a refusal as well as a successful result.
+
+    Some MCP Clients compare a refusal with this schema too. If it did not fit, they would show an
+    error about the schema, and the Reason Code would be lost.
+    """
+    success = dict(output_schema)
+    shared = success.pop("$defs", {})  # references to these start from the top of the schema
+    refusal = OrderRefusalOut.model_json_schema()
+    return {"type": "object", "anyOf": [success, refusal], "$defs": shared}
+
+
 def show_refusals(tool: Callable[..., Awaitable]) -> Callable[..., Awaitable]:
     """A decorator for every Tool. Without it, a refusal would look like a crash to the caller."""
 

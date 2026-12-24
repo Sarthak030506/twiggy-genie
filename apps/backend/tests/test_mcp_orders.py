@@ -6,6 +6,7 @@ from datetime import timedelta
 
 import pytest
 from httpx import AsyncClient
+from jsonschema import ValidationError, validate
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models import Order
@@ -240,6 +241,36 @@ async def test_exactly_the_eight_tools_are_listed(tools: dict[str, dict]) -> Non
         assert tool["description"]
         assert tool["inputSchema"]["type"] == "object"
         assert tool["outputSchema"]["type"] == "object"
+
+
+async def test_every_output_schema_allows_a_refusal_and_nothing_else(
+    tools: dict[str, dict],
+) -> None:
+    refusal = {"reason_code": "EMPTY_CART", "message": "The Cart is empty. Add a Dish first."}
+    for tool in tools.values():
+        validate(refusal, tool["outputSchema"])
+        with pytest.raises(ValidationError):
+            validate({"message": "neither a result nor a refusal"}, tool["outputSchema"])
+
+
+async def test_real_results_and_refusals_fit_the_published_schema(
+    mcp_client: AsyncClient, seed_restaurants, tools: dict[str, dict]
+) -> None:
+    """Some MCP Clients check this for every result, and hide one that does not fit."""
+    await seed_restaurants("R001")
+    headers = await sign_up(mcp_client, email="ravi@example.com")
+    confirmation_id = await preview_dosa(mcp_client, headers)
+
+    async def call_and_validate(tool: str, **arguments) -> dict:
+        result = await call_tool(mcp_client, headers, tool, **arguments)
+        validate(result["structuredContent"], tools[tool]["outputSchema"])
+        return result
+
+    assert (await call_and_validate("add_to_cart", dish_id="D0010"))["isError"] is True
+    order = {"confirmation_id": confirmation_id}
+    assert (await call_and_validate("place_order", **order))["isError"] is False
+    assert (await call_and_validate("place_order", **order))["isError"] is True  # with an order_id
+    assert (await call_and_validate("track_order"))["isError"] is False
 
 
 async def test_no_tool_asks_for_a_customer_or_an_address(tools: dict[str, dict]) -> None:

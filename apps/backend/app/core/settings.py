@@ -2,6 +2,7 @@
 
 from functools import lru_cache
 
+from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -16,6 +17,9 @@ class Settings(BaseSettings):
     llm_base_url: str = "https://openrouter.ai/api/v1"
     llm_api_key: str = ""
     llm_model: str = "anthropic/claude-haiku-5.5"
+
+    # How many times faster than real time an Order moves. 1 is real time.
+    simulator_speed: int = Field(default=5, ge=1)
 
 
 @lru_cache

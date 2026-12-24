@@ -8,7 +8,7 @@ Built for India AI Open, Round 2.
 
 | Requirement | Status | Notes |
 |---|---|---|
-| M1 Auth and profile | Partial | Signup, login, logout, and reading and updating the Profile work over REST; no website screens yet |
+| M1 Auth and profile | Partial | Signup, login, logout, reading and updating the Profile, and `POST /api/eval/token` work over REST; no website screens yet |
 | M2 Commerce API | Partial | Tables for Restaurants, Dishes, Carts, Order Previews and Orders, and a seed script for the dataset; no routes or services yet |
 | M3 MCP server | Not started | |
 | M4 Genie agent | Not started | |
@@ -114,6 +114,7 @@ To be added.
 | 24 Dec 2026 | Data models, first migration and their tests | Claude Code |
 | 24 Dec 2026 | Seed script, shared database engine and their tests | Claude Code |
 | 24 Dec 2026 | Signup, login, logout and Profile endpoints, and their tests | Claude Code |
+| 24 Dec 2026 | Eval Token endpoint, its rate limit and their tests | Claude Code |
 
 ## More
 

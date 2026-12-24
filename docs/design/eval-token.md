@@ -118,5 +118,7 @@ that after the first deploy. That the token works on `/mcp` is proved in the MCP
   `uvicorn --workers 2` allows up to 400 calls an hour.
 - **The counts leak between tests.** The app is shared by the whole test run and every test client has
   the same IP. A test that uses up the limit makes later tests fail with 429 unless it is reset.
+- **A plain `def` dependency would count calls in several threads at once.** FastAPI runs it in a thread
+  pool, so two calls could both read 199 and both pass. `limit_eval_tokens` is `async` for this reason.
 - **Our own Evals can hit the limit.** Five full runs of 40 Intents in an hour use it up on the live
   link. Locally, a restart clears it.

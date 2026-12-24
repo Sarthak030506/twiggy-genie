@@ -11,7 +11,7 @@ local commit. Nothing is pushed.
 
 ## Steps
 
-### 1. Commit the agreed docs
+### ✅ 1. Commit the agreed docs
 
 **Proves:** the design and plan are in git history before the code that follows them.
 
@@ -24,7 +24,7 @@ local commit. Nothing is pushed.
 
 **Blocked by:** none
 
-### 2. Find a city whatever its capitals
+### ✅ 2. Find a city whatever its capitals
 
 **Proves:** signup and the Profile update save `bengaluru` as `Bengaluru`, and still refuse a city
 outside our six.
@@ -46,7 +46,7 @@ spaces; `Atlantis`, an empty string and only spaces are refused; signup and a Pr
 
 **Blocked by:** step 1
 
-### 3. Create an Eval Token Customer
+### ✅ 3. Create an Eval Token Customer
 
 **Proves:** one call saves a fresh Customer, Address, Profile and Bearer Token together, or nothing.
 
@@ -65,7 +65,7 @@ accepted; an unknown city leaves no rows.
 
 **Blocked by:** step 2
 
-### 4. Count calls per IP address
+### ✅ 4. Count calls per IP address
 
 **Proves:** call 201 in an hour is refused, and only for the IP that made the other 200.
 
@@ -83,7 +83,7 @@ ends; old IPs are gone from memory after that.
 
 **Blocked by:** step 1
 
-### 5. Add the endpoint
+### ✅ 5. Add the endpoint
 
 **Proves:** the exact request in the brief returns 200 and a token that identifies the new Customer.
 
@@ -105,7 +105,7 @@ server on a throwaway Postgres.
 
 **Blocked by:** steps 3 and 4
 
-### 6. Document the Eval Token in the README
+### ✅ 6. Document the Eval Token in the README
 
 **Proves:** a reader can get a test token by copying a command.
 

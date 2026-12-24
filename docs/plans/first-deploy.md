@@ -43,7 +43,7 @@ proved in step 4.
 
 **Blocked by:** step 1
 
-### 3. ⚠ Create the production database
+### ✅ 3. ⚠ Create the production database
 
 **Proves:** a separate Neon project holds the tables, 120 Restaurants and 3,000 Dishes.
 
@@ -69,7 +69,7 @@ database, and the seed script print the new project's host, 120 Restaurants and 
 
 **Blocked by:** none
 
-### 4. ⚠ Create the Northflank service
+### ✅ 4. ⚠ Create the Northflank service
 
 **Proves:** Northflank builds the image from GitHub, and the app answers on a public URL.
 
@@ -101,7 +101,7 @@ Runtime variables, and not build arguments:
 
 **Blocked by:** steps 2 and 3
 
-### 5. ⚠ Open `/mcp` on the live hostname
+### ✅ 5. ⚠ Open `/mcp` on the live hostname
 
 **Proves:** an MCP Client with an Eval Token can place an Order on the live link.
 
@@ -121,7 +121,7 @@ can run these too, once it has the URL.
 
 **Blocked by:** step 4
 
-### 6. ⚠ Count Eval Tokens by the caller's own IP
+### ✅ 6. ⚠ Count Eval Tokens by the caller's own IP
 
 **Proves:** two networks have separate limits, and a made-up header does not avoid the limit.
 
@@ -137,7 +137,7 @@ see the real address, not `1.2.3.4`.
 
 **Blocked by:** step 4
 
-### 7. Document the live link
+### ✅ 7. Document the live link
 
 **Proves:** a reader can reach the live link, and a push to `main` deploys by itself.
 
@@ -178,11 +178,11 @@ first call that is several seconds slower, or a restart in the logs at that mome
 
 ## A person must run
 
-- [ ] Create the production Neon project, then migrate and seed it: step 3.
-- [ ] Push `main`: after step 2.
-- [ ] Create the Northflank project and service: step 4.
-- [ ] Set `MCP_ALLOWED_HOSTS` and place an Order on the live link: step 5.
-- [ ] Set `FORWARDED_ALLOW_IPS` and check it from two networks: step 6.
+- [x] Create the production Neon project, then migrate and seed it: step 3.
+- [x] Push `main`: after step 2.
+- [x] Create the Northflank project and service: step 4.
+- [x] Set `MCP_ALLOWED_HOSTS` and place an Order on the live link: step 5.
+- [x] Set `FORWARDED_ALLOW_IPS` and check it from two networks: step 6.
 - [ ] Push `main` and watch the automatic deploy: after step 7.
 - [ ] The overnight test: step 8.
 - [ ] After submitting on 27 Dec, turn off automatic builds and deploys (CI and CD) in Northflank.

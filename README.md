@@ -4,13 +4,23 @@ Order food by chat. A commerce backend, an MCP server over it, and Genie, a web 
 
 Built for India AI Open, Round 2.
 
+## Live link
+
+| What | Where |
+|---|---|
+| REST API | https://p01--twiggy-genie-prod--y4dppv2yyd2m.code.run |
+| MCP server | https://p01--twiggy-genie-prod--y4dppv2yyd2m.code.run/mcp |
+| API docs | https://p01--twiggy-genie-prod--y4dppv2yyd2m.code.run/docs |
+
+The commands below use `http://localhost:8000`. To try them on the live server, put its address there instead. Start with "Getting a test token": it needs no signup.
+
 ## Status
 
 | Requirement | Status | Notes |
 |---|---|---|
 | M1 Auth and profile | Partial | Signup, login, logout, reading and updating the Profile, and `POST /api/eval/token` work over REST; no website screens yet |
 | M2 Commerce API | Done | Seeded Restaurants and Dishes, search with filters and ETA, menus, the Cart, Order Previews, Orders, cancelling and the Simulator work over REST |
-| M3 MCP server | Partial | All eight Tools work at `/mcp` with a Bearer Token, on a local server; not deployed yet. |
+| M3 MCP server | Done | All eight Tools work at `/mcp` on the live link, with a Bearer Token for each Customer |
 | M4 Genie agent | Not started | |
 | M5 Guardrails | Partial | Allergen, Diet, closed Restaurant and other-city rules are enforced when a Dish is added and checked again at preview and place; an Order needs a valid Confirmation ID, and the High-Value Acknowledgement above Rs 2,000; the same rules refuse calls through `/mcp`, which the Trap Script has not attacked yet |
 | M6 Evals | Not started | |
@@ -270,6 +280,43 @@ MCP_ALLOWED_HOSTS=["example.com", "localhost", "localhost:*", "127.0.0.1", "127.
 
 `:*` means "with any port", and does not match the name without one. A web page cannot call `/mcp` directly: a request with an `Origin` header gets 403.
 
+## Deploying
+
+The backend runs on Northflank, which builds `apps/backend/Dockerfile`. The database is a Neon project of its own, separate from the development one. Both are in London: a Tool call makes several queries, and with the database in another region each call took seconds.
+
+In Northflank, create a combined service from this repo with these settings:
+
+| Setting | Value |
+|---|---|
+| Branch | `main` |
+| Build type | Dockerfile |
+| Dockerfile location | `/apps/backend/Dockerfile` |
+| Build context | `/apps/backend` |
+| Port | `8000`, HTTP, public |
+| Instances | 1, because the limit on Eval Tokens is counted in memory |
+| Readiness check | HTTP, path `/health`, port `8000` |
+
+Set these on its Environment page, and not as build arguments:
+
+| Variable | Value |
+|---|---|
+| `ENVIRONMENT` | `production` |
+| `DATABASE_URL` | the production database, in the form `.env.example` shows |
+| `SIMULATOR_SPEED` | `5` |
+| `MCP_ALLOWED_HOSTS` | the public hostname, as a JSON list: see "Hostnames" above |
+| `FORWARDED_ALLOW_IPS` | `10.0.0.0/8`, Northflank's private network. Without it every caller shares one limit on Eval Tokens; with `*` a caller could make up an address to avoid it |
+
+The container never changes the tables. A person does, from PowerShell in the repo root:
+
+```
+$env:DATABASE_URL = Read-Host "Production DATABASE_URL"
+uv run --directory apps/backend alembic upgrade head
+uv run --directory apps/backend python -m scripts.seed
+Remove-Item Env:DATABASE_URL
+```
+
+Every push to `main` deploys. If a commit has a migration, run it on production first, and then push.
+
 ## Checks
 
 Run the checks:
@@ -318,6 +365,7 @@ To be added.
 | 24 Dec 2026 | Search, menus, the Cart, their Guardrails and endpoints, and their tests | Claude Code |
 | 24 Dec 2026 | Order Previews, Confirmation IDs, Orders, cancelling, the Simulator and their endpoints, and their tests | Claude Code |
 | 24 Dec 2026 | The MCP server at `/mcp`, its eight Tools, tracking Orders without an id, and their tests | Claude Code |
+| 24 Dec 2026 | The Dockerfile, the deployment plan and tests of the live link | Claude Code |
 
 ## More
 

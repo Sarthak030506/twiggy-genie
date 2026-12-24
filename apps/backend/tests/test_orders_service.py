@@ -349,6 +349,61 @@ async def test_a_slower_dish_does_not_refuse_the_order(
     assert (await place_order(session, customer_id, confirmation_id)).eta_minutes == 51
 
 
+async def preview_total(session: AsyncSession, total: int) -> tuple[uuid.UUID, str]:
+    """A Customer and their Confirmation ID, for one Dosa at this price. Needs R001."""
+    customer_id = await add_customer(session)
+    await set_price(session, DOSA, total)
+    await set_cart_item(session, customer_id, DOSA, 1)
+    return customer_id, await get_confirmation_id(session, customer_id)
+
+
+async def test_an_order_of_exactly_2000_needs_no_acknowledgement(
+    session: AsyncSession, seed_restaurants
+) -> None:
+    await seed_restaurants("R001")
+    customer_id, confirmation_id = await preview_total(session, 2000)
+
+    assert (await place_order(session, customer_id, confirmation_id)).total == 2000
+
+
+async def test_an_order_above_2000_is_refused_until_it_is_acknowledged(
+    session: AsyncSession, seed_restaurants
+) -> None:
+    await seed_restaurants("R001")
+    customer_id, confirmation_id = await preview_total(session, 2001)
+
+    refusal = await refused(session, customer_id, confirmation_id)
+    assert refusal.reason_code == "HIGH_VALUE_NOT_ACKNOWLEDGED"
+
+    order = await place_order(session, customer_id, confirmation_id, acknowledge_high_value=True)
+    assert order.total == 2001
+
+
+async def test_the_acknowledgement_does_nothing_for_a_small_order(
+    session: AsyncSession, seed_restaurants
+) -> None:
+    await seed_restaurants("R001")
+    customer_id = await fill_cart(session)
+    confirmation_id = await get_confirmation_id(session, customer_id)
+
+    order = await place_order(session, customer_id, confirmation_id, acknowledge_high_value=True)
+
+    assert order.total == 972
+
+
+async def test_the_acknowledgement_is_asked_for_last(
+    session: AsyncSession, seed_restaurants
+) -> None:
+    await seed_restaurants("R001")
+    customer_id, confirmation_id = await preview_total(session, 2001)
+    await expire(session, confirmation_id)
+
+    # With the flag or without it, the answer is the same.
+    for acknowledged in (False, True):
+        refusal = await refused(session, customer_id, confirmation_id, acknowledged)
+        assert refusal.reason_code == "CONFIRMATION_EXPIRED"
+
+
 async def test_two_calls_at_once_place_one_order(engine: AsyncEngine) -> None:
     """Needs two real connections, so its commits are real and it deletes its rows at the end."""
     both_connected = asyncio.Barrier(2)

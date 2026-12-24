@@ -29,6 +29,10 @@ MESSAGES = {
     "CONFIRMATION_EXPIRED": "This Confirmation ID has expired. Preview the Order again.",
     "ADDRESS_CHANGED": "The Address changed after the Order Preview. Preview the Order again.",
     "CART_CHANGED": "The Cart or a price changed after the Order Preview. Preview the Order again.",
+    "HIGH_VALUE_NOT_ACKNOWLEDGED": (
+        f"The total is above Rs {HIGH_VALUE_ABOVE}. Ask the Customer to confirm this amount. "
+        "If they agree, send acknowledge_high_value as true with the same Confirmation ID."
+    ),
 }
 
 

@@ -129,14 +129,23 @@ async def preview_order(session: AsyncSession, customer_id: uuid.UUID) -> OrderP
 
 
 async def place_order(
-    session: AsyncSession, customer_id: uuid.UUID, confirmation_id: str
+    session: AsyncSession,
+    customer_id: uuid.UUID,
+    confirmation_id: str,
+    acknowledge_high_value: bool = False,
 ) -> OrderView:
-    """Turns an Order Preview into an Order and empties the Cart. A refusal changes nothing."""
+    """Turns an Order Preview into an Order and empties the Cart. A refusal changes nothing.
+
+    `acknowledge_high_value` says that the Customer agreed a second time, to a high total.
+    """
     # Locked before anything is read, so a second call with the same Confirmation ID waits here and
     # then finds it used.
     cart_row = await lock_cart(session, customer_id)
     preview = await find_usable_preview(session, customer_id, confirmation_id)
     await refuse_if_changed(session, customer_id, preview)
+    # Last, so the Customer is never asked twice about an Order that would fail anyway.
+    if preview.total > HIGH_VALUE_ABOVE and not acknowledge_high_value:
+        raise RefusedError("HIGH_VALUE_NOT_ACKNOWLEDGED")
 
     now = datetime.now(UTC)
     order = Order(

@@ -9,8 +9,8 @@ MESSAGES = {
     "RESTAURANT_CLOSED": "This Restaurant is closed and is not taking Orders.",
     "OUTSIDE_CITY": "This Restaurant is not in the city of your Address.",
     "DIFFERENT_RESTAURANT": (
-        "Your Cart holds Dishes from another Restaurant. "
-        "Send replace_cart as true to empty it and add this Dish."
+        "The Cart holds Dishes from another Restaurant. "
+        "If the Customer agrees to lose them, send replace_cart as true."
     ),
 }
 

@@ -21,6 +21,10 @@ SearchText = Annotated[str, StringConstraints(strip_whitespace=True, pattern=r"^
 Spice = Annotated[int, Field(ge=0, le=5)]
 
 
+class UnknownRestaurantError(Exception):
+    """No Restaurant has this id."""
+
+
 class SearchFilters(BaseModel, extra="forbid"):
     """Every filter may be left out. One single Dish must pass all that are sent."""
 
@@ -147,3 +151,21 @@ async def search_restaurants(
         total_restaurants=len(matches),
         hidden=hidden,
     )
+
+
+async def get_menu(
+    session: AsyncSession, customer_id: uuid.UUID, restaurant_id: str
+) -> RestaurantView:
+    """Every Dish of the Restaurant. The ones this Customer cannot have carry a Reason Code."""
+    restaurant = await session.get(Restaurant, restaurant_id)
+    if restaurant is None:
+        raise UnknownRestaurantError(f"There is no Restaurant {restaurant_id}")
+    profile, address = await get_profile(session, customer_id)
+    travel = travel_minutes(restaurant.lat, restaurant.lng, address.lat, address.lng)
+
+    menu = view_restaurant(restaurant)
+    query = select(Dish).where(Dish.restaurant_id == restaurant.id).order_by(Dish.id)
+    for dish in await session.scalars(query):
+        reason_code = find_block(dish, restaurant, profile, address.city)
+        menu.dishes.append(view_dish(dish, dish.prep_minutes + travel, reason_code))
+    return menu

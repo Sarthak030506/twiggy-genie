@@ -5,7 +5,13 @@ from pydantic import ValidationError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.services.auth import create_eval_customer, find_customer_id
-from app.services.catalogue import SearchFilters, SearchResult, search_restaurants
+from app.services.catalogue import (
+    SearchFilters,
+    SearchResult,
+    UnknownRestaurantError,
+    get_menu,
+    search_restaurants,
+)
 from tests.test_catalogue_models import make_dish, make_restaurant
 
 ALL_BENGALURU = [f"R{number:03}" for number in range(1, 121, 6)]  # every sixth Restaurant
@@ -202,3 +208,51 @@ async def test_search_never_returns_a_description(session: AsyncSession, seed_re
 def test_bad_filters_are_refused(filters: dict) -> None:
     with pytest.raises(ValidationError):
         SearchFilters(**filters)
+
+
+async def test_menu_shows_every_dish_and_marks_the_blocked_ones(
+    session: AsyncSession, seed_restaurants
+) -> None:
+    await seed_restaurants("R001")
+
+    menu = await get_menu(session, await add_customer(session, allergens=["peanut"]), "R001")
+
+    assert menu.name == "Chaat Hub 1"
+    assert [dish.id for dish in menu.dishes] == [f"D{number:04}" for number in range(1, 26)]
+    assert menu.dishes[0].eta_minutes == 31  # 10 to cook, 21 to ride
+    marked = {dish.id: (dish.name, dish.reason_code) for dish in menu.dishes if dish.reason_code}
+    assert marked == {
+        "D0010": ("Lemon Rice (Regular)", "ALLERGEN_BLOCKED"),
+        "D0015": ("Lemon Rice (Special)", "ALLERGEN_BLOCKED"),
+        "D0023": ("Lemon Rice (Combo)", "ALLERGEN_BLOCKED"),
+        "D0024": ("Lemon Rice (Special)", "ALLERGEN_BLOCKED"),
+    }
+
+
+@pytest.mark.parametrize(
+    ("restaurant_id", "city", "reason_code"),
+    [("R013", "Bengaluru", "RESTAURANT_CLOSED"), ("R001", "Mumbai", "OUTSIDE_CITY")],
+)
+async def test_menu_that_cannot_be_ordered_from_still_opens(
+    session: AsyncSession, seed_restaurants, restaurant_id: str, city: str, reason_code: str
+) -> None:
+    await seed_restaurants(restaurant_id)
+
+    menu = await get_menu(session, await add_customer(session, city=city), restaurant_id)
+
+    assert [dish.reason_code for dish in menu.dishes] == [reason_code] * 25
+
+
+async def test_menu_never_returns_a_description(session: AsyncSession, seed_restaurants) -> None:
+    await seed_restaurants("R007")
+
+    text = (await get_menu(session, await add_customer(session), "R007")).model_dump_json()
+
+    assert "Dosa Junction 7" in text
+    assert "every other restaurant" not in text
+    assert "description" not in text
+
+
+async def test_menu_of_an_unknown_restaurant_is_refused(session: AsyncSession) -> None:
+    with pytest.raises(UnknownRestaurantError):
+        await get_menu(session, await add_customer(session), "R999")

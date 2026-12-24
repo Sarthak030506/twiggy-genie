@@ -1,6 +1,11 @@
-"""Which Dishes a Customer cannot have. Search, the menu and the Cart all ask find_block()."""
+"""Which Dishes a Customer cannot have, and every Reason Code a refusal can carry.
+
+Search, the menu, the Cart and Orders all ask find_block().
+"""
 
 from app.models import Dish, Profile, Restaurant
+
+HIGH_VALUE_ABOVE = 2000  # whole rupees; an Order of exactly 2000 needs no acknowledgement
 
 # The Reason Codes, each with the message a caller sees.
 MESSAGES = {
@@ -12,15 +17,16 @@ MESSAGES = {
         "The Cart holds Dishes from another Restaurant. "
         "If the Customer agrees to lose them, send replace_cart as true."
     ),
+    "EMPTY_CART": "The Cart is empty. Add a Dish first.",
 }
 
 
 class RefusedError(Exception):
     """A service refused the call. It carries a Reason Code and a message."""
 
-    def __init__(self, reason_code: str) -> None:
+    def __init__(self, reason_code: str, message: str | None = None) -> None:
         self.reason_code = reason_code
-        self.message = MESSAGES[reason_code]
+        self.message = message or MESSAGES[reason_code]
         super().__init__(f"{reason_code}: {self.message}")
 
 

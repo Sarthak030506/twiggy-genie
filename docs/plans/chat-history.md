@@ -13,7 +13,7 @@ with the check or the web check, whichever covers its files, and one local commi
 
 ## Steps
 
-### 1. Commit this plan
+### ✅ 1. Commit this plan
 
 **Proves:** nothing yet; it puts the plan and its decisions in the history.
 
@@ -25,7 +25,7 @@ with the check or the web check, whichever covers its files, and one local commi
 
 **Blocked by:** none
 
-### 2. List a Customer's Conversations in the service
+### ✅ 2. List a Customer's Conversations in the service
 
 **Proves:** one query gives a Customer's own Conversations, the latest first, and nobody else's.
 
@@ -43,7 +43,7 @@ and Tool calls are never used as `first_message`.
 
 **Blocked by:** step 1
 
-### 3. Add `GET /api/conversations`
+### ✅ 3. Add `GET /api/conversations`
 
 **Proves:** the list can be read over REST with a Bearer Token.
 
@@ -60,7 +60,9 @@ running server.
 
 **Blocked by:** step 2
 
-### 4. Add the "Your chats" page
+### ✅ 4. Add the "Your chats" page
+
+**Status:** built. Tested in Chrome on a laptop with a scripted model; not yet with a real one.
 
 **Proves:** a Customer can find an old Conversation, open it and continue it.
 
@@ -82,7 +84,9 @@ that chat is now at the top.
 
 **Blocked by:** step 3
 
-### 5. Harden and polish the page
+### ✅ 5. Harden and polish the page
+
+**Status:** built. Every check below was run by a script in Chrome; nobody has tried it on a real phone.
 
 **Proves:** the page also works when something goes wrong, and on a phone.
 
@@ -100,7 +104,7 @@ after sending the first message of a new chat: the chat that was picked must ope
 
 **Blocked by:** step 4
 
-### 6. Document the list
+### ✅ 6. Document the list
 
 **Files**
 - modify `README.md`: the M4 status, `GET /api/conversations` under "Chatting with Genie", the page under "The
@@ -118,7 +122,7 @@ after sending the first message of a new chat: the chat that was picked must ope
 ## A person must run
 
 - [ ] Continue an old chat with a real model: after step 4. It costs a little OpenRouter credit.
-- [ ] The states, keyboard, phone and mid-reply checks: after step 5.
+- [ ] Look at `/chats` on a real phone: after step 5.
 - [ ] Push to `main`, which deploys the backend and the site, then open `/chats` on the live site: after step 6.
   Until both deploys have finished, the page can show an error.
 

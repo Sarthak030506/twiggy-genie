@@ -23,7 +23,7 @@ The commands below use `http://localhost:8000`. To try them on the live server, 
 | M1 Auth and profile | Partial | Signup, login, logout, reading and updating the Profile, and `POST /api/eval/token` work over REST. The website has signup, login, logout, a trial without signup, a page to change the Profile, and a page that connects an MCP Client. Every form was tested on a laptop. The site is live, and its setup for Cursor works |
 | M2 Commerce API | Done | Seeded Restaurants and Dishes, search with filters and ETA, menus, the Cart, Order Previews, Orders, cancelling and the Simulator work over REST |
 | M3 MCP server | Done | All eight Tools work at `/mcp` on the live link, with a Bearer Token for each Customer |
-| M4 Genie agent | Partial | The website has a chat with the Cart beside it and an Order Preview card. Every state was tested on a laptop against a scripted model. On the live site, a real model asked for confirmation above Rs 2,000, and kept Dishes from two Restaurants in separate Orders. Genie searches, fills the Cart, previews and places an Order over `POST /api/chat`, and code makes it wait for your yes. A real model has ordered a Dish this way on a laptop, and has searched, previewed and asked on the live link. Still to try with a real model: vague requests, changing a quantity, a blocked Dish, and an answer that is not a yes |
+| M4 Genie agent | Partial | The website has a chat with the Cart beside it and an Order Preview card, and a page of old chats to continue. Every state was tested on a laptop against a scripted model. The page of old chats has not been tried with a real model or on the live site yet. On the live site, a real model asked for confirmation above Rs 2,000, and kept Dishes from two Restaurants in separate Orders. Genie searches, fills the Cart, previews and places an Order over `POST /api/chat`, and code makes it wait for your yes. A real model has ordered a Dish this way on a laptop, and has searched, previewed and asked on the live link. Still to try with a real model: vague requests, changing a quantity, a blocked Dish, and an answer that is not a yes |
 | M5 Guardrails | Partial | Allergen, Diet, closed Restaurant and other-city rules are enforced when a Dish is added and checked again at preview and place; an Order needs a valid Confirmation ID, and the High-Value Acknowledgement above Rs 2,000; the same rules refuse calls through `/mcp`, which the Trap Script has not attacked yet |
 | M6 Evals | Not started | |
 | G1 Streaming and tool trace | Partial | The website shows each reply as it is written and every Tool call in plain words, with the arguments and result behind it. Tested on a laptop. The site is live, but nobody has checked yet that the text arrives in pieces there |
@@ -68,6 +68,7 @@ Open http://localhost:5173. Sign up, or press "Try it without signing up", which
 - Tell Genie what you want. Each line under your message is one Tool call; open it to see what was sent and received.
 - The Cart is beside the chat, or behind the bar at the bottom on a phone. You can change a quantity or remove a Dish there.
 - Place the Order with the button on the Order Preview card, or by typing yes. Above Rs 2,000 you are asked twice.
+- "Your chats" lists your old chats, with the latest message first. Open one to read it or to go on with it. The Cart stays as it is now.
 - "Profile" changes your Address, Diet, Allergens and Budget. Genie uses them from your next message.
 - "Connect an assistant" makes a separate Bearer Token for an MCP Client and gives setups to copy for Cursor and MCP Inspector.
 
@@ -346,6 +347,12 @@ A line with only `: ping` keeps a slow connection open and can be ignored. A pro
 | 409 | Genie is still answering your last message in this Conversation |
 | 422 | the message is empty, or the request has a field that does not exist |
 
+List your Conversations, the one with the latest message first. Each has a `conversation_id`, the start of your `first_message`, and `last_message_at`. The list stops at 50:
+
+```
+curl http://localhost:8000/api/conversations -H "Authorization: Bearer YOUR_TOKEN"
+```
+
 Read a whole Conversation again, for example after a page refresh. Each item has a `type`, which is `customer_message`, `text`, `tool_call` or `tool_result`:
 
 ```
@@ -471,6 +478,7 @@ To be added.
 | 24 Dec 2026 | The Dockerfile, the deployment plan and tests of the live link | Claude Code |
 | 25 Dec 2026 | Genie: the agent loop, its prompt, the checks before `place_order`, stored Conversations, the chat endpoints, and their tests | Claude Code |
 | 25 Dec 2026 | The website: signup, login, the trial, the chat with its Tool trace, the Cart panel, the Order Preview card, the Profile and Connect-an-assistant pages, and tests of the stream and the card | Claude Code |
+| 25 Dec 2026 | The list of old Conversations: its endpoint, the page "Your chats", and their tests | Claude Code |
 
 ## More
 

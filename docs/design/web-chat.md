@@ -23,7 +23,7 @@ The stack and the hosting are in `docs/DECISIONS.md`. The stream's events and en
 | 6 | "Try it without signing up" makes a Trial Customer through `POST /api/eval/token`, always `veg`, with a `peanut` Allergen, in Bengaluru, Budget Rs 500. | Signup asks for eight things before a judge sees Genie once. A fresh Customer for each visitor means that two judges never share a Cart, as they would with one demo login. This Profile makes the Guardrails easy to see. |
 | 7 | The Bearer Token and the current `conversation_id` are kept in `localStorage`. | A refresh keeps the login and the chat, with no backend change. The cost is that a script injected into our page could read the token, so untrusted text is never rendered as HTML (decision 8). |
 | 8 | Genie's replies show bold text and lists through `react-markdown`, with links and images off. Everything else is plain text. | A Description can carry instructions, and a model could repeat them. A link or image in a reply could then lead the Customer away or send data out. |
-| 9 | There is a "New chat" button, but no list of old Conversations yet. | The backend has no endpoint that lists them. It is wanted later: see "Scope" in `docs/DECISIONS.md`. |
+| 9 | There is a "New chat" button, and since 25 Dec 2026 a list of old Conversations at `/chats`. | See "Old Conversations" in `docs/DECISIONS.md`. |
 | 10 | No component kit, state library or data-fetching library. | The site needs buttons, inputs, one card and one panel. Each library is more code for the author to explain. |
 | 11 | The site calls `/api` on its own address, and Vercel passes it on. If the stream does not arrive in pieces that way, only the chat call goes straight to the backend, which then allows the site's address (CORS). | One address needs no CORS, and it also works as the base URL for the organisers' tests. Streaming is a requirement we treat as mandatory, so it has a way out. |
 
@@ -34,6 +34,7 @@ The stack and the hosting are in `docs/DECISIONS.md`. The stream's events and en
 | `/login` | login, a link to signup, and the trial button |
 | `/signup` | email, password, city, area, street, Diet, Allergens, Budget |
 | `/` | the chat and the Cart; without a Bearer Token it goes to `/login` |
+| `/chats` | the old Conversations; opening one goes to `/`. Without a Bearer Token it goes to `/login` |
 
 City is a choice of the six. Area is free text, because the server accepts any. For Allergens the Customer
 must pick some or tick "None": an empty list is never sent by accident. A Trial Customer sees their

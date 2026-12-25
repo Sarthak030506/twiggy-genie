@@ -226,11 +226,11 @@ see the reply arrive in pieces, and see that `/mcp` and `POST /api/eval/token` s
 ## A person must run
 
 - [x] Approve `alembic revision`: during step 2.
-- [ ] `uv run --directory apps/backend alembic upgrade head` on the Neon dev database: before step 9.
+- [x] `uv run --directory apps/backend alembic upgrade head` on the Neon dev database: before step 9.
 - [ ] Set `LLM_API_KEY` in `apps/backend/.env` and hold the six Conversations: step 9.
-- [ ] Apply the migration to production, **before** the push: step 10.
-- [ ] Set the three `LLM_` variables in Northflank: step 10.
-- [ ] Push `main` and try the live link: step 10.
+- [x] Apply the migration to production, **before** the push: step 10.
+- [x] Set the three `LLM_` variables in Northflank: step 10.
+- [x] Push `main` and try the live link: step 10.
 
 ## Not in this plan
 

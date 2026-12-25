@@ -10,6 +10,7 @@ Built for India AI Open, Round 2.
 |---|---|
 | REST API | https://p01--twiggy-genie-prod--y4dppv2yyd2m.code.run |
 | MCP server | https://p01--twiggy-genie-prod--y4dppv2yyd2m.code.run/mcp |
+| Genie, over REST | `POST` https://p01--twiggy-genie-prod--y4dppv2yyd2m.code.run/api/chat: see "Chatting with Genie" |
 | API docs | https://p01--twiggy-genie-prod--y4dppv2yyd2m.code.run/docs |
 
 The commands below use `http://localhost:8000`. To try them on the live server, put its address there instead. Start with "Getting a test token": it needs no signup.
@@ -21,7 +22,7 @@ The commands below use `http://localhost:8000`. To try them on the live server, 
 | M1 Auth and profile | Partial | Signup, login, logout, reading and updating the Profile, and `POST /api/eval/token` work over REST; no website screens yet |
 | M2 Commerce API | Done | Seeded Restaurants and Dishes, search with filters and ETA, menus, the Cart, Order Previews, Orders, cancelling and the Simulator work over REST |
 | M3 MCP server | Done | All eight Tools work at `/mcp` on the live link, with a Bearer Token for each Customer |
-| M4 Genie agent | Partial | Genie searches, fills the Cart, previews and places an Order over `POST /api/chat`, and code makes it wait for your yes. So far this was tested only with a scripted fake model: no real model has been tried yet, and it is not on the live link |
+| M4 Genie agent | Partial | Genie searches, fills the Cart, previews and places an Order over `POST /api/chat`, and code makes it wait for your yes. A real model has ordered a Dish this way on a laptop, and has searched, previewed and asked on the live link. Still to try with a real model: vague requests, changing a quantity, the second yes above Rs 2,000, a blocked Dish, and an answer that is not a yes |
 | M5 Guardrails | Partial | Allergen, Diet, closed Restaurant and other-city rules are enforced when a Dish is added and checked again at preview and place; an Order needs a valid Confirmation ID, and the High-Value Acknowledgement above Rs 2,000; the same rules refuse calls through `/mcp`, which the Trap Script has not attacked yet |
 | M6 Evals | Not started | |
 | G1 Streaming and tool trace | Partial | The API streams the reply and every Tool call as they happen; no website to show them yet |

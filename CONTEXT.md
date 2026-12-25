@@ -94,6 +94,9 @@ _Avoid_: function, action, endpoint
 **Conversation**: One chat thread between a Customer and Genie, with its stored messages.
 _Avoid_: session, thread, chat
 
+**Turn**: One Customer message in a Conversation and everything Genie does in answer to it, up to the end of its reply.
+_Avoid_: round, step, request
+
 **Preference Memory**: What Genie knows about a Customer's habits, derived from their past Orders.
 _Avoid_: long-term memory, history
 

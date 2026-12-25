@@ -27,7 +27,7 @@ export default function Header({ children }: { children?: ReactNode }) {
         </button>
       </div>
       {/* Its own line on a phone. */}
-      <nav aria-label="Pages" className="flex w-full gap-5 md:w-auto">
+      <nav aria-label="Pages" className="flex w-full flex-wrap gap-x-2.5 whitespace-nowrap sm:gap-x-5 md:w-auto">
         {PAGES.map(({ path, name }) => (
           // NavLink marks the current page with aria-current. `end` stops "/" matching every page.
           <NavLink

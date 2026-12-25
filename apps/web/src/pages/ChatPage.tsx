@@ -147,9 +147,10 @@ export default function ChatPage() {
     following.current = true
     setItems((current) => [...current, { type: 'customer_message', text }])
 
+    const startedIn = getConversationId() // null for a new chat
     let events: AsyncGenerator<StreamEvent>
     try {
-      events = await sendMessage(text, getConversationId())
+      events = await sendMessage(text, startedIn)
     } catch (error) {
       // The Turn did not start. The message box gets its text back.
       setItems((current) => current.slice(0, -1))
@@ -165,8 +166,10 @@ export default function ChatPage() {
     let reply = ''
     const changesCart = new Set<string>() // the call_ids of Tool calls that change the Cart
     for await (const event of events) {
-      if (event.type === 'conversation') saveConversationId(event.conversation_id)
-      else if (event.type === 'done') ended = true
+      if (event.type === 'conversation') {
+        // Unless another chat was picked on the page "Your chats" since this Turn started.
+        if (getConversationId() === startedIn) saveConversationId(event.conversation_id)
+      } else if (event.type === 'done') ended = true
       else if (event.type === 'error') {
         ended = true
         setNotice(event.message)

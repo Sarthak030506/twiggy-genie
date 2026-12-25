@@ -21,6 +21,15 @@ export default function ChatsPage() {
     }
   }, [])
 
+  async function handleRetry() {
+    setNotice('')
+    try {
+      setChats(await listConversations())
+    } catch (error) {
+      setNotice(errorText(error))
+    }
+  }
+
   /** The chat page loads the saved Conversation. If a Turn is running, it waits for that first. */
   function handleOpen(id: string) {
     saveConversationId(id)
@@ -39,6 +48,11 @@ export default function ChatsPage() {
         <p role="alert" className={notice ? 'notice mt-8' : ''}>
           {notice}
         </p>
+        {notice && (
+          <button type="button" className="button-quiet mt-3" onClick={() => void handleRetry()}>
+            Load your chats again
+          </button>
+        )}
         {chats?.length === 0 && (
           <p className="mt-8">
             You have no chats yet.{' '}

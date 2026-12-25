@@ -27,6 +27,63 @@
   --font-sans: 'Anek Latin Variable', 'Nirmala UI', 'Noto Sans Devanagari', system-ui, sans-serif;
 }
 
+/* The few looks that several screens share. */
+@layer components {
+  .button-main,
+  .button-quiet {
+    @apply inline-flex min-h-11 items-center justify-center rounded-md px-4 py-2 font-semibold
+      transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-60;
+  }
+
+  .button-main {
+    @apply bg-brinjal text-paper hover:enabled:bg-brinjal-deep active:enabled:translate-y-px;
+  }
+
+  .button-quiet {
+    @apply border border-edge bg-surface hover:enabled:bg-shade active:enabled:translate-y-px;
+  }
+
+  /* Anek Latin can also be made wider, like the lettering on a shop sign. */
+  .wordmark {
+    @apply font-extrabold text-brinjal;
+    font-stretch: 115%;
+  }
+
+  .text-link {
+    @apply font-semibold text-brinjal underline underline-offset-4 hover:text-brinjal-deep;
+  }
+
+  .input {
+    @apply min-h-11 w-full rounded-md border border-edge bg-surface px-3 py-2 text-ink
+      placeholder:text-ink-soft aria-invalid:border-stop;
+  }
+
+  /* A radio or checkbox with its label. The whole box can be tapped. */
+  .choice {
+    @apply flex min-h-11 cursor-pointer items-center gap-3 rounded-md border border-edge bg-surface
+      px-3 py-2 hover:bg-shade has-checked:border-brinjal has-checked:bg-shade
+      has-checked:ring-1 has-checked:ring-brinjal;
+  }
+
+  .choice input {
+    @apply size-4 shrink-0 accent-brinjal;
+  }
+
+  /* The square with a dot from food packets. The text colour gives it its meaning. */
+  .diet-mark {
+    @apply grid size-3.5 place-items-center rounded-xs border-2 border-current;
+  }
+
+  .diet-mark::after {
+    content: '';
+    @apply size-1.5 rounded-full bg-current;
+  }
+
+  .notice {
+    @apply rounded-md bg-stop-soft px-4 py-3 text-stop;
+  }
+}
+
 @layer base {
   html {
     background: var(--color-paper);

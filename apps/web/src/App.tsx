@@ -1,8 +1,31 @@
+import type { ReactNode } from 'react'
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
+import { getToken } from './api.ts'
+import ChatPage from './pages/ChatPage.tsx'
+import LoginPage from './pages/LoginPage.tsx'
+import SignupPage from './pages/SignupPage.tsx'
+
 export default function App() {
   return (
-    <main className="mx-auto max-w-md px-4 py-16">
-      <h1 className="text-3xl font-bold text-brinjal">Twiggy Genie</h1>
-      <p className="mt-2 text-ink-soft">Order food by chat.</p>
-    </main>
+    <BrowserRouter>
+      <Routes>
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/signup" element={<SignupPage />} />
+        <Route
+          path="/"
+          element={
+            <LoggedIn>
+              <ChatPage />
+            </LoggedIn>
+          }
+        />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </BrowserRouter>
   )
+}
+
+/** Shows a page only to someone with a Bearer Token. The server checks the token itself. */
+function LoggedIn({ children }: { children: ReactNode }) {
+  return getToken() ? children : <Navigate to="/login" replace />
 }

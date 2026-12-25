@@ -10,6 +10,7 @@ Built for India AI Open, Round 2.
 |---|---|
 | REST API | https://p01--twiggy-genie-prod--y4dppv2yyd2m.code.run |
 | MCP server | https://p01--twiggy-genie-prod--y4dppv2yyd2m.code.run/mcp |
+| Website | not deployed yet: see "The website" for running it on a laptop |
 | Genie, over REST | `POST` https://p01--twiggy-genie-prod--y4dppv2yyd2m.code.run/api/chat: see "Chatting with Genie" |
 | API docs | https://p01--twiggy-genie-prod--y4dppv2yyd2m.code.run/docs |
 
@@ -19,13 +20,13 @@ The commands below use `http://localhost:8000`. To try them on the live server, 
 
 | Requirement | Status | Notes |
 |---|---|---|
-| M1 Auth and profile | Partial | Signup, login, logout, reading and updating the Profile, and `POST /api/eval/token` work over REST; no website screens yet |
+| M1 Auth and profile | Partial | Signup, login, logout, reading and updating the Profile, and `POST /api/eval/token` work over REST. The website has signup, login, logout and a trial without signup; its Profile screen is still to come |
 | M2 Commerce API | Done | Seeded Restaurants and Dishes, search with filters and ETA, menus, the Cart, Order Previews, Orders, cancelling and the Simulator work over REST |
 | M3 MCP server | Done | All eight Tools work at `/mcp` on the live link, with a Bearer Token for each Customer |
-| M4 Genie agent | Partial | Genie searches, fills the Cart, previews and places an Order over `POST /api/chat`, and code makes it wait for your yes. A real model has ordered a Dish this way on a laptop, and has searched, previewed and asked on the live link. Still to try with a real model: vague requests, changing a quantity, the second yes above Rs 2,000, a blocked Dish, and an answer that is not a yes |
+| M4 Genie agent | Partial | The website has a chat with the Cart beside it and an Order Preview card. It was tested on a laptop against a scripted model, and not yet with a real one. Genie searches, fills the Cart, previews and places an Order over `POST /api/chat`, and code makes it wait for your yes. A real model has ordered a Dish this way on a laptop, and has searched, previewed and asked on the live link. Still to try with a real model: vague requests, changing a quantity, the second yes above Rs 2,000, a blocked Dish, and an answer that is not a yes |
 | M5 Guardrails | Partial | Allergen, Diet, closed Restaurant and other-city rules are enforced when a Dish is added and checked again at preview and place; an Order needs a valid Confirmation ID, and the High-Value Acknowledgement above Rs 2,000; the same rules refuse calls through `/mcp`, which the Trap Script has not attacked yet |
 | M6 Evals | Not started | |
-| G1 Streaming and tool trace | Partial | The API streams the reply and every Tool call as they happen; no website to show them yet |
+| G1 Streaming and tool trace | Partial | The website shows each reply as it is written and every Tool call in plain words, with the arguments and result behind it. Tested on a laptop; not yet on a live link |
 | G2 Preference memory | Not started | |
 | G3 Live order tracking | Not started | |
 | Bonus: Hinglish | Not started | |
@@ -34,7 +35,7 @@ The commands below use `http://localhost:8000`. To try them on the live server, 
 
 ## Setup
 
-Requires Python 3.12 and [uv](https://docs.astral.sh/uv/).
+Requires Python 3.12 and [uv](https://docs.astral.sh/uv/), and Node.js 22.22 or newer for the website.
 
 ```
 cp .env.example apps/backend/.env
@@ -51,7 +52,24 @@ uv run --directory apps/backend uvicorn app.main:app --reload
 
 The seed script can be run again at any time. It overwrites the Restaurants and Dishes and touches nothing else.
 
-With `make` installed there are shortcuts: `make migrate`, `make current`, `make seed`, `make run` and `make check`. Plain `make` lists them.
+With `make` installed there are shortcuts: `make migrate`, `make current`, `make seed`, `make run` and `make check`, and `make web` and `make check-web` for the website. Plain `make` lists them.
+
+## The website
+
+With the backend running on port 8000, start the site in a second terminal:
+
+```
+npm --prefix apps/web install
+npm --prefix apps/web run dev
+```
+
+Open http://localhost:5173. Sign up, or press "Try it without signing up", which makes a fresh `veg` Customer in Bengaluru with a `peanut` Allergen and a Budget of Rs 500. Chatting needs `LLM_API_KEY`: see "Chatting with Genie".
+
+- Tell Genie what you want. Each line under your message is one Tool call; open it to see what was sent and received.
+- The Cart is beside the chat, or behind the bar at the bottom on a phone. You can change a quantity or remove a Dish there.
+- Place the Order with the button on the Order Preview card, or by typing yes. Above Rs 2,000 you are asked twice.
+
+The site calls `/api` on its own address, and the dev server passes that to the backend.
 
 ## Signing up and logging in
 
@@ -385,6 +403,18 @@ Remove-Item Env:DATABASE_URL
 
 Every push to `main` deploys. If a commit has a migration, run it on production first, and then push.
 
+### The website
+
+Vercel serves the site. Import this repo there with these settings:
+
+| Setting | Value |
+|---|---|
+| Root Directory | `apps/web` |
+| Framework Preset | Vite, which also sets the build command and the output folder |
+| Node.js Version | 22 or newer; React Router needs 22.22 |
+
+It needs no environment variables. `apps/web/vercel.json` holds the backend's address and passes `/api/*` and `/mcp` to it. For `/mcp` to answer there, add the site's hostname to `MCP_ALLOWED_HOSTS` in Northflank.
+
 ## Checks
 
 Run the checks:
@@ -393,6 +423,9 @@ Run the checks:
 uv run --directory apps/backend ruff format --check .
 uv run --directory apps/backend ruff check .
 uv run --directory apps/backend pytest
+npm --prefix apps/web run lint
+npm --prefix apps/web test
+npm --prefix apps/web run build
 ```
 
 ## Getting a test token
@@ -435,6 +468,7 @@ To be added.
 | 24 Dec 2026 | The MCP server at `/mcp`, its eight Tools, tracking Orders without an id, and their tests | Claude Code |
 | 24 Dec 2026 | The Dockerfile, the deployment plan and tests of the live link | Claude Code |
 | 25 Dec 2026 | Genie: the agent loop, its prompt, the checks before `place_order`, stored Conversations, the chat endpoints, and their tests | Claude Code |
+| 25 Dec 2026 | The website: signup, login, the trial, the chat with its Tool trace, the Cart panel and the Order Preview card, and tests of the stream and the card | Claude Code |
 
 ## More
 

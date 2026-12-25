@@ -42,7 +42,7 @@ export default function MessageBox({ onSend, disabled }: Props) {
         rows={1}
         autoComplete="off"
         enterKeyHint="send"
-        placeholder="What do you feel like eating?"
+        placeholder="Message Genie"
         // field-sizing makes the box grow with its text.
         className="input max-h-36 field-sizing-content resize-none"
         value={text}

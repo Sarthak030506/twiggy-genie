@@ -19,13 +19,13 @@ export default function OrderPreviewCard({ preview, state, running, onSend }: Pr
       aria-label="Order Preview"
       className={`my-3 rounded-lg border-2 bg-surface p-4 sm:p-5 ${open ? 'border-brinjal' : 'border-line'}`}
     >
-      <h3 className="text-sm font-semibold text-ink-soft">Order Preview</h3>
+      <h2 className="text-sm font-semibold text-ink-soft">Order Preview</h2>
       <p className="text-xl font-bold wrap-anywhere">{preview.restaurant_name}</p>
 
       <ul className="mt-3 grid gap-2">
         {preview.items.map((item) => (
           <li key={item.dish_id} className="flex items-baseline gap-2">
-            <span className="font-semibold tabular-nums">{item.quantity} ×</span>
+            <span className="shrink-0 font-semibold tabular-nums">{item.quantity} ×</span>
             <span className="min-w-0 wrap-anywhere">{item.name}</span>
             <span aria-hidden="true" className="min-w-4 flex-1 border-b-2 border-dotted border-line" />
             <span className="shrink-0 tabular-nums">{rupees(item.unit_price)} each</span>

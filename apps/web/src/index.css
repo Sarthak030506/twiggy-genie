@@ -65,6 +65,11 @@
       placeholder:text-ink-soft aria-invalid:border-stop;
   }
 
+  /* The browser adds 4px of its own inside a select. */
+  select.input {
+    @apply px-2;
+  }
+
   /* A radio or checkbox with its label. The whole box can be tapped. */
   .choice {
     @apply flex min-h-11 cursor-pointer items-center gap-3 rounded-md border border-edge bg-surface
@@ -112,9 +117,22 @@
 
 @layer base {
   html {
+    color-scheme: light; /* or a dark Windows gives dark scrollbars and lists */
     background: var(--color-paper);
     color: var(--color-ink);
     line-height: 1.5;
+  }
+
+  /* A double tap is two taps, and does not zoom. */
+  button,
+  summary,
+  label {
+    touch-action: manipulation;
+  }
+
+  h1,
+  h2 {
+    text-wrap: balance;
   }
 
   /* Tailwind leaves the arrow pointer on buttons. */

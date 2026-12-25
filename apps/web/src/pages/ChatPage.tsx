@@ -213,7 +213,8 @@ export default function ChatPage() {
           </div>
         </div>
         <p className="mt-1 text-sm text-ink-soft">
-          {profile ? describeProfile(profile) : 'Loading your Profile…'}
+          {profile && describeProfile(profile)}
+          {!profile && (loadFailed ? 'Your Profile could not be loaded.' : 'Loading your Profile…')}
         </p>
       </header>
 
@@ -223,7 +224,7 @@ export default function ChatPage() {
             ref={scroller}
             onScroll={handleScroll}
             tabIndex={-1}
-            className="min-h-0 flex-1 overflow-y-auto px-4"
+            className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 outline-none"
           >
             <div className="mx-auto max-w-[65ch] py-6">
               {isTrial() && (

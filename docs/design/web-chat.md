@@ -178,3 +178,6 @@ those, with one full Order, one refusal and one Order above Rs 2,000.
   Otherwise it would show half a Conversation and get a 409.
 - **After a change of Profile, an Order Preview card can still look live.** `cardState` knows the Cart but not the
   Profile. The server refuses the Order, with `ADDRESS_CHANGED` for example, and Genie previews again.
+- **The saved `conversation_id` can change under the chat page.** On "Your chats", a Customer can pick another chat
+  before a new chat's first event arrives; the page then keeps the one that was picked. All tabs also share the id,
+  and that is not handled yet: a message typed in an older tab goes to the chat that was opened last.

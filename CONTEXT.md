@@ -9,6 +9,9 @@ This file is a glossary and nothing else. Decisions live in `docs/DECISIONS.md`,
 **Customer**: A person who orders food. The only kind of user in the system.
 _Avoid_: vendor, admin, account, member
 
+**Trial Customer**: A Customer made by the website's "Try it without signing up" button. They hold an Eval Token and have no email or password, so they cannot log in again.
+_Avoid_: guest, demo user, anonymous user
+
 **Profile**: A Customer's current Address, Diet, Allergens and default Budget.
 _Avoid_: preferences, settings
 
@@ -90,6 +93,9 @@ _Avoid_: error code, error type
 
 **Tool**: One of the eight MCP operations: `search_restaurants`, `get_menu`, `add_to_cart`, `view_cart`, `preview_order`, `place_order`, `track_order`, `cancel_order`.
 _Avoid_: function, action, endpoint
+
+**Tool trace**: The part of the chat that shows, in plain words, each Tool that Genie called in a Turn and what came back.
+_Avoid_: log, debug view, steps
 
 **Conversation**: One chat thread between a Customer and Genie, with its stored messages.
 _Avoid_: session, thread, chat

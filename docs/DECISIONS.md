@@ -31,7 +31,7 @@ The organisers' automated and hidden tests depend on these. Do not rename them.
 | Auth | Own auth: argon2 passwords, one tokens table for web and MCP | The eval endpoint must mint a user and a plain bearer token on the spot |
 | Agent | OpenAI Agents SDK, with our own conversation history and preference memory | Small, close to a plain tool-calling loop |
 | Model provider | OpenRouter | One key for many models, built-in fallback |
-| Frontend | React with Vite, Tailwind and a component kit | |
+| Frontend | React with Vite, TypeScript and Tailwind, with no component kit | The site needs only buttons, inputs, one card and one panel. A kit copies in many files that the author would have to explain |
 | Backend hosting | Northflank free plan, built from a Dockerfile | Free, and described as always on; see "Still open" |
 | Frontend hosting | Vercel | Site deploys stay separate from the backend's |
 | Tests | pytest | Guardrails and per-user isolation |
@@ -119,6 +119,7 @@ Rejections return a reason code (for example `ALLERGEN_BLOCKED`), so the agent c
 
 - **Mandatory**: M1 auth and profile, M2 commerce API, M3 MCP server, M4 Genie agent, M5 guardrails, M6 evals.
 - **Good to have**: G1 streaming with tool trace (treated as required), G2 preference memory, G3 live order tracking over SSE.
+- **Wanted after the web slices**: a list of the Customer's old Conversations. It needs a new endpoint that lists them, but no new table. Until then the site has only a "New chat" button.
 - **Bonus, in this order**: Hinglish, time-of-day suggestions, browser voice ordering. Group orders and weather are out.
 
 ## Day plan

@@ -1,11 +1,16 @@
 """A throwaway Postgres for the test run. It never reads DATABASE_URL, so it cannot touch Neon."""
 
+import asyncio
+import json
 from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import asynccontextmanager
 from pathlib import Path
 
+import httpx2
 import pixeltable_pgserver
 import pytest
+from agents import AsyncOpenAI
+from agents.mcp import MCPServerStreamableHttp
 from alembic import command
 from alembic.config import Config
 from fastapi import FastAPI
@@ -15,6 +20,7 @@ from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, create_async_engin
 
 from app.core.database import get_session
 from app.core.rate_limit import eval_token_limit
+from app.core.settings import Settings
 from app.main import app
 from scripts.seed import read_rows, seed
 
@@ -116,3 +122,108 @@ def mcp_client(
     monkeypatch.setattr("app.mcp.tools.open_session", open_test_session)
     client.base_url = "http://localhost"  # /mcp refuses the name "test"
     return client
+
+
+class FakeModel:
+    """Stands in for OpenRouter. It answers over HTTP, so the SDK's own code is tested with it.
+
+    `steps` holds one answer for each model call: a text, a call made with `use()`, a tuple with
+    several of these, an exception, or a function that takes the request and returns one of these.
+    """
+
+    def __init__(self) -> None:
+        self.steps: list = []
+        self.requests: list[dict] = []  # the body of every model call
+        self.keys: list[str] = []  # the API key of every model call
+
+    async def answer(self, request: httpx2.Request) -> httpx2.Response:
+        body = json.loads(request.content)
+        self.requests.append(body)
+        self.keys.append(request.headers["Authorization"])
+        step = self.steps.pop(0)
+        if callable(step):
+            step = step(body)
+        if isinstance(step, Exception):
+            return httpx2.Response(500, json={"error": {"message": str(step)}})
+        return httpx2.Response(
+            200, headers={"Content-Type": "text/event-stream"}, content=self.write(step)
+        )
+
+    async def write(self, step: str | dict | tuple | AsyncIterator[str]) -> AsyncIterator[bytes]:
+        calls = 0
+        for part in step if isinstance(step, tuple) else (step,):
+            if isinstance(part, dict):
+                call = {"index": calls, "id": f"call_{len(self.requests)}_{calls}"}
+                yield self.chunk({"tool_calls": [call | {"type": "function", "function": part}]})
+                calls += 1
+            elif isinstance(part, str):
+                for word in part.split(" "):  # one piece for each word
+                    yield self.chunk({"content": word + " "})
+            else:
+                async for piece in part:
+                    yield self.chunk({"content": piece})
+        yield self.chunk({}, finish_reason="tool_calls" if calls else "stop")
+        yield b"data: [DONE]\n\n"
+
+    def chunk(self, delta: dict, finish_reason: str | None = None) -> bytes:
+        body = {
+            "id": "answer",
+            "object": "chat.completion.chunk",
+            "created": 1,
+            "model": "fake",
+            "choices": [{"index": 0, "delta": delta, "finish_reason": finish_reason}],
+        }
+        if finish_reason:
+            body["usage"] = {"prompt_tokens": 10, "completion_tokens": 2, "total_tokens": 12}
+        return f"data: {json.dumps(body)}\n\n".encode()
+
+
+def use(name: str, arguments: str | None = None, **fields) -> dict:
+    """A step in which the model calls a Tool. `arguments` replaces the JSON of `fields`."""
+    return {"name": name, "arguments": json.dumps(fields) if arguments is None else arguments}
+
+
+@pytest.fixture
+def session_lock() -> asyncio.Lock:
+    """Locked while a session that Genie, /mcp or the chat route opened is in use."""
+    return asyncio.Lock()
+
+
+@pytest.fixture
+def fake_model(
+    mcp_client: AsyncClient,
+    session: AsyncSession,
+    session_lock: asyncio.Lock,
+    started_app: FastAPI,
+    monkeypatch: pytest.MonkeyPatch,
+) -> FakeModel:
+    """Genie talks to this model, and reaches /mcp in the test's own process, with no server."""
+
+    @asynccontextmanager
+    async def open_locked_session() -> AsyncIterator[AsyncSession]:
+        # Genie can save a text while a Tool already runs. In the app each has its own session, but
+        # here all share one, which cannot do two things at once.
+        async with session_lock:
+            yield session
+
+    for place in ("app.mcp.server", "app.mcp.tools", "app.agent.genie"):
+        monkeypatch.setattr(f"{place}.open_session", open_locked_session)
+
+    model = FakeModel()
+
+    def connect_to_model(**settings) -> AsyncOpenAI:
+        http = httpx2.AsyncClient(transport=httpx2.MockTransport(model.answer))
+        return AsyncOpenAI(**settings, http_client=http, max_retries=0)  # a retry would wait
+
+    def connect_to_mcp(params: dict, **settings) -> MCPServerStreamableHttp:
+        def make_client(**options) -> httpx2.AsyncClient:
+            return httpx2.AsyncClient(transport=httpx2.ASGITransport(started_app), **options)
+
+        return MCPServerStreamableHttp(params | {"httpx_client_factory": make_client}, **settings)
+
+    monkeypatch.setattr("app.agent.genie.AsyncOpenAI", connect_to_model)
+    monkeypatch.setattr("app.agent.genie.MCPServerStreamableHttp", connect_to_mcp)
+    # _env_file=None stops Settings from reading the real .env.
+    settings = Settings(_env_file=None, llm_api_key="test-key")
+    monkeypatch.setattr("app.agent.genie.get_settings", lambda: settings)
+    return model

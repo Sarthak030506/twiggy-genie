@@ -17,6 +17,11 @@ class Settings(BaseSettings):
     llm_base_url: str = "https://openrouter.ai/api/v1"
     llm_api_key: str = ""
     llm_model: str = "anthropic/claude-haiku-5.5"
+    # OpenRouter tries this one when llm_model fails. Empty: no fallback.
+    llm_fallback_model: str = "openai/gpt-6-luna"
+
+    # Where Genie calls the Tools: this same server, over the network like any MCP Client.
+    mcp_url: str = "http://127.0.0.1:8000/mcp"
 
     # How many times faster than real time an Order moves. 1 is real time.
     simulator_speed: int = Field(default=5, ge=1)

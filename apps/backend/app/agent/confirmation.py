@@ -28,12 +28,12 @@ def read_json(text: Any) -> dict[str, Any]:
     return value if isinstance(value, dict) else {}
 
 
-def read_result(output: Any) -> dict[str, Any]:
-    """The fields of a Tool result. /mcp gives a list with one text part, and our own refusal is
-    plain text."""
+def result_text(output: Any) -> Any:
+    """The text of a Tool result. /mcp gives a list with one text part, and our own refusal is
+    already plain text."""
     if isinstance(output, list):
-        output = output[0].get("text") if output else None
-    return read_json(output)
+        return output[0].get("text") if output else None
+    return output
 
 
 def refuse_place_order(
@@ -49,7 +49,7 @@ def refuse_place_order(
         if item.get("type") == "function_call":
             call = item  # its result is the next item, because the two are saved together
         elif item.get("type") == "function_call_output":
-            result = read_result(item.get("output"))
+            result = read_json(result_text(item.get("output")))
             if call.get("name") == "preview_order":
                 if result.get("confirmation_id") == confirmation_id:
                     previewed = True

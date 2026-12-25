@@ -1,6 +1,7 @@
 """The one database engine the whole app shares, and a session on it for each request."""
 
 from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 from functools import lru_cache
 
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, create_async_engine
@@ -23,3 +24,7 @@ async def get_session() -> AsyncIterator[AsyncSession]:
     # which an async session cannot do by itself.
     async with AsyncSession(get_engine(), expire_on_commit=False) as session:
         yield session
+
+
+# For code that must not hold a session all the time: "async with open_session() as session:"
+open_session = asynccontextmanager(get_session)

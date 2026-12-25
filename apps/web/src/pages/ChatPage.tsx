@@ -61,6 +61,7 @@ export default function ChatPage() {
   const [items, setItems] = useState<ChatItem[]>([])
   const [running, setRunning] = useState(false) // a Turn is running
   const [notice, setNotice] = useState('')
+  const [loadFailed, setLoadFailed] = useState(false) // the page may not match the server
   const [now, setNow] = useState(() => new Date()) // decides when an Order Preview has expired
   const [announcement, setAnnouncement] = useState('') // for screen readers
 
@@ -72,13 +73,19 @@ export default function ChatPage() {
     setProfile(chat.profile)
     setCart(chat.cart)
     setItems(chat.items)
+    setLoadFailed(false)
+  }
+
+  function showLoadError(error: unknown) {
+    setNotice(errorText(error))
+    setLoadFailed(true)
   }
 
   useEffect(() => {
     let left = false // an answer that comes after the page was left is ignored
     loadChat().then(
       (chat) => !left && show(chat),
-      (error) => !left && setNotice(errorText(error)),
+      (error) => !left && showLoadError(error),
     )
     return () => {
       left = true
@@ -105,7 +112,7 @@ export default function ChatPage() {
       show(await loadChat())
       setNotice(reason)
     } catch (error) {
-      setNotice(errorText(error))
+      showLoadError(error)
     }
   }
 
@@ -131,6 +138,10 @@ export default function ChatPage() {
       // The Turn did not start. The message box gets its text back.
       setItems((current) => current.slice(0, -1))
       setNotice(errorText(error))
+      const status = error instanceof ApiError ? error.status : 0
+      if (status === 404) await reload('This chat is no longer there. Send again to start a new one.')
+      // Another tab can have a Turn running, whose messages this one does not have.
+      if (status === 409) await reload('Genie is still answering. Send again in a moment.')
       setRunning(false)
       return false
     }
@@ -155,8 +166,8 @@ export default function ChatPage() {
       }
     }
     // Never sent again by itself: an Order may already have been placed.
-    if (!ended) await reload('The connection dropped. This is what Genie finished.')
-    setAnnouncement(reply.replaceAll('*', ''))
+    if (ended) setAnnouncement(reply.replaceAll('*', ''))
+    else await reload('The connection dropped. This is what Genie finished.')
     setRunning(false)
     return true
   }
@@ -237,6 +248,11 @@ export default function ChatPage() {
               <p role="alert" className={notice ? 'notice mt-4' : ''}>
                 {notice}
               </p>
+              {loadFailed && (
+                <button type="button" className="button-quiet mt-3" onClick={() => void reload('')}>
+                  Load the chat again
+                </button>
+              )}
             </div>
           </div>
           {cart && (

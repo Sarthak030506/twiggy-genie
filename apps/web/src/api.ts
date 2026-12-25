@@ -66,7 +66,7 @@ export function errorText(error: unknown): string {
 }
 
 async function readError(response: Response): Promise<ApiError> {
-  let message = 'Something went wrong. Please try again.'
+  let message = 'The server could not answer. Please try again in a moment.'
   const fields: Record<string, string> = {}
   try {
     const body = await response.json()

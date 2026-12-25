@@ -1,4 +1,4 @@
-import { expect, test } from 'vitest'
+import { expect, test, vi } from 'vitest'
 import { readEvents } from './stream.ts'
 import type { StreamEvent } from './types.ts'
 
@@ -70,4 +70,31 @@ test('a dropped connection ends the events and does not throw', async () => {
     },
   })
   expect(await read(body)).toEqual(EVENTS.slice(0, 2))
+})
+
+test('a connection that says nothing for 40 seconds counts as dropped', async () => {
+  vi.useFakeTimers()
+  try {
+    let source!: ReadableStreamDefaultController<Uint8Array>
+    const body = new ReadableStream<Uint8Array>({
+      start(controller) {
+        source = controller
+      },
+    })
+    let ended = false
+    const events = read(body).finally(() => {
+      ended = true
+    })
+
+    source.enqueue(write(EVENTS.slice(0, 1)))
+    await vi.advanceTimersByTimeAsync(30_000)
+    source.enqueue(new TextEncoder().encode(': ping\n\n')) // a slow Turn, still alive
+    await vi.advanceTimersByTimeAsync(30_000)
+    expect(ended).toBe(false)
+
+    await vi.advanceTimersByTimeAsync(10_000)
+    expect(await events).toEqual(EVENTS.slice(0, 1))
+  } finally {
+    vi.useRealTimers()
+  }
 })

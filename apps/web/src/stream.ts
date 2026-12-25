@@ -1,10 +1,14 @@
 import type { StreamEvent } from './types.ts'
 
+// The server sends something at least every 15 seconds: see readBlock.
+const MAX_SILENCE = 40_000
+
 /**
  * Turns the body of POST /api/chat into events. The browser's own EventSource cannot send a POST or
  * a Bearer Token.
  *
- * A dropped connection ends it like a normal end, so the caller must look for `done` or `error`.
+ * A dropped connection ends it like a normal end, so the caller must look for `done` or `error`. A
+ * phone that loses its network can keep a dead connection open, so a long silence counts as dropped.
  */
 export async function* readEvents(body: ReadableStream<Uint8Array>): AsyncGenerator<StreamEvent> {
   const reader = body.getReader()
@@ -12,10 +16,20 @@ export async function* readEvents(body: ReadableStream<Uint8Array>): AsyncGenera
   let waiting = '' // the start of an event whose end has not arrived
 
   while (true) {
+    let timer
+    const silence = new Promise<null>((resolve) => {
+      timer = setTimeout(() => resolve(null), MAX_SILENCE)
+    })
     let chunk
     try {
-      chunk = await reader.read()
+      chunk = await Promise.race([reader.read(), silence])
     } catch {
+      return
+    } finally {
+      clearTimeout(timer)
+    }
+    if (!chunk) {
+      reader.cancel().catch(() => {}) // closes our end, and must not make anyone wait for it
       return
     }
     if (chunk.done) return

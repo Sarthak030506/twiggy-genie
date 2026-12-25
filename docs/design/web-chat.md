@@ -166,3 +166,13 @@ those, with one full Order, one refusal and one Order above Rs 2,000.
   without checking crashes the whole page.
 - **The rule for "every other path" in `vercel.json` must come last.** Otherwise `/api` gets the app's HTML
   with status 200.
+- **A dead connection can stay open without a word.** Vite's dev server does this when the backend stops, and a
+  phone that loses its network can too. The server sends a keep-alive every 15 seconds, so 40 seconds of silence
+  counts as dropped. If Vercel holds the keep-alives back, a slow Turn would look dropped: check this together
+  with the first point under "Open".
+- **A wrong password is also a 401.** The rule in section 1 applies only to a call that sent a Bearer Token, or a
+  typo on the Connect page would log the Customer out.
+- **A Turn goes on when the Customer opens another page of the site.** The chat waits for it before it loads.
+  Otherwise it would show half a Conversation and get a 409.
+- **After a change of Profile, an Order Preview card can still look live.** `cardState` knows the Cart but not the
+  Profile. The server refuses the Order, with `ADDRESS_CHANGED` for example, and Genie previews again.

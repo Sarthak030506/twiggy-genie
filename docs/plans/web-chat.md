@@ -21,7 +21,7 @@ steps.
 
 ## Steps
 
-### 1. Commit the agreed docs
+### ✅ 1. Commit the agreed docs
 
 **Proves:** the design and plan are in git history before the code that follows them.
 
@@ -34,7 +34,7 @@ steps.
 
 **Blocked by:** none
 
-### 2. Scaffold the web app
+### ✅ 2. Scaffold the web app
 
 **Proves:** `apps/web` builds, lints and tests, and shows one page in our font and colours.
 
@@ -56,6 +56,8 @@ library first. Skills: `frontend-design`, `vercel-react-best-practices`.
 **Blocked by:** step 1
 
 ### 3. ⚠ Deploy the bare page to Vercel
+
+**Status:** `vercel.json` is committed. The deploy and every check under "Verify" are open.
 
 **Proves:** whether a Turn streams through Vercel, and whether `/api` and `/mcp` work on the site's address.
 
@@ -79,6 +81,8 @@ An agent can run the `curl` commands once it has the URL. Record the answers in 
 
 ### 4. Let the site call the chat directly (only if step 3 did not stream)
 
+**Status:** not built. It waits for the answer from step 3.
+
 **Proves:** a browser on the site's address can stream a Turn from the backend's address.
 
 **Files**
@@ -93,7 +97,7 @@ to a request with an `Origin` header. ⚠ **a person must** set the variable in 
 
 **Blocked by:** step 3
 
-### 5. Call the backend and read the stream
+### ✅ 5. Call the backend and read the stream
 
 **Proves:** the bytes of a Turn become the right events, however they are cut.
 
@@ -110,7 +114,7 @@ keep-alive lines ignored; two events in one read; a stream that stops early ends
 
 **Blocked by:** step 2
 
-### 6. Work out the Order Preview card and the Tool trace lines
+### ✅ 6. Work out the Order Preview card and the Tool trace lines
 
 **Proves:** from the saved items alone, the page knows which button to show and what each Tool call did.
 
@@ -128,7 +132,7 @@ or null.
 
 **Blocked by:** step 5
 
-### 7. Add login, signup and the trial
+### ✅ 7. Add login, signup and the trial
 
 **Proves:** a new visitor reaches the chat page in one of three ways, and a refresh keeps them there.
 
@@ -148,6 +152,8 @@ is not valid.
 
 ### 8. ⚠ Chat with Genie
 
+**Status:** built, and tested in a browser with a scripted model. The check with a real model is open.
+
 **Proves:** a Customer can hold a Conversation in the browser, with each reply appearing as it is written.
 
 **Files**
@@ -166,6 +172,8 @@ credit: a vague request, a search, a refused Dish, a refresh, and a new chat.
 
 ### 9. ⚠ Add the Cart panel
 
+**Status:** built, and tested in a browser with a scripted model. The check with a real model is open.
+
 **Proves:** the Cart on screen always matches the server's, whoever changed it.
 
 **Files**
@@ -183,6 +191,8 @@ Dish, and see it locked until the Turn ends.
 
 ### 10. ⚠ Add the Order Preview card
 
+**Status:** built, and tested in a browser with a scripted model. The check with a real model is open.
+
 **Proves:** a Customer can place an Order in the browser, and only by agreeing to what is on screen.
 
 **Files**
@@ -198,7 +208,7 @@ above Rs 2,000 with two separate yeses; refresh while a card is live.
 
 **Blocked by:** step 9
 
-### 11. Harden the screens
+### ✅ 11. Harden the screens
 
 **Proves:** a dropped stream, an expired login, long names and empty states all leave a page that still works.
 
@@ -213,7 +223,7 @@ send a message during another tab's Turn; delete the token from `localStorage`; 
 
 **Blocked by:** step 10
 
-### 12. Review and polish
+### ✅ 12. Review and polish
 
 **Proves:** the screens pass the interface guidelines and look finished on a phone and a laptop.
 
@@ -227,7 +237,7 @@ send a message during another tab's Turn; delete the token from `localStorage`; 
 
 **Blocked by:** step 11
 
-### 13. Document the site
+### ✅ 13. Document the site
 
 **Proves:** a reader can open the site, run it on a laptop and deploy it.
 

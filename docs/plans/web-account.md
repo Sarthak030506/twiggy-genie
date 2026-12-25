@@ -13,11 +13,11 @@ ends with the type check and the tests it touches, and one local commit. The who
 
 ## Steps
 
-### 1. Commit this plan
+### ✅ 1. Commit this plan
 
 **Verify:** the staged diff holds only this file.
 
-### 2. Link the pages together
+### ✅ 2. Link the pages together
 
 **Proves:** a Customer can move between the chat and the other pages without stopping a Turn.
 
@@ -32,7 +32,7 @@ goes on while another page is open, and the chat waits for it before it loads.
 
 **Blocked by:** step 1
 
-### 3. Add the Profile page
+### ✅ 3. Add the Profile page
 
 **Proves:** a Customer can change their Address, Diet, Allergens and Budget, and Genie's Tools obey it.
 
@@ -51,6 +51,8 @@ saved values; a Dish in the Cart becomes blocked after a new Allergen.
 
 ### 4. Add the Connect-an-assistant page
 
+**Status:** built. The token was tested with MCP Inspector's command line on a laptop. Cursor is open.
+
 **Proves:** an MCP Client gets its own Bearer Token, which still works after the website logs out.
 
 **Files**
@@ -66,13 +68,13 @@ be copied. A Trial Customer sees their current token. The setups use the backend
 
 **Blocked by:** step 2
 
-### 5. Harden and polish both pages
+### ✅ 5. Harden and polish both pages
 
 **Verify:** the `harden` and `polish` lists: no server, an expired token, keyboard only, 360px and 200% zoom.
 
 **Blocked by:** steps 3 and 4
 
-### 6. Document the pages
+### ✅ 6. Document the pages
 
 **Files**
 - modify `README.md`: the M1 status, both pages, the AI usage log

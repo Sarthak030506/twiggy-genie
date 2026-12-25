@@ -23,6 +23,9 @@ Thumbs.db
 # Problem statement copied from the hackathon dashboard
 docs/raw_info.md
 
+# Cursor's MCP setup holds a Bearer Token
+.cursor/
+
 # Claude Code local files
 .claude/settings.local.json
 

@@ -58,7 +58,7 @@ library first. Skills: `frontend-design`, `vercel-react-best-practices`.
 ### 3. ⚠ Deploy the bare page to Vercel
 
 **Status:** live at https://twiggy-genie-rosy-eight.vercel.app. The pages, `/api/eval/token` and `/mcp` work there.
-Streaming, a long Turn and the visitors' addresses are open.
+Vercel passes the stream on in pieces. A long Turn and the visitors' addresses are open.
 
 **Proves:** whether a Turn streams through Vercel, and whether `/api` and `/mcp` work on the site's address.
 
@@ -82,7 +82,7 @@ An agent can run the `curl` commands once it has the URL. Record the answers in 
 
 ### 4. Let the site call the chat directly (only if step 3 did not stream)
 
-**Status:** not built. It waits for the answer from step 3.
+**Status:** not needed. Vercel does not hold the stream back: see "Open" in the design.
 
 **Proves:** a browser on the site's address can stream a Turn from the backend's address.
 
@@ -271,7 +271,8 @@ trial, ask for a Dish with peanuts, place an Order, and place one above Rs 2,000
 
 - [x] Push `main`, create the Vercel project and share its URL: step 3.
 - [x] Check `/mcp` on the site: step 3.
-- [ ] Check streaming, a long Turn and the visitors' addresses on the site: step 3.
+- [x] Check streaming through Vercel: step 3.
+- [ ] Check a long Turn and the visitors' addresses on the site: step 3.
 - [ ] Set the site's address in Northflank: step 4, only if that step is needed.
 - [ ] Chat with a real model in the browser: step 8.
 - [ ] Watch the Cart change while Genie works: step 9.

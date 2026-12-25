@@ -147,8 +147,12 @@ those, with one full Order, one refusal and one Order above Rs 2,000.
 
 ## Open
 
-- **Whether the stream arrives in pieces through Vercel**, and whether Vercel ends a Turn that takes a
-  minute. Decision 11 is the way out.
+- ~~**Whether the stream arrives in pieces through Vercel**~~ It does, so decision 11 is not needed. The same
+  message was sent once each way on 26 Dec 2026, and the Tool calls came one by one both times.
+- **Why the reply's text comes almost all at once.** About 270 pieces came within 0.4 seconds, after 9 seconds of
+  silence through Vercel and 5 straight from Northflank. So it happens before Vercel. The model or OpenRouter
+  is the likely cause, but neither has been tested alone.
+- **Whether Vercel ends a Turn that takes a minute.** The longest one measured took 20 seconds.
 - **Whether every visitor through Vercel counts as one IP address** for the 200 Eval Tokens an hour. If so,
   trial visitors and the organisers' tests share one limit on the site's address. The backend's own address
   is not affected, and neither are signup and login.

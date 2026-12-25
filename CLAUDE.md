@@ -41,6 +41,9 @@ npm --prefix apps/web run build
 "The check" means ruff format, ruff check and pytest, all green. "The web check" means lint, test and
 build in `apps/web`, all green.
 
+On Windows, the web tests all fail with "failed to find the current suite" if the terminal's path starts with a
+lower-case `c:`. Run them from `C:\...`.
+
 ## Rules that never bend
 
 1. **The contract is fixed.** `POST /api/eval/token`, the `/mcp` endpoint, and the eight Tool names are used by the organisers' tests. Never rename, move or remove them. Dataset ids (`R001`, `D0001`) are never changed.

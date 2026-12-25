@@ -1,0 +1,54 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/anek-latin/wdth.css';
+
+/* The whole theme. Each colour becomes classes such as bg-paper and text-ink. */
+@theme {
+  --color-*: initial; /* removes Tailwind's own colours, so that only these can be used */
+
+  --color-paper: #fbf7f2; /* the page */
+  --color-surface: #fffdfa; /* inputs, the Cart panel, the Order Preview card */
+  --color-shade: #f3ebe5; /* quiet areas and hover */
+  --color-line: #e0d4cd; /* dividers */
+  --color-edge: #92807f; /* borders of inputs and quiet buttons, 3:1 on paper */
+  --color-ink: #2c2028;
+  --color-ink-soft: #67565f; /* less important text */
+
+  --color-brinjal: #5a2454; /* main actions only */
+  --color-brinjal-deep: #43183e; /* the same, under the pointer */
+
+  /* These three always come with words. */
+  --color-veg: #1f6b3a;
+  --color-veg-soft: #e3efe2;
+  --color-stop: #a02a1f; /* non-veg, blocked and errors */
+  --color-stop-soft: #f9e6e0;
+  --color-warn: #7a4b00;
+  --color-warn-soft: #faebcc;
+
+  --font-sans: 'Anek Latin Variable', 'Nirmala UI', 'Noto Sans Devanagari', system-ui, sans-serif;
+}
+
+@layer base {
+  html {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    line-height: 1.5;
+  }
+
+  /* Tailwind leaves the arrow pointer on buttons. */
+  button:not(:disabled),
+  summary {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-brinjal);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * {
+      transition: none !important;
+      animation: none !important;
+    }
+  }
+}

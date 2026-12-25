@@ -32,9 +32,14 @@ uv run --directory apps/backend ruff format .
 uv run --directory apps/backend ruff check .
 uv run --directory apps/backend pytest
 uv run --directory apps/backend uvicorn app.main:app --reload
+npm --prefix apps/web run dev
+npm --prefix apps/web run lint
+npm --prefix apps/web test
+npm --prefix apps/web run build
 ```
 
-"The check" means ruff format, ruff check and pytest, all green.
+"The check" means ruff format, ruff check and pytest, all green. "The web check" means lint, test and
+build in `apps/web`, all green.
 
 ## Rules that never bend
 

@@ -280,6 +280,68 @@ MCP_ALLOWED_HOSTS=["example.com", "localhost", "localhost:*", "127.0.0.1", "127.
 
 `:*` means "with any port", and does not match the name without one. A web page cannot call `/mcp` directly: a request with an `Origin` header gets 403.
 
+## Chatting with Genie
+
+Genie is Twiggy's own chat agent. It orders through the Tools above, with your Bearer Token, so it follows the same rules as any MCP Client.
+
+It needs a model. Set `LLM_API_KEY` in `apps/backend/.env` to an [OpenRouter](https://openrouter.ai) key and restart the app. Without one, every reply is an `error` event that says so. These settings go with it:
+
+| Setting | Meaning |
+|---|---|
+| `LLM_API_KEY` | the OpenRouter key; each message costs a little credit |
+| `LLM_MODEL` | the model that answers |
+| `LLM_FALLBACK_MODEL` | the one OpenRouter tries if that fails; leave it empty for none |
+| `MCP_URL` | where Genie calls the Tools, `http://127.0.0.1:8000/mcp` by default; change it if the app runs on another port |
+
+Send a message, with a Bearer Token in place of `YOUR_TOKEN`. `-N` makes `curl` show each piece as it arrives:
+
+```
+curl -N -X POST http://localhost:8000/api/chat -H "Authorization: Bearer YOUR_TOKEN" -H "Content-Type: application/json" -d "{\"message\": \"a masala dosa please\"}"
+```
+
+The first event holds a `conversation_id`. Send it with your next message, in place of `YOUR_CONVERSATION_ID`, and Genie knows what was said before. Without it, a new Conversation starts:
+
+```
+curl -N -X POST http://localhost:8000/api/chat -H "Authorization: Bearer YOUR_TOKEN" -H "Content-Type: application/json" -d "{\"message\": \"yes\", \"conversation_id\": \"YOUR_CONVERSATION_ID\"}"
+```
+
+The answer is a stream of server-sent events. Each has a name and its data as JSON:
+
+| Event | Data |
+|---|---|
+| `conversation` | `conversation_id`; always first |
+| `text` | `text`, a piece of the reply |
+| `tool_call` | `call_id`, `name` and `arguments` of a Tool that Genie calls |
+| `tool_result` | `call_id`, `result`, and `refused`, which is `true` if the result has a Reason Code |
+| `done` | `input_tokens`, `output_tokens` and `seconds`; the last event of a Turn that worked |
+| `error` | `message`; the last event of one that did not. What was finished is kept, and you can send the next message |
+
+A line with only `: ping` keeps a slow connection open and can be ignored. A problem found before the stream starts has a normal status instead:
+
+| Status | Meaning |
+|---|---|
+| 401 | the Bearer Token is missing, unknown or expired |
+| 404 | you have no Conversation with this id |
+| 409 | Genie is still answering your last message in this Conversation |
+| 422 | the message is empty, or the request has a field that does not exist |
+
+Read a whole Conversation again, for example after a page refresh. Each item has a `type`, which is `customer_message`, `text`, `tool_call` or `tool_result`:
+
+```
+curl http://localhost:8000/api/conversations/YOUR_CONVERSATION_ID -H "Authorization: Bearer YOUR_TOKEN"
+```
+
+### How an Order is confirmed
+
+Genie shows an Order Preview, asks, and waits for your next message. Above Rs 2,000 it asks a second time, about the amount. Code checks both, and not only the prompt. `place_order` is stopped before it reaches `/mcp`, with one of these Reason Codes:
+
+| Reason Code | Meaning |
+|---|---|
+| `PREVIEW_NOT_SEEN` | this Confirmation ID did not come from an Order Preview in an earlier message of the Conversation |
+| `HIGH_VALUE_NOT_ASKED` | Genie sent the High-Value Acknowledgement, but the Order was not refused for its amount in an earlier message |
+
+Whether your message means yes is judged by the model. The rules in "Placing and following an Order" apply as well.
+
 ## Deploying
 
 The backend runs on Northflank, which builds `apps/backend/Dockerfile`. The database is a Neon project of its own, separate from the development one. Both are in London: a Tool call makes several queries, and with the database in another region each call took seconds.
@@ -293,7 +355,7 @@ In Northflank, create a combined service from this repo with these settings:
 | Dockerfile location | `/apps/backend/Dockerfile` |
 | Build context | `/apps/backend` |
 | Port | `8000`, HTTP, public |
-| Instances | 1, because the limit on Eval Tokens is counted in memory |
+| Instances | 1, because the limit on Eval Tokens and the Conversations being answered are kept in memory |
 | Readiness check | HTTP, path `/health`, port `8000` |
 
 Set these on its Environment page, and not as build arguments:
@@ -303,8 +365,13 @@ Set these on its Environment page, and not as build arguments:
 | `ENVIRONMENT` | `production` |
 | `DATABASE_URL` | the production database, in the form `.env.example` shows |
 | `SIMULATOR_SPEED` | `5` |
-| `MCP_ALLOWED_HOSTS` | the public hostname, as a JSON list: see "Hostnames" above |
+| `MCP_ALLOWED_HOSTS` | the public hostname, as a JSON list: see "Hostnames" above. Keep `127.0.0.1:*` in it, because Genie calls `/mcp` from inside the container |
+| `LLM_API_KEY` | the OpenRouter key, as a secret |
+| `LLM_MODEL` | `anthropic/claude-haiku-5.5` |
+| `LLM_FALLBACK_MODEL` | `openai/gpt-6-luna` |
 | `FORWARDED_ALLOW_IPS` | `10.0.0.0/8`, Northflank's private network. Without it every caller shares one limit on Eval Tokens; with `*` a caller could make up an address to avoid it |
+
+`MCP_URL` is not needed: the app listens on port 8000 in the container, which is the default.
 
 The container never changes the tables. A person does, from PowerShell in the repo root:
 

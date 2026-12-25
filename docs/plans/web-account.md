@@ -49,9 +49,10 @@ saved values; a Dish in the Cart becomes blocked after a new Allergen.
 
 **Blocked by:** step 2
 
-### 4. Add the Connect-an-assistant page
+### ✅ 4. Add the Connect-an-assistant page
 
-**Status:** built. The token was tested with MCP Inspector's command line on a laptop. Cursor is open.
+**Status:** built. The token was tested with MCP Inspector's command line on a laptop, and the live setup works in
+Cursor.
 
 **Proves:** an MCP Client gets its own Bearer Token, which still works after the website logs out.
 

@@ -151,8 +151,9 @@ those, with one full Order, one refusal and one Order above Rs 2,000.
 - **Whether every visitor through Vercel counts as one IP address** for the 200 Eval Tokens an hour. If so,
   trial visitors and the organisers' tests share one limit on the site's address. The backend's own address
   is not affected, and neither are signup and login.
-- **Whether `/mcp` works through Vercel.** `MCP_ALLOWED_HOSTS` may also need the site's hostname, or the
-  answer is 421.
+- ~~**Whether `/mcp` works through Vercel.** `MCP_ALLOWED_HOSTS` may also need the site's hostname, or the
+  answer is 421.~~ It works: on 25 Dec 2026 all eight Tools were listed there, and `MCP_ALLOWED_HOSTS` did not
+  need the site's hostname.
 
 ## Traps
 

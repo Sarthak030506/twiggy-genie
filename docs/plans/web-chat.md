@@ -57,7 +57,8 @@ library first. Skills: `frontend-design`, `vercel-react-best-practices`.
 
 ### 3. ⚠ Deploy the bare page to Vercel
 
-**Status:** `vercel.json` is committed. The deploy and every check under "Verify" are open.
+**Status:** live at https://twiggy-genie-rosy-eight.vercel.app. The pages, `/api/eval/token` and `/mcp` work there.
+Streaming, a long Turn and the visitors' addresses are open.
 
 **Proves:** whether a Turn streams through Vercel, and whether `/api` and `/mcp` work on the site's address.
 
@@ -268,8 +269,9 @@ trial, ask for a Dish with peanuts, place an Order, and place one above Rs 2,000
 
 ## A person must run
 
-- [ ] Push `main`, create the Vercel project and share its URL: step 3.
-- [ ] Check streaming, `/mcp` and the visitors' addresses on the site: step 3.
+- [x] Push `main`, create the Vercel project and share its URL: step 3.
+- [x] Check `/mcp` on the site: step 3.
+- [ ] Check streaming, a long Turn and the visitors' addresses on the site: step 3.
 - [ ] Set the site's address in Northflank: step 4, only if that step is needed.
 - [ ] Chat with a real model in the browser: step 8.
 - [ ] Watch the Cart change while Genie works: step 9.

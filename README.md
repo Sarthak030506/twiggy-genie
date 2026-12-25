@@ -10,7 +10,7 @@ Built for India AI Open, Round 2.
 |---|---|
 | REST API | https://p01--twiggy-genie-prod--y4dppv2yyd2m.code.run |
 | MCP server | https://p01--twiggy-genie-prod--y4dppv2yyd2m.code.run/mcp |
-| Website | not deployed yet: see "The website" for running it on a laptop |
+| Website | https://twiggy-genie-rosy-eight.vercel.app |
 | Genie, over REST | `POST` https://p01--twiggy-genie-prod--y4dppv2yyd2m.code.run/api/chat: see "Chatting with Genie" |
 | API docs | https://p01--twiggy-genie-prod--y4dppv2yyd2m.code.run/docs |
 
@@ -20,13 +20,13 @@ The commands below use `http://localhost:8000`. To try them on the live server, 
 
 | Requirement | Status | Notes |
 |---|---|---|
-| M1 Auth and profile | Partial | Signup, login, logout, reading and updating the Profile, and `POST /api/eval/token` work over REST. The website has signup, login, logout, a trial without signup, a page to change the Profile, and a page that connects an MCP Client. Tested on a laptop; not yet on a live link |
+| M1 Auth and profile | Partial | Signup, login, logout, reading and updating the Profile, and `POST /api/eval/token` work over REST. The website has signup, login, logout, a trial without signup, a page to change the Profile, and a page that connects an MCP Client. Every form was tested on a laptop. The site is live, and its setup for Cursor works |
 | M2 Commerce API | Done | Seeded Restaurants and Dishes, search with filters and ETA, menus, the Cart, Order Previews, Orders, cancelling and the Simulator work over REST |
 | M3 MCP server | Done | All eight Tools work at `/mcp` on the live link, with a Bearer Token for each Customer |
-| M4 Genie agent | Partial | The website has a chat with the Cart beside it and an Order Preview card. It was tested on a laptop against a scripted model, and not yet with a real one. Genie searches, fills the Cart, previews and places an Order over `POST /api/chat`, and code makes it wait for your yes. A real model has ordered a Dish this way on a laptop, and has searched, previewed and asked on the live link. Still to try with a real model: vague requests, changing a quantity, the second yes above Rs 2,000, a blocked Dish, and an answer that is not a yes |
+| M4 Genie agent | Partial | The website has a chat with the Cart beside it and an Order Preview card. Every state was tested on a laptop against a scripted model. On the live site, a real model asked for confirmation above Rs 2,000, and kept Dishes from two Restaurants in separate Orders. Genie searches, fills the Cart, previews and places an Order over `POST /api/chat`, and code makes it wait for your yes. A real model has ordered a Dish this way on a laptop, and has searched, previewed and asked on the live link. Still to try with a real model: vague requests, changing a quantity, a blocked Dish, and an answer that is not a yes |
 | M5 Guardrails | Partial | Allergen, Diet, closed Restaurant and other-city rules are enforced when a Dish is added and checked again at preview and place; an Order needs a valid Confirmation ID, and the High-Value Acknowledgement above Rs 2,000; the same rules refuse calls through `/mcp`, which the Trap Script has not attacked yet |
 | M6 Evals | Not started | |
-| G1 Streaming and tool trace | Partial | The website shows each reply as it is written and every Tool call in plain words, with the arguments and result behind it. Tested on a laptop; not yet on a live link |
+| G1 Streaming and tool trace | Partial | The website shows each reply as it is written and every Tool call in plain words, with the arguments and result behind it. Tested on a laptop. The site is live, but nobody has checked yet that the text arrives in pieces there |
 | G2 Preference memory | Not started | |
 | G3 Live order tracking | Not started | |
 | Bonus: Hinglish | Not started | |
@@ -415,7 +415,7 @@ Vercel serves the site. Import this repo there with these settings:
 | Framework Preset | Vite, which also sets the build command and the output folder |
 | Node.js Version | 22 or newer; React Router needs 22.22 |
 
-It needs no environment variables. `apps/web/vercel.json` holds the backend's address and passes `/api/*` and `/mcp` to it. For `/mcp` to answer there, add the site's hostname to `MCP_ALLOWED_HOSTS` in Northflank.
+It needs no environment variables. `apps/web/vercel.json` holds the backend's address and passes `/api/*` and `/mcp` to it. `/mcp` answers on the site's address too, with no change to `MCP_ALLOWED_HOSTS`.
 
 ## Checks
 

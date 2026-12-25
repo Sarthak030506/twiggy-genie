@@ -1,0 +1,188 @@
+// Every call to the backend, and what is kept in the browser: the Bearer Token, the current
+// Conversation, and whether this is a Trial Customer.
+
+import { readEvents } from './stream.ts'
+import type { Allergen, Cart, ChatItem, Diet, NewAddress, Profile, StreamEvent } from './types.ts'
+
+const TOKEN = 'twiggy:token'
+const CONVERSATION = 'twiggy:conversation'
+const TRIAL = 'twiggy:trial'
+
+// A browser can refuse localStorage, for example in a private window. Then this keeps the values
+// until the page is closed.
+const memory = new Map<string, string>()
+
+function load(key: string): string | null {
+  try {
+    return localStorage.getItem(key) ?? memory.get(key) ?? null
+  } catch {
+    return memory.get(key) ?? null
+  }
+}
+
+function save(key: string, value: string | null): void {
+  if (value === null) memory.delete(key)
+  else memory.set(key, value)
+  try {
+    if (value === null) localStorage.removeItem(key)
+    else localStorage.setItem(key, value)
+  } catch {
+    // memory has it
+  }
+}
+
+export const getToken = () => load(TOKEN)
+export const isTrial = () => load(TRIAL) !== null
+export const getConversationId = () => load(CONVERSATION)
+export const setConversationId = (id: string | null) => save(CONVERSATION, id)
+
+function startLogin(token: string, trial: boolean): void {
+  save(TOKEN, token)
+  save(TRIAL, trial ? 'yes' : null)
+  save(CONVERSATION, null) // it could belong to the Customer who was here before
+}
+
+function forgetLogin(): void {
+  save(TOKEN, null)
+  save(TRIAL, null)
+  save(CONVERSATION, null)
+}
+
+/** An answer that is not a success. `status` is 0 if there was no answer at all. */
+export class ApiError extends Error {
+  status: number
+  fields: Record<string, string> // for a 422: the field's name and what is wrong with it
+
+  constructor(status: number, message: string, fields: Record<string, string> = {}) {
+    super(message)
+    this.status = status
+    this.fields = fields
+  }
+}
+
+/** The words to show for anything that was thrown. */
+export function errorText(error: unknown): string {
+  return error instanceof ApiError ? error.message : 'Something went wrong. Please try again.'
+}
+
+async function readError(response: Response): Promise<ApiError> {
+  let message = 'Something went wrong. Please try again.'
+  const fields: Record<string, string> = {}
+  try {
+    const body = await response.json()
+    if (typeof body.message === 'string') message = body.message // a refusal
+    if (typeof body.detail === 'string') message = body.detail
+    if (Array.isArray(body.detail)) {
+      message = 'Please check what you entered.'
+      // loc is the path to the field, such as ["body", "address", "area"].
+      for (const problem of body.detail) fields[problem.loc.at(-1)] = problem.msg
+    }
+  } catch {
+    // Not JSON: an error page of a server in between.
+  }
+  return new ApiError(response.status, message, fields)
+}
+
+async function request(
+  method: string,
+  path: string,
+  body?: unknown,
+  headers: Record<string, string> = {},
+): Promise<Response> {
+  let response
+  try {
+    response = await fetch(path, {
+      method,
+      headers: { 'Content-Type': 'application/json', ...headers },
+      body: body === undefined ? undefined : JSON.stringify(body),
+    })
+  } catch {
+    throw new ApiError(0, 'The server could not be reached. Check your connection and try again.')
+  }
+  if (!response.ok) throw await readError(response)
+  return response
+}
+
+/** A request with the Bearer Token. If the token is no longer valid, it goes to the login page. */
+async function requestAsCustomer(method: string, path: string, body?: unknown): Promise<Response> {
+  try {
+    return await request(method, path, body, { Authorization: `Bearer ${getToken()}` })
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 401) {
+      forgetLogin()
+      // A full page load, so nothing of this Customer stays in memory.
+      window.location.replace('/login?expired=1')
+    }
+    throw error
+  }
+}
+
+// Getting in and out
+
+export type Signup = {
+  email: string
+  password: string
+  address: NewAddress
+  diet: Diet
+  allergens: Allergen[]
+  budget: number | null
+}
+
+export async function signUp(signup: Signup): Promise<void> {
+  const response = await request('POST', '/api/auth/signup', signup)
+  startLogin((await response.json()).token, false)
+}
+
+export async function logIn(email: string, password: string): Promise<void> {
+  const response = await request('POST', '/api/auth/login', { email, password })
+  startLogin((await response.json()).token, false)
+}
+
+/** Makes a Trial Customer. This Profile shows the Guardrails at work: see design decision 6. */
+export async function startTrial(): Promise<void> {
+  const profile = { diet: 'veg', allergens: ['peanut'], city: 'Bengaluru', budget: 500 }
+  const response = await request('POST', '/api/eval/token', profile)
+  startLogin((await response.json()).token, true)
+}
+
+export async function logOut(): Promise<void> {
+  try {
+    await requestAsCustomer('POST', '/api/auth/logout')
+  } catch {
+    // If the server could not be reached, this browser still forgets the token.
+  }
+  forgetLogin()
+}
+
+// The Profile and the Cart
+
+export async function getProfile(): Promise<Profile> {
+  return (await requestAsCustomer('GET', '/api/profile')).json()
+}
+
+export async function getCart(): Promise<Cart> {
+  return (await requestAsCustomer('GET', '/api/cart')).json()
+}
+
+/** `quantity` is the final number of this Dish. 0 removes it. */
+export async function setCartItem(dishId: string, quantity: number): Promise<Cart> {
+  const path = `/api/cart/items/${encodeURIComponent(dishId)}`
+  return (await requestAsCustomer('PUT', path, { quantity })).json()
+}
+
+// Genie
+
+/** Starts a Turn. The events arrive while Genie works. Null starts a new Conversation. */
+export async function sendMessage(
+  message: string,
+  conversationId: string | null,
+): Promise<AsyncGenerator<StreamEvent>> {
+  const body = { message, conversation_id: conversationId }
+  const response = await requestAsCustomer('POST', '/api/chat', body)
+  return readEvents(response.body!)
+}
+
+export async function getConversation(id: string): Promise<ChatItem[]> {
+  const response = await requestAsCustomer('GET', `/api/conversations/${encodeURIComponent(id)}`)
+  return (await response.json()).messages
+}

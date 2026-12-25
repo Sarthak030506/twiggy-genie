@@ -119,7 +119,7 @@ export function BudgetField({ error, defaultValue }: { error?: string; defaultVa
       hint="Genie tells you when a total is above it. It never stops an Order."
       inputMode="numeric"
       autoComplete="off"
-      placeholder="500"
+      placeholder="No Budget set"
       defaultValue={defaultValue}
       error={error}
     />

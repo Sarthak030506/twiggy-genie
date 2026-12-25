@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { createToken, errorText, getToken, isTrial } from '../api.ts'
 import CopyBlock from '../components/CopyBlock.tsx'
 import Field from '../components/Field.tsx'
@@ -95,6 +95,10 @@ function TokenForm({ onToken }: { onToken: (token: string) => void }) {
 }
 
 function Setups({ token }: { token: string }) {
+  const warning = useRef<HTMLParagraphElement>(null)
+  // The form that had the focus is gone, so a screen reader would say nothing.
+  useEffect(() => warning.current?.focus(), [])
+
   const header = `Authorization: Bearer ${token}`
   const cursorSetup = {
     mcpServers: {
@@ -104,7 +108,11 @@ function Setups({ token }: { token: string }) {
 
   return (
     <>
-      <p className="mt-6 rounded-md bg-warn-soft px-4 py-3 text-warn">
+      <p
+        ref={warning}
+        tabIndex={-1}
+        className="mt-6 rounded-md bg-warn-soft px-4 py-3 text-warn outline-none"
+      >
         {isTrial()
           ? 'This is your trial’s own token. It stops working when you log out here.'
           : 'Copy the token now, because this page does not show it again. It works for 30 days.'}{' '}

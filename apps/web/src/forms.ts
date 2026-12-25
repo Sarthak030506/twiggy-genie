@@ -36,6 +36,7 @@ export function checkAddress(address: NewAddress): FieldErrors {
 
 /** An empty Budget is allowed, and means that there is none. */
 export function checkBudget(budget: string): FieldErrors {
-  if (budget === '' || /^\d+$/.test(budget)) return {}
+  // Up to nine digits, because the database cannot hold every number with ten.
+  if (budget === '' || /^\d{1,9}$/.test(budget)) return {}
   return { budget: 'Enter whole rupees, such as 500, or leave it empty.' }
 }

@@ -161,6 +161,17 @@ export async function getProfile(): Promise<Profile> {
   return (await requestAsCustomer('GET', '/api/profile')).json()
 }
 
+export type ProfileChanges = {
+  address?: NewAddress // left out: the Address stays as it is
+  diet: Diet
+  allergens: Allergen[]
+  budget: number | null // null clears it
+}
+
+export async function changeProfile(changes: ProfileChanges): Promise<Profile> {
+  return (await requestAsCustomer('PATCH', '/api/profile', changes)).json()
+}
+
 export async function getCart(): Promise<Cart> {
   return (await requestAsCustomer('GET', '/api/cart')).json()
 }

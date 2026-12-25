@@ -43,6 +43,13 @@
     @apply border border-edge bg-surface hover:enabled:bg-shade active:enabled:translate-y-px;
   }
 
+  /* Plus and minus in the Cart. */
+  .button-step {
+    @apply grid size-11 place-items-center rounded-md border border-edge bg-surface text-xl/none
+      transition-colors duration-150 not-aria-disabled:hover:enabled:bg-shade
+      disabled:cursor-not-allowed disabled:opacity-60 aria-disabled:opacity-60;
+  }
+
   /* Anek Latin can also be made wider, like the lettering on a shop sign. */
   .wordmark {
     @apply font-extrabold text-brinjal;
@@ -92,6 +99,12 @@
     @apply list-decimal pl-5;
   }
 
+  /* The Cart on a phone: a sheet from the bottom edge. The browser closes it with Escape or Back. */
+  .cart-dialog {
+    @apply mt-auto mb-0 max-h-[85dvh] w-full max-w-none overflow-y-auto overscroll-contain
+      rounded-t-xl bg-surface p-5 text-ink backdrop:bg-ink/50;
+  }
+
   .notice {
     @apply rounded-md bg-stop-soft px-4 py-3 text-stop;
   }
@@ -105,7 +118,7 @@
   }
 
   /* Tailwind leaves the arrow pointer on buttons. */
-  button:not(:disabled),
+  button:not(:disabled, [aria-disabled='true']),
   summary {
     cursor: pointer;
   }

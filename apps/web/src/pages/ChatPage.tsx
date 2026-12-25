@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router'
 import {
   ApiError,
   errorText,
+  getCart,
   getConversation,
   getConversationId,
   getProfile,
@@ -11,9 +12,11 @@ import {
   saveConversationId,
   sendMessage,
 } from '../api.ts'
+import CartPanel from '../components/CartPanel.tsx'
 import MessageBox from '../components/MessageBox.tsx'
 import Messages from '../components/Messages.tsx'
-import type { ChatItem, Profile, StreamEvent } from '../types.ts'
+import { countDishes, rupees } from '../format.ts'
+import type { Cart, ChatItem, Profile, StreamEvent } from '../types.ts'
 import { describeProfile } from '../words.ts'
 
 const EXAMPLES = [
@@ -22,12 +25,12 @@ const EXAMPLES = [
   'Biryani for two',
 ]
 
-type Loaded = { profile: Profile; items: ChatItem[] }
+type Loaded = { profile: Profile; cart: Cart; items: ChatItem[] }
 
 /** Everything the page shows, as the server has it. */
 async function loadChat(): Promise<Loaded> {
-  const [profile, items] = await Promise.all([getProfile(), loadItems()])
-  return { profile, items }
+  const [profile, cart, items] = await Promise.all([getProfile(), getCart(), loadItems()])
+  return { profile, cart, items }
 }
 
 async function loadItems(): Promise<ChatItem[]> {
@@ -54,19 +57,20 @@ function addItem(items: ChatItem[], item: ChatItem): ChatItem[] {
 export default function ChatPage() {
   const navigate = useNavigate()
   const [profile, setProfile] = useState<Profile | null>(null)
+  const [cart, setCart] = useState<Cart | null>(null) // null until the page has loaded
   const [items, setItems] = useState<ChatItem[]>([])
-  const [loaded, setLoaded] = useState(false)
   const [running, setRunning] = useState(false) // a Turn is running
   const [notice, setNotice] = useState('')
   const [announcement, setAnnouncement] = useState('') // for screen readers
 
+  const cartDialog = useRef<HTMLDialogElement>(null) // the Cart on a phone
   const scroller = useRef<HTMLDivElement>(null)
   const following = useRef(true) // false once the Customer has scrolled up
 
   function show(chat: Loaded) {
     setProfile(chat.profile)
+    setCart(chat.cart)
     setItems(chat.items)
-    setLoaded(true)
   }
 
   useEffect(() => {
@@ -95,7 +99,14 @@ export default function ChatPage() {
       show(await loadChat())
       setNotice(reason)
     } catch (error) {
-      setLoaded(false)
+      setNotice(errorText(error))
+    }
+  }
+
+  async function refreshCart() {
+    try {
+      setCart(await getCart())
+    } catch (error) {
       setNotice(errorText(error))
     }
   }
@@ -120,6 +131,7 @@ export default function ChatPage() {
 
     let ended = false
     let reply = ''
+    const changesCart = new Set<string>() // the call_ids of Tool calls that change the Cart
     for await (const event of events) {
       if (event.type === 'conversation') saveConversationId(event.conversation_id)
       else if (event.type === 'done') ended = true
@@ -128,6 +140,11 @@ export default function ChatPage() {
         setNotice(event.message)
       } else {
         if (event.type === 'text') reply += event.text
+        if (event.type === 'tool_call' && ['add_to_cart', 'place_order'].includes(event.name)) {
+          changesCart.add(event.call_id)
+        }
+        // Before the result is shown, so that an Order Preview never meets an old Cart.
+        if (event.type === 'tool_result' && changesCart.has(event.call_id)) await refreshCart()
         setItems((current) => addItem(current, event))
       }
     }
@@ -177,34 +194,71 @@ export default function ChatPage() {
         </p>
       </header>
 
-      <main className="flex min-h-0 flex-1 flex-col">
-        <div ref={scroller} onScroll={handleScroll} className="min-h-0 flex-1 overflow-y-auto px-4">
-          <div className="mx-auto max-w-[65ch] py-6">
-            {isTrial() && (
-              <p className="mb-4 text-sm text-ink-soft">
-                This is a trial.{' '}
-                <Link to="/signup" className="text-link">
-                  Sign up
-                </Link>{' '}
-                to use your own address and Diet.
+      <div className="flex min-h-0 flex-1">
+        <main className="flex min-w-0 flex-1 flex-col">
+          <div
+            ref={scroller}
+            onScroll={handleScroll}
+            className="min-h-0 flex-1 overflow-y-auto px-4"
+          >
+            <div className="mx-auto max-w-[65ch] py-6">
+              {isTrial() && (
+                <p className="mb-4 text-sm text-ink-soft">
+                  This is a trial.{' '}
+                  <Link to="/signup" className="text-link">
+                    Sign up
+                  </Link>{' '}
+                  to use your own address and Diet.
+                </p>
+              )}
+              {cart && items.length === 0 && <Welcome onSend={send} disabled={running} />}
+              <Messages items={items} running={running} />
+              <p role="alert" className={notice ? 'notice mt-4' : ''}>
+                {notice}
               </p>
-            )}
-            {loaded && items.length === 0 && <Welcome onSend={send} disabled={running} />}
-            <Messages items={items} running={running} />
-            <p role="alert" className={notice ? 'notice mt-4' : ''}>
-              {notice}
-            </p>
+            </div>
           </div>
-        </div>
-        <div className="border-t border-line px-4 py-3">
-          <div className="mx-auto max-w-[65ch]">
-            <MessageBox onSend={send} disabled={running || !loaded} />
+          {cart && (
+            <button
+              type="button"
+              className="flex min-h-11 items-center justify-between border-t border-line bg-shade px-4 font-semibold lg:hidden"
+              onClick={() => cartDialog.current?.showModal()}
+            >
+              <span className="tabular-nums">
+                {cart.items.length === 0
+                  ? 'Your Cart is empty'
+                  : `${countDishes(cart.items)}, ${rupees(cart.total)}`}
+              </span>
+              <span className="text-brinjal underline underline-offset-4">Open Cart</span>
+            </button>
+          )}
+          <div className="border-t border-line px-4 py-3">
+            <div className="mx-auto max-w-[65ch]">
+              <MessageBox onSend={send} disabled={running || !cart} />
+            </div>
           </div>
-        </div>
-        <p aria-live="polite" className="sr-only">
-          {announcement}
-        </p>
-      </main>
+          <p aria-live="polite" className="sr-only">
+            {announcement}
+          </p>
+        </main>
+
+        {/* The same panel twice: beside the chat on a laptop, and in a dialog on a phone. */}
+        {cart && (
+          <>
+            <aside className="hidden w-88 shrink-0 overflow-y-auto border-l border-line bg-surface p-5 lg:block">
+              <CartPanel cart={cart} locked={running} onChange={setCart} />
+            </aside>
+            <dialog ref={cartDialog} aria-label="Cart" className="cart-dialog">
+              <CartPanel cart={cart} locked={running} onChange={setCart} />
+              <form method="dialog" className="mt-5">
+                <button type="submit" className="button-quiet w-full">
+                  Back to the chat
+                </button>
+              </form>
+            </dialog>
+          </>
+        )}
+      </div>
     </div>
   )
 }

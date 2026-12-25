@@ -2,7 +2,16 @@
 // Conversation, and whether this is a Trial Customer.
 
 import { readEvents } from './stream.ts'
-import type { Allergen, Cart, ChatItem, Diet, NewAddress, Profile, StreamEvent } from './types.ts'
+import type {
+  Allergen,
+  Cart,
+  ChatItem,
+  ConversationSummary,
+  Diet,
+  NewAddress,
+  Profile,
+  StreamEvent,
+} from './types.ts'
 
 const TOKEN = 'twiggy:token'
 const CONVERSATION = 'twiggy:conversation'
@@ -202,4 +211,9 @@ export async function sendMessage(
 export async function getConversation(id: string): Promise<ChatItem[]> {
   const response = await requestAsCustomer('GET', `/api/conversations/${encodeURIComponent(id)}`)
   return (await response.json()).messages
+}
+
+/** The one with the latest message comes first. */
+export async function listConversations(): Promise<ConversationSummary[]> {
+  return (await requestAsCustomer('GET', '/api/conversations')).json()
 }

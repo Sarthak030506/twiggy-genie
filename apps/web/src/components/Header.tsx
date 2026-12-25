@@ -4,6 +4,7 @@ import { logOut } from '../api.ts'
 
 const PAGES = [
   { path: '/', name: 'Chat' },
+  { path: '/chats', name: 'Your chats' },
   { path: '/profile', name: 'Profile' },
   { path: '/connect', name: 'Connect an assistant' },
 ]

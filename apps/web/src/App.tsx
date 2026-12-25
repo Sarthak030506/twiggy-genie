@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
 import { getToken } from './api.ts'
 import ChatPage from './pages/ChatPage.tsx'
+import ChatsPage from './pages/ChatsPage.tsx'
 import ConnectPage from './pages/ConnectPage.tsx'
 import LoginPage from './pages/LoginPage.tsx'
 import ProfilePage from './pages/ProfilePage.tsx'
@@ -18,6 +19,14 @@ export default function App() {
           element={
             <LoggedIn>
               <ChatPage />
+            </LoggedIn>
+          }
+        />
+        <Route
+          path="/chats"
+          element={
+            <LoggedIn>
+              <ChatsPage />
             </LoggedIn>
           }
         />

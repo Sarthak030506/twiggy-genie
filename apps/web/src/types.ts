@@ -59,6 +59,13 @@ export type ToolResult = {
 /** One thing in a Conversation. The stream and a saved Conversation both give these. */
 export type ChatItem = { type: 'customer_message'; text: string } | Text | ToolCall | ToolResult
 
+/** One row of the list of old chats. */
+export type ConversationSummary = {
+  conversation_id: string
+  first_message: string // at most 100 characters
+  last_message_at: string
+}
+
 export type StreamEvent =
   | { type: 'conversation'; conversation_id: string }
   | Text

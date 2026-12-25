@@ -20,7 +20,7 @@ The commands below use `http://localhost:8000`. To try them on the live server, 
 
 | Requirement | Status | Notes |
 |---|---|---|
-| M1 Auth and profile | Partial | Signup, login, logout, reading and updating the Profile, and `POST /api/eval/token` work over REST. The website has signup, login, logout and a trial without signup; its Profile screen is still to come |
+| M1 Auth and profile | Partial | Signup, login, logout, reading and updating the Profile, and `POST /api/eval/token` work over REST. The website has signup, login, logout, a trial without signup, a page to change the Profile, and a page that connects an MCP Client. Tested on a laptop; not yet on a live link |
 | M2 Commerce API | Done | Seeded Restaurants and Dishes, search with filters and ETA, menus, the Cart, Order Previews, Orders, cancelling and the Simulator work over REST |
 | M3 MCP server | Done | All eight Tools work at `/mcp` on the live link, with a Bearer Token for each Customer |
 | M4 Genie agent | Partial | The website has a chat with the Cart beside it and an Order Preview card. It was tested on a laptop against a scripted model, and not yet with a real one. Genie searches, fills the Cart, previews and places an Order over `POST /api/chat`, and code makes it wait for your yes. A real model has ordered a Dish this way on a laptop, and has searched, previewed and asked on the live link. Still to try with a real model: vague requests, changing a quantity, the second yes above Rs 2,000, a blocked Dish, and an answer that is not a yes |
@@ -68,6 +68,8 @@ Open http://localhost:5173. Sign up, or press "Try it without signing up", which
 - Tell Genie what you want. Each line under your message is one Tool call; open it to see what was sent and received.
 - The Cart is beside the chat, or behind the bar at the bottom on a phone. You can change a quantity or remove a Dish there.
 - Place the Order with the button on the Order Preview card, or by typing yes. Above Rs 2,000 you are asked twice.
+- "Profile" changes your Address, Diet, Allergens and Budget. Genie uses them from your next message.
+- "Connect an assistant" makes a separate Bearer Token for an MCP Client and gives setups to copy for Cursor and MCP Inspector.
 
 The site calls `/api` on its own address, and the dev server passes that to the backend.
 
@@ -219,7 +221,7 @@ Any MCP Client that supports Streamable HTTP can order through this server. It n
 - the URL: `http://localhost:8000/mcp`
 - the header: `Authorization: Bearer YOUR_TOKEN`
 
-The token comes from signup, login, or "Getting a test token" below, and decides whose Cart and Orders the client sees. Without a valid token the answer is 401.
+The token comes from signup, login, or "Getting a test token" below, and decides whose Cart and Orders the client sees. The website's "Connect an assistant" page fills it into the setups below. Without a valid token the answer is 401.
 
 ### MCP Inspector
 
@@ -468,7 +470,7 @@ To be added.
 | 24 Dec 2026 | The MCP server at `/mcp`, its eight Tools, tracking Orders without an id, and their tests | Claude Code |
 | 24 Dec 2026 | The Dockerfile, the deployment plan and tests of the live link | Claude Code |
 | 25 Dec 2026 | Genie: the agent loop, its prompt, the checks before `place_order`, stored Conversations, the chat endpoints, and their tests | Claude Code |
-| 25 Dec 2026 | The website: signup, login, the trial, the chat with its Tool trace, the Cart panel and the Order Preview card, and tests of the stream and the card | Claude Code |
+| 25 Dec 2026 | The website: signup, login, the trial, the chat with its Tool trace, the Cart panel, the Order Preview card, the Profile and Connect-an-assistant pages, and tests of the stream and the card | Claude Code |
 
 ## More
 

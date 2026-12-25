@@ -32,7 +32,7 @@
   .button-main,
   .button-quiet {
     @apply inline-flex min-h-11 items-center justify-center rounded-md px-4 py-2 font-semibold
-      transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-60;
+      whitespace-nowrap transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-60;
   }
 
   .button-main {
@@ -77,6 +77,19 @@
   .diet-mark::after {
     content: '';
     @apply size-1.5 rounded-full bg-current;
+  }
+
+  /* Genie's words. Tailwind removes the look of lists, so it is given back here. */
+  .reply {
+    @apply grid gap-3 wrap-anywhere;
+  }
+
+  .reply ul {
+    @apply list-disc pl-5;
+  }
+
+  .reply ol {
+    @apply list-decimal pl-5;
   }
 
   .notice {

@@ -1,0 +1,53 @@
+import Markdown from 'react-markdown'
+import type { ChatItem, ToolResult } from '../types.ts'
+import TraceLine from './TraceLine.tsx'
+
+// Everything else, such as a link or an image, is shown as its plain text. A Restaurant's
+// Description can carry instructions, and a model could repeat a link from one.
+const ALLOWED = ['p', 'strong', 'em', 'ul', 'ol', 'li', 'br']
+
+export default function Messages({ items, running }: { items: ChatItem[]; running: boolean }) {
+  const results = new Map<string, ToolResult>()
+  for (const item of items) if (item.type === 'tool_result') results.set(item.call_id, item)
+
+  // While text arrives or a Tool runs, the page already shows that Genie is working.
+  const last = items.at(-1)
+  const thinking = running && last?.type !== 'text' && last?.type !== 'tool_call'
+
+  return (
+    <div className="flex flex-col">
+      {items.map((item, index) => {
+        // Items are only ever added at the end, so the index is a safe key.
+        switch (item.type) {
+          case 'customer_message':
+            return (
+              <p
+                key={index}
+                className="mt-6 mb-3 max-w-[85%] self-end rounded-lg bg-shade px-4 py-2 whitespace-pre-wrap wrap-anywhere"
+              >
+                <span className="sr-only">You: </span>
+                {item.text}
+              </p>
+            )
+          case 'text':
+            return (
+              <div key={index} className="reply my-3">
+                <Markdown allowedElements={ALLOWED} unwrapDisallowed>
+                  {item.text}
+                </Markdown>
+              </div>
+            )
+          case 'tool_call': {
+            // Once the Turn is over, a call without a result will never get one.
+            const unfinished: ToolResult = { ...item, type: 'tool_result', result: null, refused: false }
+            const result = results.get(item.call_id) ?? (running ? undefined : unfinished)
+            return <TraceLine key={index} call={item} result={result} />
+          }
+          case 'tool_result':
+            return null // shown with its call
+        }
+      })}
+      {thinking && <p className="animate-pulse py-1 text-sm text-ink-soft">Genie is thinking…</p>}
+    </div>
+  )
+}

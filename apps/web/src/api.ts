@@ -34,7 +34,7 @@ function save(key: string, value: string | null): void {
 export const getToken = () => load(TOKEN)
 export const isTrial = () => load(TRIAL) !== null
 export const getConversationId = () => load(CONVERSATION)
-export const setConversationId = (id: string | null) => save(CONVERSATION, id)
+export const saveConversationId = (id: string | null) => save(CONVERSATION, id)
 
 function startLogin(token: string, trial: boolean): void {
   save(TOKEN, token)

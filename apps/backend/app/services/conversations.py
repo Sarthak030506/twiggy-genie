@@ -1,18 +1,29 @@
-"""Starting, loading and adding to a Conversation. A Customer reaches only their own."""
+"""Starting, listing, loading and adding to a Conversation. A Customer reaches only their own."""
 
 import uuid
 from datetime import UTC, datetime
 from typing import Any
 
-from sqlalchemy import select
+from pydantic import BaseModel
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import aliased
 
 from app.models import Conversation, Message
 from app.services.orders import parse_id
 
+LIST_LIMIT = 50
+FIRST_MESSAGE_LENGTH = 100  # a message can be of any length, and the list shows one line
+
 
 class UnknownConversationError(Exception):
     """This Customer has no Conversation with this id. Another Customer's gives the same error."""
+
+
+class ConversationSummary(BaseModel):
+    conversation_id: uuid.UUID
+    first_message: str  # the start of what the Customer wrote first
+    last_message_at: datetime
 
 
 async def start_conversation(session: AsyncSession, customer_id: uuid.UUID) -> str:
@@ -21,6 +32,36 @@ async def start_conversation(session: AsyncSession, customer_id: uuid.UUID) -> s
     session.add(conversation)
     await session.commit()
     return str(conversation.id)
+
+
+async def list_conversations(
+    session: AsyncSession, customer_id: uuid.UUID
+) -> list[ConversationSummary]:
+    """This Customer's Conversations, the one with the latest message first."""
+    # Message ids count up, so the lowest is the first message and the highest the last. The inner
+    # join leaves out a Conversation without messages.
+    ends = (
+        select(func.min(Message.id).label("first_id"), func.max(Message.id).label("last_id"))
+        .join(Conversation, Conversation.id == Message.conversation_id)
+        .where(Conversation.customer_id == customer_id)
+        .group_by(Message.conversation_id)
+        .subquery()
+    )
+    first, last = aliased(Message), aliased(Message)
+    rows = await session.execute(
+        select(
+            first.conversation_id,
+            # A Turn saves the Customer's message before anything else, so `first` is always theirs.
+            func.left(first.item["content"].astext, FIRST_MESSAGE_LENGTH).label("first_message"),
+            last.created_at.label("last_message_at"),
+        )
+        .select_from(ends)
+        .join(first, first.id == ends.c.first_id)
+        .join(last, last.id == ends.c.last_id)
+        .order_by(ends.c.last_id.desc())
+        .limit(LIST_LIMIT)
+    )
+    return [ConversationSummary.model_validate(row, from_attributes=True) for row in rows]
 
 
 async def check_conversation(

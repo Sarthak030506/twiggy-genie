@@ -6,6 +6,7 @@ from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import asynccontextmanager
 from pathlib import Path
 
+import anyio
 import httpx2
 import pixeltable_pgserver
 import pytest
@@ -204,9 +205,14 @@ def fake_model(
         # Genie can save a text while a Tool already runs. In the app each has its own session, but
         # here all share one, which cannot do two things at once.
         async with session_lock:
-            yield session
+            # When a caller leaves, a query can be cancelled, which closes its connection. In the
+            # app that ends one short session, but here the whole test lives on this connection. So
+            # the shield lets a session that was opened finish first.
+            with anyio.CancelScope(shield=True):
+                yield session
 
-    for place in ("app.mcp.server", "app.mcp.tools", "app.agent.genie"):
+    places = ("app.mcp.server", "app.mcp.tools", "app.agent.genie", "app.core.auth")
+    for place in (*places, "app.api.routes.chat"):
         monkeypatch.setattr(f"{place}.open_session", open_locked_session)
 
     model = FakeModel()

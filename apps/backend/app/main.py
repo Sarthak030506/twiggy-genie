@@ -6,7 +6,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from mcp.server.transport_security import TransportSecuritySettings
 
-from app.api.routes import auth, cart, catalogue, eval_token, orders, profile
+from app.api.routes import auth, cart, catalogue, chat, eval_token, orders, profile
 from app.core.settings import get_settings
 from app.mcp.tools import mcp  # from tools and not server, so that the Tools are registered
 
@@ -31,6 +31,7 @@ app = FastAPI(title=settings.app_name, lifespan=lifespan)
 app.include_router(auth.router)
 app.include_router(cart.router)
 app.include_router(catalogue.router)
+app.include_router(chat.router)
 app.include_router(eval_token.router)
 app.include_router(orders.router)
 app.include_router(profile.router)

@@ -152,6 +152,7 @@ export async function logOut(): Promise<void> {
     // If the server could not be reached, this browser still forgets the token.
   }
   forgetLogin()
+  window.location.assign('/login') // a full page load, which also ends a Turn that is running
 }
 
 // The Profile and the Cart

@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { Link, useNavigate } from 'react-router'
+import { Link } from 'react-router'
 import {
   ApiError,
   errorText,
@@ -8,11 +8,11 @@ import {
   getConversationId,
   getProfile,
   isTrial,
-  logOut,
   saveConversationId,
   sendMessage,
 } from '../api.ts'
 import CartPanel from '../components/CartPanel.tsx'
+import Header from '../components/Header.tsx'
 import MessageBox from '../components/MessageBox.tsx'
 import Messages from '../components/Messages.tsx'
 import { countDishes, rupees } from '../format.ts'
@@ -24,6 +24,10 @@ const EXAMPLES = [
   'A light lunch that arrives quickly',
   'Biryani for two',
 ]
+
+// The Turn that is running. It is kept outside the page, because it goes on when the Customer opens
+// another page of the site. Stopping it could cut off an Order.
+let currentTurn: Promise<boolean> | null = null
 
 type Loaded = { profile: Profile; cart: Cart; items: ChatItem[] }
 
@@ -55,7 +59,6 @@ function addItem(items: ChatItem[], item: ChatItem): ChatItem[] {
 }
 
 export default function ChatPage() {
-  const navigate = useNavigate()
   const [profile, setProfile] = useState<Profile | null>(null)
   const [cart, setCart] = useState<Cart | null>(null) // null until the page has loaded
   const [items, setItems] = useState<ChatItem[]>([])
@@ -83,10 +86,12 @@ export default function ChatPage() {
 
   useEffect(() => {
     let left = false // an answer that comes after the page was left is ignored
-    loadChat().then(
-      (chat) => !left && show(chat),
-      (error) => !left && showLoadError(error),
-    )
+    Promise.resolve(currentTurn)
+      .then(loadChat)
+      .then(
+        (chat) => !left && show(chat),
+        (error) => !left && showLoadError(error),
+      )
     return () => {
       left = true
     }
@@ -124,9 +129,20 @@ export default function ChatPage() {
     }
   }
 
-  /** Runs one Turn. Called only from clicks and submits: in an effect it would be sent twice. */
+  /** Called only from clicks and submits: in an effect, a message would be sent twice. */
   async function send(text: string): Promise<boolean> {
     setRunning(true)
+    currentTurn = runTurn(text)
+    try {
+      return await currentTurn
+    } finally {
+      currentTurn = null
+      setRunning(false)
+    }
+  }
+
+  /** Gives false if the Turn did not start. */
+  async function runTurn(text: string): Promise<boolean> {
     setNotice('')
     following.current = true
     setItems((current) => [...current, { type: 'customer_message', text }])
@@ -142,7 +158,6 @@ export default function ChatPage() {
       if (status === 404) await reload('This chat is no longer there. Send again to start a new one.')
       // Another tab can have a Turn running, whose messages this one does not have.
       if (status === 409) await reload('Genie is still answering. Send again in a moment.')
-      setRunning(false)
       return false
     }
 
@@ -168,7 +183,6 @@ export default function ChatPage() {
     // Never sent again by itself: an Order may already have been placed.
     if (ended) setAnnouncement(reply.replaceAll('*', ''))
     else await reload('The connection dropped. This is what Genie finished.')
-    setRunning(false)
     return true
   }
 
@@ -184,39 +198,18 @@ export default function ChatPage() {
     setNotice('')
   }
 
-  async function handleLogOut() {
-    await logOut()
-    navigate('/login')
-  }
-
   return (
     <div className="flex h-dvh flex-col">
-      <header className="border-b border-line px-4 py-3">
-        <div className="flex items-center justify-between gap-3">
-          <h1 className="wordmark text-xl">Twiggy Genie</h1>
-          <div className="flex items-center gap-3">
-            <button
-              type="button"
-              className="button-quiet px-3"
-              disabled={running || items.length === 0}
-              onClick={handleNewChat}
-            >
-              New chat
-            </button>
-            <button
-              type="button"
-              className="min-h-11 font-semibold hover:text-brinjal"
-              onClick={handleLogOut}
-            >
-              Log out
-            </button>
-          </div>
-        </div>
-        <p className="mt-1 text-sm text-ink-soft">
-          {profile && describeProfile(profile)}
-          {!profile && (loadFailed ? 'Your Profile could not be loaded.' : 'Loading your Profile…')}
-        </p>
-      </header>
+      <Header>
+        <button
+          type="button"
+          className="button-quiet px-3"
+          disabled={running || items.length === 0}
+          onClick={handleNewChat}
+        >
+          New chat
+        </button>
+      </Header>
 
       <div className="flex min-h-0 flex-1">
         <main className="flex min-w-0 flex-1 flex-col">
@@ -227,8 +220,13 @@ export default function ChatPage() {
             className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 outline-none"
           >
             <div className="mx-auto max-w-[65ch] py-6">
+              <h1 className="sr-only">Chat with Genie</h1>
+              <p className="text-sm text-ink-soft">
+                {profile && `Your Profile: ${describeProfile(profile)}.`}
+                {!profile && !loadFailed && (currentTurn ? 'Genie is still answering…' : 'Loading…')}
+              </p>
               {isTrial() && (
-                <p className="mb-4 text-sm text-ink-soft">
+                <p className="text-sm text-ink-soft">
                   This is a trial.{' '}
                   <Link to="/signup" className="text-link">
                     Sign up
@@ -305,7 +303,7 @@ type WelcomeProps = { onSend: (text: string) => Promise<boolean>; disabled: bool
 
 function Welcome({ onSend, disabled }: WelcomeProps) {
   return (
-    <section>
+    <section className="mt-6">
       <h2 className="text-2xl font-bold">What do you feel like eating?</h2>
       <p className="mt-1">Say it in your own words, or start with one of these:</p>
       <ul className="mt-4 grid gap-2">

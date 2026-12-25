@@ -86,6 +86,17 @@ Rejections return a reason code (for example `ALLERGEN_BLOCKED`), so the agent c
 - Always shows a cart preview and waits for "yes". The gate on `place_order` is in code, not only in the prompt.
 - Conversation history: a messages table. Preference memory: a query over the user's past orders.
 
+### Old Conversations
+
+| Decision | Why |
+|---|---|
+| A Customer can continue an old Conversation, not only read it. | `POST /api/chat` already accepts its id. Read-only would need a second mode on the chat page. The cost is more model tokens for a long one. |
+| Opening one does not change the Cart. | A Customer has one Cart, and it is always the current one. |
+| The list is its own page, `/chats`, not a sidebar. | One layout fits a laptop and a phone, and the chat page already waits for a running Turn. A sidebar would be a third column beside the chat and the Cart. The cost is one more click. |
+| A row shows the Customer's first message and the time of the last message. | A title written by the model would cost money and could fail. The time tells apart two chats that start with the same words. |
+| The latest message comes first, 50 at most, and a Conversation with no message is left out. | It needs no paging. |
+| No rename, delete or search. | A name needs a migration, and a delete cannot be undone. Neither helps to find an old chat. |
+
 ### Evals
 
 - For each intent: create a user through `/api/eval/token`, run the conversation through the real chat endpoint, then check database state against the intent's `expect` block.
@@ -119,7 +130,7 @@ Rejections return a reason code (for example `ALLERGEN_BLOCKED`), so the agent c
 
 - **Mandatory**: M1 auth and profile, M2 commerce API, M3 MCP server, M4 Genie agent, M5 guardrails, M6 evals.
 - **Good to have**: G1 streaming with tool trace (treated as required), G2 preference memory, G3 live order tracking over SSE.
-- **Wanted after the web slices**: a list of the Customer's old Conversations. It needs a new endpoint that lists them, but no new table. Until then the site has only a "New chat" button.
+- **After the web slices**: a list of the Customer's old Conversations. See "Old Conversations" above.
 - **Bonus, in this order**: Hinglish, time-of-day suggestions, browser voice ordering. Group orders and weather are out.
 
 ## Day plan

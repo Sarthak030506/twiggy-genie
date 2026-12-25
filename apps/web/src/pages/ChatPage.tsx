@@ -29,23 +29,24 @@ const EXAMPLES = [
 // another page of the site. Stopping it could cut off an Order.
 let currentTurn: Promise<boolean> | null = null
 
-type Loaded = { profile: Profile; cart: Cart; items: ChatItem[] }
+type Loaded = { profile: Profile; cart: Cart; id: string | null; items: ChatItem[] }
 
-/** Everything the page shows, as the server has it. */
-async function loadChat(): Promise<Loaded> {
-  const [profile, cart, items] = await Promise.all([getProfile(), getCart(), loadItems()])
-  return { profile, cart, items }
+/** Everything the page shows, as the server has it. `id` is the Conversation, null for a new one. */
+async function loadChat(id: string | null): Promise<Loaded> {
+  const [profile, cart, items] = await Promise.all([getProfile(), getCart(), loadItems(id)])
+  // If it no longer exists, the next message starts a new one.
+  return { profile, cart, id: items ? id : null, items: items ?? [] }
 }
 
-async function loadItems(): Promise<ChatItem[]> {
-  const id = getConversationId()
-  if (!id) return []
+/** Null if there is no such Conversation. */
+async function loadItems(id: string | null): Promise<ChatItem[] | null> {
+  if (!id) return null
   try {
     return await getConversation(id)
   } catch (error) {
     if (!(error instanceof ApiError && error.status === 404)) throw error
-    saveConversationId(null) // it no longer exists, so the next message starts a new one
-    return []
+    if (getConversationId() === id) saveConversationId(null)
+    return null
   }
 }
 
@@ -68,11 +69,15 @@ export default function ChatPage() {
   const [now, setNow] = useState(() => new Date()) // decides when an Order Preview has expired
   const [announcement, setAnnouncement] = useState('') // for screen readers
 
+  // The Conversation on this page. The saved id only says which one to load first: all tabs share it,
+  // so another tab can change it.
+  const shownId = useRef<string | null>(null)
   const cartDialog = useRef<HTMLDialogElement>(null) // the Cart on a phone
   const scroller = useRef<HTMLDivElement>(null)
   const following = useRef(true) // false once the Customer has scrolled up
 
   function show(chat: Loaded) {
+    shownId.current = chat.id
     setProfile(chat.profile)
     setCart(chat.cart)
     setItems(chat.items)
@@ -87,7 +92,10 @@ export default function ChatPage() {
   useEffect(() => {
     let left = false // an answer that comes after the page was left is ignored
     Promise.resolve(currentTurn)
-      .then(loadChat)
+      .then(() => {
+        shownId.current = getConversationId() // already here, so that a failed load can be repeated
+        return loadChat(shownId.current)
+      })
       .then(
         (chat) => !left && show(chat),
         (error) => !left && showLoadError(error),
@@ -114,7 +122,7 @@ export default function ChatPage() {
 
   async function reload(reason: string) {
     try {
-      show(await loadChat())
+      show(await loadChat(shownId.current))
       setNotice(reason)
     } catch (error) {
       showLoadError(error)
@@ -147,7 +155,7 @@ export default function ChatPage() {
     following.current = true
     setItems((current) => [...current, { type: 'customer_message', text }])
 
-    const startedIn = getConversationId() // null for a new chat
+    const startedIn = shownId.current // null for a new chat
     let events: AsyncGenerator<StreamEvent>
     try {
       events = await sendMessage(text, startedIn)
@@ -167,7 +175,8 @@ export default function ChatPage() {
     const changesCart = new Set<string>() // the call_ids of Tool calls that change the Cart
     for await (const event of events) {
       if (event.type === 'conversation') {
-        // Unless another chat was picked on the page "Your chats" since this Turn started.
+        shownId.current = event.conversation_id
+        // Unless another chat was picked since, on the page "Your chats" or in another tab.
         if (getConversationId() === startedIn) saveConversationId(event.conversation_id)
       } else if (event.type === 'done') ended = true
       else if (event.type === 'error') {
@@ -196,6 +205,7 @@ export default function ChatPage() {
   }
 
   function handleNewChat() {
+    shownId.current = null
     saveConversationId(null)
     setItems([])
     setNotice('')

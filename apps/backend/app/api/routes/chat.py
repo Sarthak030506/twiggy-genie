@@ -1,4 +1,4 @@
-"""Chatting with Genie: one Turn as a stream of events, and a whole Conversation to read again."""
+"""Chatting with Genie: one Turn as a stream of events, and old Conversations to read again."""
 
 import uuid
 from collections.abc import AsyncGenerator, AsyncIterator
@@ -12,7 +12,9 @@ from app.agent.genie import run_turn, to_event
 from app.api.schemas.chat import ChatIn, ConversationOut
 from app.core.auth import Caller, get_caller, get_customer_id
 from app.core.database import get_session, open_session
+from app.services import conversations
 from app.services.conversations import (
+    ConversationSummary,
     UnknownConversationError,
     check_conversation,
     load_items,
@@ -63,6 +65,15 @@ async def chat(
     """Runs one Turn. Without a `conversation_id`, a new Conversation starts."""
     async for event in events:
         yield ServerSentEvent(event=event.pop("type"), data=event)
+
+
+@router.get("/conversations")
+async def list_conversations(
+    customer_id: Annotated[uuid.UUID, Depends(get_customer_id)],
+    session: Annotated[AsyncSession, Depends(get_session)],
+) -> list[ConversationSummary]:
+    """The caller's Conversations, the one with the latest message first."""
+    return await conversations.list_conversations(session, customer_id)
 
 
 @router.get("/conversations/{conversation_id}")

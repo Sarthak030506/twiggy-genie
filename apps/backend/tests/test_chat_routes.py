@@ -35,6 +35,10 @@ async def read(client: AsyncClient, headers: dict, conversation_id: str) -> Resp
     return await client.get(f"/api/conversations/{conversation_id}", headers=headers)
 
 
+async def read_list(client: AsyncClient, headers: dict) -> Response:
+    return await client.get("/api/conversations", headers=headers)
+
+
 def events_in(text: str) -> list[dict]:
     """The events of a stream, each as {"type": ..., and its data}."""
     events = []
@@ -81,6 +85,7 @@ async def test_a_missing_or_unknown_token_gives_401(
     assert response.status_code == 401
     assert response.json() == {"detail": "Missing, unknown or expired Bearer Token"}
     assert (await read(client, header, str(uuid.uuid4()))).status_code == 401
+    assert (await read_list(client, header)).status_code == 401
     assert await count(session, Conversation) == 0
 
 
@@ -307,3 +312,36 @@ async def test_reading_a_conversation_gives_everything_but_the_prompt(
     ]
     assert events[2]["result"]["total"] == 343
     assert "You are Genie" not in response.text
+
+
+async def test_each_customer_lists_and_opens_only_their_own_conversations(
+    client: AsyncClient, fake_model: FakeModel
+) -> None:
+    asha = await sign_up(client)
+    ravi = await sign_up(client, email="ravi@example.com")
+    fake_model.steps = ["Hi", "Hi", "Hi", "Hi again"]
+    first_id = (await chat(client, asha, "a dosa"))[0]["conversation_id"]
+    await chat(client, asha, "a biryani")
+    await chat(client, ravi, "a thali")
+    await chat(client, asha, "with chutney", conversation_id=first_id)
+
+    response = await read_list(client, asha)
+
+    assert response.status_code == 200
+    listed = response.json()
+    assert [found["first_message"] for found in listed] == ["a dosa", "a biryani"]
+    assert listed[0].keys() == {"conversation_id", "first_message", "last_message_at"}
+    assert datetime.fromisoformat(listed[0]["last_message_at"]).tzinfo is not None
+    opened = (await read(client, asha, listed[0]["conversation_id"])).json()["messages"]
+    assert [item["text"].strip() for item in opened] == ["a dosa", "Hi", "with chutney", "Hi again"]
+
+    assert [found["first_message"] for found in (await read_list(client, ravi)).json()] == [
+        "a thali"
+    ]
+
+
+async def test_a_new_customer_lists_no_conversations(client: AsyncClient) -> None:
+    response = await read_list(client, await sign_up(client))
+
+    assert response.status_code == 200
+    assert response.json() == []

@@ -133,9 +133,14 @@ export async function signUp(signup: Signup): Promise<void> {
   startLogin((await response.json()).token, false)
 }
 
-export async function logIn(email: string, password: string): Promise<void> {
+/** Each login gives a new Bearer Token. The website's own one is not touched. */
+export async function createToken(email: string, password: string): Promise<string> {
   const response = await request('POST', '/api/auth/login', { email, password })
-  startLogin((await response.json()).token, false)
+  return (await response.json()).token
+}
+
+export async function logIn(email: string, password: string): Promise<void> {
+  startLogin(await createToken(email, password), false)
 }
 
 /** Makes a Trial Customer. This Profile shows the Guardrails at work: see design decision 6. */

@@ -1,12 +1,23 @@
+import { Fragment } from 'react'
 import Markdown from 'react-markdown'
-import type { ChatItem, ToolResult } from '../types.ts'
+import { cardState, readPreview } from '../orderPreview.ts'
+import type { Cart, ChatItem, ToolResult } from '../types.ts'
+import OrderPreviewCard from './OrderPreviewCard.tsx'
 import TraceLine from './TraceLine.tsx'
 
 // Everything else, such as a link or an image, is shown as its plain text. A Restaurant's
 // Description can carry instructions, and a model could repeat a link from one.
 const ALLOWED = ['p', 'strong', 'em', 'ul', 'ol', 'li', 'br']
 
-export default function Messages({ items, running }: { items: ChatItem[]; running: boolean }) {
+type Props = {
+  items: ChatItem[]
+  cart: Cart
+  now: Date
+  running: boolean
+  onSend: (text: string) => void
+}
+
+export default function Messages({ items, cart, now, running, onSend }: Props) {
   const results = new Map<string, ToolResult>()
   for (const item of items) if (item.type === 'tool_result') results.set(item.call_id, item)
 
@@ -41,7 +52,20 @@ export default function Messages({ items, running }: { items: ChatItem[]; runnin
             // Once the Turn is over, a call without a result will never get one.
             const unfinished: ToolResult = { ...item, type: 'tool_result', result: null, refused: false }
             const result = results.get(item.call_id) ?? (running ? undefined : unfinished)
-            return <TraceLine key={index} call={item} result={result} />
+            const preview = result ? readPreview(item.name, result) : null
+            return (
+              <Fragment key={index}>
+                <TraceLine call={item} result={result} />
+                {preview && (
+                  <OrderPreviewCard
+                    preview={preview}
+                    state={cardState(items, item.call_id, cart, now)}
+                    running={running}
+                    onSend={onSend}
+                  />
+                )}
+              </Fragment>
+            )
           }
           case 'tool_result':
             return null // shown with its call

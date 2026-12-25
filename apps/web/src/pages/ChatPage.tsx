@@ -61,6 +61,7 @@ export default function ChatPage() {
   const [items, setItems] = useState<ChatItem[]>([])
   const [running, setRunning] = useState(false) // a Turn is running
   const [notice, setNotice] = useState('')
+  const [now, setNow] = useState(() => new Date()) // decides when an Order Preview has expired
   const [announcement, setAnnouncement] = useState('') // for screen readers
 
   const cartDialog = useRef<HTMLDialogElement>(null) // the Cart on a phone
@@ -82,6 +83,11 @@ export default function ChatPage() {
     return () => {
       left = true
     }
+  }, [])
+
+  useEffect(() => {
+    const timer = setInterval(() => setNow(new Date()), 10_000)
+    return () => clearInterval(timer)
   }, [])
 
   // Before the browser paints, so that new text does not flicker below the edge first.
@@ -155,6 +161,12 @@ export default function ChatPage() {
     return true
   }
 
+  function handleCardSend(text: string) {
+    // The button disappears, so the keyboard would start from the top of the page.
+    scroller.current?.focus()
+    void send(text)
+  }
+
   function handleNewChat() {
     saveConversationId(null)
     setItems([])
@@ -199,6 +211,7 @@ export default function ChatPage() {
           <div
             ref={scroller}
             onScroll={handleScroll}
+            tabIndex={-1}
             className="min-h-0 flex-1 overflow-y-auto px-4"
           >
             <div className="mx-auto max-w-[65ch] py-6">
@@ -212,7 +225,15 @@ export default function ChatPage() {
                 </p>
               )}
               {cart && items.length === 0 && <Welcome onSend={send} disabled={running} />}
-              <Messages items={items} running={running} />
+              {cart && (
+                <Messages
+                  items={items}
+                  cart={cart}
+                  now={now}
+                  running={running}
+                  onSend={handleCardSend}
+                />
+              )}
               <p role="alert" className={notice ? 'notice mt-4' : ''}>
                 {notice}
               </p>

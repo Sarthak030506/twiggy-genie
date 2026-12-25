@@ -1,0 +1,14 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "rewrites": [
+    {
+      "source": "/api/:path*",
+      "destination": "https://p01--twiggy-genie-prod--y4dppv2yyd2m.code.run/api/:path*"
+    },
+    {
+      "source": "/mcp",
+      "destination": "https://p01--twiggy-genie-prod--y4dppv2yyd2m.code.run/mcp"
+    },
+    { "source": "/(.*)", "destination": "/index.html" }
+  ]
+}

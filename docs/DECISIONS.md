@@ -1,6 +1,6 @@
 # Twiggy Genie: decisions
 
-What has been decided for this project, what is still open, and why. Updated 24 Dec 2026.
+What has been decided for this project, what is still open, and why. Updated 25 Dec 2026.
 
 Deadline: Sun 27 Dec 2026, 11:59 PM IST. The live link must stay up until 31 Jan 2027.
 
@@ -43,7 +43,7 @@ Model name, base URL and API key live in environment variables, so changing mode
 
 - **Does Northflank's free plan sleep?** Tested by leaving the first deploy idle overnight. If it sleeps, the same Dockerfile moves to Railway Hobby (about $5 a month), because the hidden tests could hit a cold start.
 - **Questions for the organisers**: which base URL their tests call, and what they expect when an order exceeds the user's own budget.
-- **Agents SDK with OpenRouter**: API style and tracing settings, to confirm from the docs.
+- **Agents SDK with OpenRouter**: settled in `docs/design/genie.md`, section 5: Chat Completions, with tracing off. The first call to a real model still has to confirm the model names and `parallel_tool_calls: false`.
 
 ## Design decisions
 

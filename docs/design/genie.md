@@ -174,3 +174,11 @@ the Evals. A person checks the stream on the live link.
   it is plain text. Code that reads `earlier` must accept both.
 - **With no API key set, the OpenAI library looks for `OPENAI_API_KEY`.** On a laptop that has one, it would
   be sent to OpenRouter. An empty `LLM_API_KEY` must stop the Turn with a clear error.
+- **Genie calls `/mcp` by the name `127.0.0.1:8000`.** `MCP_ALLOWED_HOSTS` must allow it on the live server
+  too. A list with only the public hostname gives a 421, and every Turn ends in `error`.
+- **Closing the SDK's stream does not stop the model.** It waits until the whole run has finished, Tool calls
+  included. The run must be cancelled first.
+- **The SDK drops waiting events when the model fails.** No Tool result is lost, only because the SDK calls the
+  model again after its earlier events were taken. A test holds this, in case a new version changes it.
+- **One Conversation id has several spellings.** Postgres reads an id in capitals as the same id. The mark that a
+  Turn is running uses the id as the database gives it, or capitals would get past the 409.

@@ -11,7 +11,7 @@ step 10.
 
 ## Steps
 
-### 1. Commit the agreed docs
+### ✅ 1. Commit the agreed docs
 
 **Proves:** the design and plan are in git history before the code that follows them.
 
@@ -24,7 +24,7 @@ step 10.
 
 **Blocked by:** none
 
-### 2. ⚠ Add the Conversation tables
+### ✅ 2. ⚠ Add the Conversation tables
 
 **Proves:** the database can hold a Conversation and its messages.
 
@@ -45,7 +45,7 @@ the migration to the Neon dev database.
 
 **Blocked by:** step 1
 
-### 3. Save and load a Conversation
+### ✅ 3. Save and load a Conversation
 
 **Proves:** a Conversation can be continued by its own Customer and by nobody else.
 
@@ -64,7 +64,7 @@ the Customer. An unknown Conversation raises `UnknownConversationError`. See des
 
 **Blocked by:** step 2
 
-### 4. Check both yeses before `place_order`
+### ✅ 4. Check both yeses before `place_order`
 
 **Proves:** code can tell from the saved items alone whether the Customer had a chance to say yes.
 
@@ -87,7 +87,7 @@ no SDK. See design decisions 1 and 3, and the traps on broken JSON and on the tw
 
 **Blocked by:** step 1
 
-### 5. Write Genie's prompt
+### ✅ 5. Write Genie's prompt
 
 **Proves:** the prompt holds the Customer's own Profile and the rules for asking and acting.
 
@@ -105,7 +105,7 @@ read as plain words and not as `[]` or `None`. ⚠ How well a model follows it i
 
 **Blocked by:** step 1
 
-### 6. Run one Turn
+### ✅ 6. Run one Turn
 
 **Proves:** Genie can search, fill a Cart, preview, wait for a yes and place an Order through `/mcp`, and
 cannot skip the wait.
@@ -142,7 +142,7 @@ input guardrail. Tool calls run one at a time. See design section 5, decisions 9
 
 **Blocked by:** steps 3, 4 and 5
 
-### 7. Add the chat endpoints
+### ✅ 7. Add the chat endpoints
 
 **Proves:** a Customer with a Bearer Token can chat with Genie over HTTP and read the Conversation again.
 
@@ -171,7 +171,7 @@ after the other and not all at the end.
 
 **Blocked by:** step 6
 
-### 8. Document the chat in the README
+### ✅ 8. Document the chat in the README
 
 **Proves:** a reader can chat with Genie by following the README.
 
@@ -225,7 +225,7 @@ see the reply arrive in pieces, and see that `/mcp` and `POST /api/eval/token` s
 
 ## A person must run
 
-- [ ] Approve `alembic revision`: during step 2.
+- [x] Approve `alembic revision`: during step 2.
 - [ ] `uv run --directory apps/backend alembic upgrade head` on the Neon dev database: before step 9.
 - [ ] Set `LLM_API_KEY` in `apps/backend/.env` and hold the six Conversations: step 9.
 - [ ] Apply the migration to production, **before** the push: step 10.

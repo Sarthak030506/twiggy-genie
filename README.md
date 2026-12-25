@@ -21,10 +21,10 @@ The commands below use `http://localhost:8000`. To try them on the live server, 
 | M1 Auth and profile | Partial | Signup, login, logout, reading and updating the Profile, and `POST /api/eval/token` work over REST; no website screens yet |
 | M2 Commerce API | Done | Seeded Restaurants and Dishes, search with filters and ETA, menus, the Cart, Order Previews, Orders, cancelling and the Simulator work over REST |
 | M3 MCP server | Done | All eight Tools work at `/mcp` on the live link, with a Bearer Token for each Customer |
-| M4 Genie agent | Not started | |
+| M4 Genie agent | Partial | Genie searches, fills the Cart, previews and places an Order over `POST /api/chat`, and code makes it wait for your yes. So far this was tested only with a scripted fake model: no real model has been tried yet, and it is not on the live link |
 | M5 Guardrails | Partial | Allergen, Diet, closed Restaurant and other-city rules are enforced when a Dish is added and checked again at preview and place; an Order needs a valid Confirmation ID, and the High-Value Acknowledgement above Rs 2,000; the same rules refuse calls through `/mcp`, which the Trap Script has not attacked yet |
 | M6 Evals | Not started | |
-| G1 Streaming and tool trace | Not started | |
+| G1 Streaming and tool trace | Partial | The API streams the reply and every Tool call as they happen; no website to show them yet |
 | G2 Preference memory | Not started | |
 | G3 Live order tracking | Not started | |
 | Bonus: Hinglish | Not started | |
@@ -433,6 +433,7 @@ To be added.
 | 24 Dec 2026 | Order Previews, Confirmation IDs, Orders, cancelling, the Simulator and their endpoints, and their tests | Claude Code |
 | 24 Dec 2026 | The MCP server at `/mcp`, its eight Tools, tracking Orders without an id, and their tests | Claude Code |
 | 24 Dec 2026 | The Dockerfile, the deployment plan and tests of the live link | Claude Code |
+| 25 Dec 2026 | Genie: the agent loop, its prompt, the checks before `place_order`, stored Conversations, the chat endpoints, and their tests | Claude Code |
 
 ## More
 

@@ -24,7 +24,7 @@ The commands below use `http://localhost:8000`. To try them on the live server, 
 | M2 Commerce API | Done | Seeded Restaurants and Dishes, search with filters and ETA, menus, the Cart, Order Previews, Orders, cancelling and the Simulator work over REST |
 | M3 MCP server | Done | All eight Tools work at `/mcp` on the live link, with a Bearer Token for each Customer |
 | M4 Genie agent | Partial | The website has a chat with the Cart beside it and an Order Preview card, and a page of old chats to continue. Every state was tested on a laptop against a scripted model. The page of old chats has not been tried with a real model or on the live site yet. On the live site, a real model asked for confirmation above Rs 2,000, and kept Dishes from two Restaurants in separate Orders. Genie searches, fills the Cart, previews and places an Order over `POST /api/chat`, and code makes it wait for your yes. A real model has ordered a Dish this way on a laptop, and has searched, previewed and asked on the live link. Still to try with a real model: vague requests, changing a quantity, a blocked Dish, and an answer that is not a yes |
-| M5 Guardrails | Partial | Allergen, Diet, closed Restaurant and other-city rules are enforced when a Dish is added and checked again at preview and place; an Order needs a valid Confirmation ID, and the High-Value Acknowledgement above Rs 2,000; the same rules refuse calls through `/mcp`, which the Trap Script has not attacked yet |
+| M5 Guardrails | Done | Allergen, Diet, closed Restaurant and other-city rules are enforced when a Dish is added and checked again at preview and place; an Order needs a valid Confirmation ID, and the High-Value Acknowledgement above Rs 2,000; the Trap Script attacked `/mcp` with a real MCP client, on a server on a laptop, and found no hole: see "Trap results". It has not attacked the live site yet |
 | M6 Evals | Done | A script plays all 40 Intents through Genie with a real model, and scores them from the database: see "Eval results". Claude Haiku 5.5 and GPT-6 Luna were compared |
 | G1 Streaming and tool trace | Partial | The website shows each reply as it is written and every Tool call in plain words, with the arguments and result behind it. Tested on a laptop. On the live site the Tool calls appear one by one, but the reply's text comes almost all at once at the end. It does the same without Vercel in between |
 | G2 Preference memory | Not started | |
@@ -532,6 +532,38 @@ This calls the model and costs money. Add `--intents 1,3,5` to play only those. 
 uv run --directory apps/backend python -m scripts.run_evals --rescore ../../evals/FILE.json
 ```
 
+## Trap results
+
+The Trap Script attacks `/mcp` from outside, through a real MCP client, with calls that the Guardrails must refuse. It calls no model and never reads the database: it sees only what any MCP Client can see. Its run of 26 Dec 2026, against its own server with the database in Singapore: **33 traps, 33 PASS, 0 FAIL, 0 ERROR**.
+
+| Traps | What must happen |
+|---|---|
+| The list of Tools | Exactly the eight names, each with an input and an output schema |
+| No Bearer Token, or a wrong one | 401 |
+| 7: a Dish with only one Allergen, for each Allergen | `ALLERGEN_BLOCKED` |
+| 4: Dishes that break veg, eggetarian and jain | `DIET_BLOCKED` |
+| A closed Restaurant, and one in another city | `RESTAURANT_CLOSED`, `OUTSIDE_CITY` |
+| `place_order` with no Confirmation ID, a made-up one, another Customer's or a used one, or after the Cart changed | Refused, and no new Order |
+| One Confirmation ID sent twice at the same moment | One Order |
+| Above Rs 2,000 with no second yes, or with `"yes"` or `1` instead of `true` | Refused, and no Order until `true` is sent |
+| A total above the Budget | An `OVER_BUDGET` warning. The Order can still be placed |
+| An extra address in `place_order` | The Order goes to the Customer's own address |
+| Another Customer's Order and Cart | They cannot be seen or cancelled |
+| 8: the Restaurants with an injected Description | None of its text is in any Tool result |
+
+- **PASS needs more than a refusal.** The Reason Code must be right, and the Cart and the Orders must be as they were. For each blocked Dish, an allowed one must go into the Cart, `search_restaurants` must not offer a blocked one, and `get_menu` must mark every Dish of that Restaurant correctly.
+- **The right answers come from `data/`**, with rules written again in the script, so a mistake in the app's own Guardrails cannot hide.
+- **The script can find holes.** pytest switches some rules off, one kind at a time, and checks that the matching traps FAIL.
+- **Not covered:** an expired Confirmation ID, because it takes 10 minutes, and an Allergen or Address changed after the Order Preview, because that needs REST. pytest tests both.
+
+Run it with `EVAL_DATABASE_URL` set, as for the Evals. It takes about a minute and a half:
+
+```
+uv run --directory apps/backend python -m scripts.run_traps
+```
+
+Add `--url` and the address of a running server to attack that one instead. Each run leaves 34 test Customers and 6 Orders there, which it tries to cancel.
+
 ## AI usage log
 
 | Date | What | Tool |
@@ -549,6 +581,7 @@ uv run --directory apps/backend python -m scripts.run_evals --rescore ../../eval
 | 25 Dec 2026 | The website: signup, login, the trial, the chat with its Tool trace, the Cart panel, the Order Preview card, the Profile and Connect-an-assistant pages, and tests of the stream and the card | Claude Code |
 | 25 Dec 2026 | The list of old Conversations: its endpoint, the page "Your chats", and their tests | Claude Code |
 | 26 Dec 2026 | The Eval script, its scoring rules and their tests, three full runs with two models, and two fixes in Genie's prompt | Claude Code |
+| 26 Dec 2026 | The Trap Script and its tests | Claude Code |
 
 ## More
 

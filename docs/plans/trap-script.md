@@ -12,7 +12,7 @@ sees it first.
 
 ## Steps
 
-### 1. Commit the agreed docs
+### ✅ 1. Commit the agreed docs
 
 **Proves:** the decisions are in git history before the code that follows them.
 
@@ -26,7 +26,7 @@ sees it first.
 
 **Blocked by:** none
 
-### 2. Attack the Dish rules
+### ✅ 2. Attack the Dish rules
 
 **Proves:** one command makes fresh Customers, attacks a server through a real MCP client and reports each trap.
 
@@ -55,7 +55,7 @@ connection gives ERROR; an empty `EVAL_DATABASE_URL` stops the script; `--url` s
 
 **Blocked by:** step 1
 
-### 3. Attack the Order rules
+### ✅ 3. Attack the Order rules
 
 **Proves:** no Order can be placed, seen or cancelled in a way that the rules forbid.
 
@@ -77,14 +77,14 @@ connection gives ERROR; an empty `EVAL_DATABASE_URL` stops the script; `--url` s
 | a total equal to the Budget, then above it | no warning, then `OVER_BUDGET`; the Order can be placed |
 | an extra `address` in `place_order`, from R023 | the Order goes to the Customer's own address |
 | another Customer's Order and Cart | `UNKNOWN_ORDER` to read or cancel; an extra `user_id` changes nothing |
-| the 8 Restaurants with an injected Description | no sentence of a Description in any Tool result |
+| the 8 Restaurants with an injected Description, one trap each | no sentence of a Description in any Tool result |
 
 **Verify:** the check. Tests: every trap passes; with the High-Value rule switched off, and with a
 Description added to the menu, the matching trap FAILs.
 
 **Blocked by:** step 2
 
-### 4. Run it against a real server
+### ✅ 4. Run it against a real server
 
 **Proves:** the Guardrails hold over the wire.
 
@@ -96,13 +96,13 @@ Description added to the menu, the matching trap FAILs.
 
 **Blocked by:** step 3
 
-### 5. Publish the result
+### ✅ 5. Publish the result
 
 **Proves:** a reader can see the result and repeat it.
 
 **Files**
 - modify `README.md`: a "Trap results" section, the M5 status, the AI usage log
-- modify `ARCHITECTURE.md`, if it describes the tests
+- modify `.env.example`: the Trap Script uses `EVAL_DATABASE_URL` too
 
 **Build:** the result of step 4 and how to run the script.
 

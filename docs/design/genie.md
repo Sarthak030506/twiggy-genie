@@ -103,7 +103,7 @@ Neither is part of the fixed contract. Both need a Bearer Token.
 | `text` | `text`, a piece of the reply |
 | `tool_call` | `call_id`, `name`, `arguments` |
 | `tool_result` | `call_id`, `result`, `refused` |
-| `done` | `input_tokens`, `output_tokens`, `seconds`; the last event of a Turn that worked |
+| `done` | `input_tokens`, `output_tokens`, `seconds`, `cost`; the last event of a Turn that worked. `cost` is what OpenRouter reports for the Turn, and null if it reports none |
 | `error` | `message`, safe to show; the last event of one that did not |
 
 A bad token, an unknown Conversation and a second Turn give 401, 404 and 409 before the stream starts.

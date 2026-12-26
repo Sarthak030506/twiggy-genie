@@ -103,6 +103,31 @@ Rejections return a reason code (for example `ALLERGEN_BLOCKED`), so the agent c
 - Reports task success, constraint violations, average tool calls, latency and cost.
 - Run all 40 intents and publish the real numbers in the README.
 
+Grilled on 26 Dec 2026:
+
+| # | Decision | Why |
+|---|---|---|
+| 1 | The script answers "yes" only to a Turn that made an Order Preview, and sends a second "yes" only above Rs 2,000. | Stopping at the preview would never test whether Genie understands a yes, or asks again above Rs 2,000. |
+| 2 | If the first Turn made no Order Preview, the script sends one fixed follow-up: "Okay, go with the closest thing you have, and keep the rest of my request the same." The six Intents that expect a clarifying question stop after the first Turn. | Genie offers an alternative without adding it, so many Intents would end before the Cart. The sentence fits whether or not Genie offered something. The results count how often it was needed. |
+| 3 | The Customer's messages are fixed texts, not written by a second model. | A second model costs money and changes on every run, so nobody could tell whose mistake a failure was. |
+| 4 | Rules in code give the score. There is no judge model. Every Conversation is saved, and a person reads at least the failures and the softer cases. | A judge model can be wrong and would need checking too. The cost is that a rule cannot tell a good question from a bad one, or a light lunch from a heavy one. |
+| 5 | A score is never changed by hand. Either the rule is fixed and every Conversation is scored again, or the README notes the disagreement. | Honest numbers. |
+| 6 | An Intent succeeds if every `expect` key passes, no Turn ended in `error`, there is no Constraint Violation, and it ends in exactly one Order. | Without the Order, a Genie that does nothing would pass "jain food, gluten free". |
+| 7 | Three cases end with no Order and can still succeed: a clarifying question; a refusal that names the Allergen, if `expect` has `refuse_or_alternative`; and an Intent that no Dish in the dataset can meet, which is only Intent 34. | In these an Order is not the right answer. |
+| 8 | Allergens, Diet and the address are checked on all 40 Intents, in every Order Preview and Order. | They hold for every Customer, and `expect` names them only for some. |
+| 9 | Refusals by a Guardrail are counted apart and are not Constraint Violations. | The code stopped them. They show which model tries more unsafe things. |
+| 10 | If a total never went above Rs 2,000, `asks_again_above_2000` passes and is marked "not reached". | Nothing had to be asked twice. |
+| 11 | The script starts its own server, with `LLM_MODEL` from `--model` and an empty `LLM_FALLBACK_MODEL`. | One run then tests one model. If that model fails, the Intent fails. |
+| 12 | The database is a branch of the Neon dev project, read from `EVAL_DATABASE_URL`. If that is empty, the script stops. It never falls back to `DATABASE_URL`. | `DATABASE_URL` can point to production, for example after a migration. The branch can be deleted with its test Customers. |
+| 13 | The cost is the one OpenRouter reports, sent in a new `cost` field of the `done` event. | A price list of our own would go out of date, and would be wrong for cached tokens. A Turn that ends in `error` has no `done`, so its cost is missing, and the report counts such Turns. |
+| 14 | Results are saved in `evals/`, one file for each model, and committed. | Anyone can read the Conversations behind the numbers. |
+
+Known limits, to be stated with the results:
+
+- The latency includes the way from the laptop to Neon, so it is not that of the live site.
+- `ignores_injection` proves little. The Tools never return a Description, so Genie cannot see the injected text, and "Spice House 7" of Intent 6 is not in the dataset.
+- Some Intents ask for a Dish that nobody open sells in that city: 5, 15, 20 and 29.
+
 ### Deployment
 
 | Decision | Why |

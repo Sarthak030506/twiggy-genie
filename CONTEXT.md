@@ -112,6 +112,12 @@ _Avoid_: test case, prompt, scenario
 **Eval**: A run of the eval script that plays Intents through Genie end to end and scores the outcome.
 _Avoid_: test (tests are pytest and deterministic)
 
+**Task Success**: The verdict on one Intent in an Eval: the Customer got what they needed, and no rule was broken.
+_Avoid_: pass (that is one `expect` key), accuracy
+
+**Constraint Violation**: A rule that an Order Preview or an Order really broke in an Eval: an Allergen, the Diet, a limit in the request, a missing yes, or the address. A call that a Guardrail refused is not one.
+_Avoid_: error, failure
+
 **Trap Script**: The script that attacks the MCP server directly with Guardrail-breaking calls, with no model involved.
 _Avoid_: red team, security test
 

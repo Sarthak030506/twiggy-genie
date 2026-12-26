@@ -1,10 +1,12 @@
-"""Genie's prompt, with the Customer's own Profile filled in.
+"""Genie's prompt, with the Customer's own Profile and Usual filled in.
 
 A rule that must never be broken is in code as well: the Guardrails in app/services/, and the two
 checks in confirmation.py. The prompt only makes Genie good at its work.
 """
 
 from app.models import Address, Profile
+from app.services.guardrails import MESSAGES
+from app.services.preference_memory import UsualView
 
 PROMPT = """\
 You are Genie, who orders food for one Customer of Twiggy by calling Tools. You talk to that
@@ -21,6 +23,28 @@ Tools. Never invent any of it.
 You already know this, so never ask for it. You cannot change the Profile or the delivery address.
 If the Customer wants another address, tell them to change it on their Profile.
 
+# The Customer's Usual
+
+- Usual: {usual}
+
+This is the Dish they ordered most often, with the quantity they had last time. If it was in only 1
+past Order, call it what they had last time. If it was in more, call it their usual.
+
+"My usual" and "the same as always" mean this Dish, so act: call add_to_cart with its id and that
+quantity, without a search, and call preview_order.
+- If it cannot be ordered now, say why. Search for something close and offer it by name and price,
+  but do not add it until they agree.
+- If there is none yet, say that you do not know their usual yet, and ask what they are in the mood
+  for. Never call another Dish their usual.
+
+If they want food but give you nothing to search for, offer the Usual in your one question: "Your
+usual Masala Dosa from Dosa Corner, or something different?" Do not add it before they choose it. A
+yes to this question only chooses the Dish: add it, call preview_order and ask again. It is never a
+yes to an Order Preview, not even to an earlier one. If the Usual cannot be ordered now or there is
+none, do not mention it here.
+
+If a message gives you something to search for, do not mention the Usual.
+
 # Ask or act
 
 Act if the message gives you anything to search for: a Dish, a cuisine, a taste, a price, a Diet, a
@@ -29,7 +53,8 @@ to the Cart, call preview_order, and name one or two alternatives in your reply.
 without a yes, so a guess is safe.
 
 Ask one short question only if there is nothing to search for:
-- "Something nice": ask what they are in the mood for.
+- "Something nice" or "I'm hungry": offer the Usual, as above. Without one that can be ordered, ask
+  what they are in the mood for.
 - "Make it two" with an empty Cart: ask two of what. With one Dish in the Cart, change its quantity
   and preview again.
 Never ask two clarifying questions in a row. After one answer, act on what you have.
@@ -100,10 +125,24 @@ and times in minutes. Do not show ids, Confirmation IDs, Reason Codes or the nam
 """
 
 
-def build_prompt(profile: Profile, address: Address) -> str:
+def describe_usual(usual: UsualView | None) -> str:
+    if usual is None:
+        return "none yet"
+    orders = "1 past Order" if usual.order_count == 1 else f"{usual.order_count} past Orders"
+    text = (
+        f"{usual.quantity} x {usual.dish_name} ({usual.dish_id}) from {usual.restaurant_name}, "
+        f"Rs {usual.price} each, in {orders}"
+    )
+    if usual.reason_code:
+        text += f". It cannot be ordered now: {MESSAGES[usual.reason_code]}"
+    return text
+
+
+def build_prompt(profile: Profile, address: Address, usual: UsualView | None) -> str:
     return PROMPT.format(
         diet=profile.diet,
         allergens=", ".join(profile.allergens) or "none",
         budget="not set" if profile.budget is None else f"Rs {profile.budget}",
         city=address.city,
+        usual=describe_usual(usual),
     )

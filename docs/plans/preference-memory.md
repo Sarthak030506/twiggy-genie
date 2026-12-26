@@ -11,7 +11,7 @@ Guardrail.
 
 ## Steps
 
-### 1. Find the Usual
+### ✅ 1. Find the Usual
 
 **Proves:** a Customer's past Orders give one Dish, or None, and always the same one.
 
@@ -31,7 +31,7 @@ reported; another Customer's Orders are never seen.
 
 **Blocked by:** none
 
-### 2. Tell Genie about the Usual
+### ✅ 2. Tell Genie about the Usual
 
 **Proves:** every Turn sends the model the Customer's Usual, and the rules for using it.
 

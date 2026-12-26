@@ -157,6 +157,20 @@ async def test_every_item_is_saved_and_sent_again_in_the_next_turn(chat: Chat) -
     ]
 
 
+async def test_a_turn_after_an_order_knows_the_usual(chat: Chat) -> None:
+    def usual() -> str:
+        prompt = chat.model.requests[-1]["messages"][0]["content"]
+        return next(line for line in prompt.splitlines() if line.startswith("- Usual:"))
+
+    two_dosas = use("add_to_cart", dish_id="D0001", quantity=2)
+    await chat.say("order two dosas", two_dosas, PREVIEW, "Shall I place it?")
+    assert usual() == "- Usual: none yet"
+    await chat.say("yes", place(), "It is placed")
+    await chat.say("my usual", "Last time you had two dosas")
+
+    assert usual().startswith("- Usual: 2 x Mysore Masala Dosa (D0001) from Chaat Hub 1")
+
+
 async def test_preview_and_place_order_in_one_turn_make_no_order(
     chat: Chat, session: AsyncSession
 ) -> None:

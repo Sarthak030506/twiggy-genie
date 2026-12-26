@@ -32,6 +32,7 @@ from app.agent.prompt import build_prompt
 from app.core.database import open_session
 from app.core.settings import get_settings
 from app.services.conversations import add_items, load_items
+from app.services.preference_memory import find_usual
 from app.services.profile import get_profile
 
 logger = logging.getLogger(__name__)
@@ -118,6 +119,7 @@ async def run_turn(
         async with open_session() as session:
             earlier = await load_items(session, customer_id, conversation_id)
             profile, address = await get_profile(session, customer_id)
+            usual = await find_usual(session, customer_id)
         question = {"role": "user", "content": message}
         await save([question])
 
@@ -146,7 +148,7 @@ async def run_turn(
             models = [settings.llm_model, settings.llm_fallback_model]
             agent = Agent(
                 name="Genie",
-                instructions=build_prompt(profile, address),
+                instructions=build_prompt(profile, address, usual),
                 model=OpenAIChatCompletionsModel(settings.llm_model, client),
                 model_settings=ModelSettings(
                     parallel_tool_calls=False,  # asks the model for one Tool call at a time

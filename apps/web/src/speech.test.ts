@@ -36,7 +36,7 @@ test('an empty reply has nothing to read', () => {
 })
 
 test('each way that listening can fail says what to do', () => {
-  expect(listenProblem('no-speech')).toContain('try again')
+  expect(listenProblem('no-speech')).toContain('Tap the microphone')
   expect(listenProblem('not-allowed')).toContain('Allow it')
   expect(listenProblem('audio-capture')).toContain('type your message')
   expect(listenProblem('network')).toContain('type your message')

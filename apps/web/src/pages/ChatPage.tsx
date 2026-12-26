@@ -13,7 +13,7 @@ import {
 } from '../api.ts'
 import CartPanel from '../components/CartPanel.tsx'
 import Header from '../components/Header.tsx'
-import MessageBox from '../components/MessageBox.tsx'
+import MessageBox, { type MessageBoxHandle } from '../components/MessageBox.tsx'
 import Messages from '../components/Messages.tsx'
 import OrderCard from '../components/OrderCard.tsx'
 import { barText } from '../orderCard.ts'
@@ -82,6 +82,7 @@ export default function ChatPage() {
   const panelDialog = useRef<HTMLDialogElement>(null) // the Orders and the Cart on a phone
   const dialogCart = useRef<HTMLDivElement>(null) // the Cart in it
   const scroller = useRef<HTMLDivElement>(null)
+  const messageBox = useRef<MessageBoxHandle>(null)
   const onPage = useRef(true) // false once the page was left, while its Turn can still be running
   const following = useRef(true) // false once the Customer has scrolled up
 
@@ -228,6 +229,7 @@ export default function ChatPage() {
       else if (event.type === 'error') {
         ended = true
         setNotice(event.message)
+        if (spoken) reply += `\n${event.message}`
       } else {
         if (event.type === 'text') reply += event.text
         if (event.type === 'tool_call') {
@@ -251,10 +253,15 @@ export default function ChatPage() {
     return true
   }
 
+  /** Reads the reply, and then listens for the next message. */
   function readAloud(reply: string) {
     if (!onPage.current) return
     setSpeaking(true)
-    speak(reply, () => setSpeaking(false))
+    // Only now, or the microphone would hear Genie. If nobody answers, the browser closes it.
+    speak(reply, () => {
+      setSpeaking(false)
+      messageBox.current?.startListening()
+    })
   }
 
   function stopReading() {
@@ -366,13 +373,18 @@ export default function ChatPage() {
             <div className="mx-auto max-w-[65ch]">
               {speaking && (
                 <p className="flex items-center justify-between gap-3 pb-2 text-sm text-ink-soft">
-                  Genie is reading the reply aloud.
+                  Genie is speaking. Then it is your turn.
                   <button type="button" className="button-quiet" onClick={stopReading}>
                     Stop
                   </button>
                 </p>
               )}
-              <MessageBox onSend={send} onListen={stopReading} disabled={running || !cart} />
+              <MessageBox
+                ref={messageBox}
+                onSend={send}
+                onListen={stopReading}
+                disabled={running || !cart}
+              />
             </div>
           </div>
           <p aria-live="polite" className="sr-only">

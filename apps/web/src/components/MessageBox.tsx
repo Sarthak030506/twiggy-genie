@@ -1,14 +1,26 @@
-import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
+import {
+  useEffect,
+  useImperativeHandle,
+  useRef,
+  useState,
+  type FormEvent,
+  type KeyboardEvent,
+  type Ref,
+} from 'react'
 import { canListen, listen, type Listening } from '../speech.ts'
 
+/** What the page can ask of the message box. */
+export type MessageBoxHandle = { startListening: () => void }
+
 type Props = {
+  ref: Ref<MessageBoxHandle>
   /** Gives false if the message did not reach Genie. */
   onSend: (text: string, spoken: boolean) => Promise<boolean>
   onListen: () => void
   disabled: boolean
 }
 
-export default function MessageBox({ onSend, onListen, disabled }: Props) {
+export default function MessageBox({ ref, onSend, onListen, disabled }: Props) {
   const [text, setText] = useState('')
   const [listening, setListening] = useState(false)
   const [problem, setProblem] = useState('') // why the microphone did not work
@@ -32,11 +44,8 @@ export default function MessageBox({ onSend, onListen, disabled }: Props) {
     if (!sent) setText((current) => current || message)
   }
 
-  function handleMicrophone() {
-    if (microphone.current) {
-      microphone.current.finish()
-      return
-    }
+  function startListening() {
+    if (disabled || microphone.current) return
     onListen()
     setProblem('')
     setListening(true)
@@ -54,6 +63,14 @@ export default function MessageBox({ onSend, onListen, disabled }: Props) {
         if (heard && !problem && !cancelled) void send(before + heard, true)
       },
     })
+  }
+
+  // Lets the page open the microphone again after Genie's reply, through its `ref`.
+  useImperativeHandle(ref, () => ({ startListening }))
+
+  function handleMicrophone() {
+    if (microphone.current) microphone.current.finish()
+    else startListening()
   }
 
   function handleSubmit(event: FormEvent) {
@@ -74,7 +91,7 @@ export default function MessageBox({ onSend, onListen, disabled }: Props) {
       <p role="status" className={listening ? 'pb-2 text-sm text-ink-soft' : 'sr-only'}>
         {listening && 'Listening… Your message is sent when you stop talking.'}
       </p>
-      <p role="alert" className={problem ? 'pb-2 text-sm text-stop' : 'sr-only'}>
+      <p role="alert" className={problem ? 'pb-2 text-sm font-semibold' : 'sr-only'}>
         {problem}
       </p>
       <div className="flex items-end gap-2">

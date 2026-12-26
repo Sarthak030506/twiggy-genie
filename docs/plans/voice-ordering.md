@@ -63,7 +63,8 @@ twice; nothing heard; microphone blocked; typing while it listens; no speech rec
 
 ### 4. Read the reply aloud
 
-**Status:** built, and checked by the same script. Chrome's own voice also read a reply to the end, at volume 0. Left:
+**Status:** built, and checked by the same script. Chrome's own voice also read a reply to the end, at volume 0.
+Afterwards the author asked for decision 8, which is built and checked too. Left:
 a person who speaks and listens.
 
 **Proves:** a spoken message gets a spoken reply.

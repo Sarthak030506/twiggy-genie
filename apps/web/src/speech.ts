@@ -66,7 +66,7 @@ export function listen({ onHeard, onEnd }: Listener): Listening {
 export function listenProblem(code: string): string {
   switch (code) {
     case 'no-speech':
-      return 'I did not hear anything. Tap the microphone to try again.'
+      return 'I heard nothing, so I stopped listening. Tap the microphone to talk again.'
     case 'not-allowed':
       return 'The microphone is blocked. Allow it for this site in your browser, or type your message.'
     case 'audio-capture':

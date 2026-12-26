@@ -126,11 +126,12 @@ A bonus: the Customer speaks to Genie, and Genie answers aloud. Grilled on 27 De
 |---|---|---|
 | 1 | The browser turns speech into text and text into speech. The backend does not change. | It needs no key, no cost and no new service that must stay up until 31 Jan. The cost is that it depends on the browser: Firefox has no speech recognition. |
 | 2 | What was heard is sent like a typed message, through `POST /api/chat`. | There is one way to an Order. Every Guardrail and the check for a yes apply to it as they are. |
-| 3 | The message is sent by itself when the Customer stops talking, also a "yes". | Pressing Send after every sentence would not be voice ordering. A misheard Dish or quantity is seen in the Order Preview before anything is ordered. The microphone listens only after a tap. |
+| 3 | The message is sent by itself when the Customer stops talking, also a "yes". | Pressing Send after every sentence would not be voice ordering. A misheard Dish or quantity is seen in the Order Preview before anything is ordered. |
 | 4 | Genie reads a reply aloud only if the message was spoken. | Nobody who types expects the page to talk. |
 | 5 | The reply is read when the Turn has ended, and one tap stops it. | On the live site the text comes almost all at once at the end, so reading earlier would gain nothing. |
 | 6 | The language is Indian English, `en-IN`. | The replies are in English. Hindi belongs to the Hinglish bonus. |
 | 7 | A browser without speech recognition shows no microphone. The message box works in every browser. | A button that cannot work is worse than none. |
+| 8 | One tap starts talking with Genie. The microphone is closed while Genie works and speaks, and opens by itself when the reply has been read. It stays closed after a silence, a tap on Stop or the microphone, a typed message or a click on another button. | A tap before every answer is not a conversation. An open microphone would hear Genie's own voice. The cost is that it can hear someone else in the room, also after "Shall I place it?". The silence keeps it from staying open for long. |
 
 ### Evals
 

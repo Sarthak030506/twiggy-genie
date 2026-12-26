@@ -120,7 +120,8 @@ Grilled on 26 Dec 2026:
 | 11 | The script starts its own server, with `LLM_MODEL` from `--model` and an empty `LLM_FALLBACK_MODEL`. | One run then tests one model. If that model fails, the Intent fails. |
 | 12 | The database is a branch of the Neon dev project, read from `EVAL_DATABASE_URL`. If that is empty, the script stops. It never falls back to `DATABASE_URL`. | `DATABASE_URL` can point to production, for example after a migration. The branch can be deleted with its test Customers. |
 | 13 | The cost is the one OpenRouter reports, sent in a new `cost` field of the `done` event. | A price list of our own would go out of date, and would be wrong for cached tokens. A Turn that ends in `error` has no `done`, so its cost is missing, and the report counts such Turns. |
-| 14 | Results are saved in `evals/`, one file for each model, and committed. | Anyone can read the Conversations behind the numbers. |
+| 14 | Results are saved in `evals/`, one file for each run. Full runs are committed; runs of only some Intents are not. | Anyone can read the Conversations behind the numbers, and a run after a fix does not overwrite the one before it. |
+| 15 | Eight Intents are played at the same time. | A full run takes minutes and not half an hour. The cost is that a Turn can be a little slower than with one Customer. |
 
 Known limits, to be stated with the results:
 

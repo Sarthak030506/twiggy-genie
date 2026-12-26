@@ -10,7 +10,7 @@ no migration and no new dependency. Nothing is pushed without asking.
 
 ## Steps
 
-### 1. Commit the agreed docs
+### ✅ 1. Commit the agreed docs
 
 **Proves:** the decisions are in git history before the code that follows them.
 
@@ -23,7 +23,7 @@ no migration and no new dependency. Nothing is pushed without asking.
 
 **Blocked by:** none
 
-### 2. Report the cost of a Turn
+### ✅ 2. Report the cost of a Turn
 
 **Proves:** the `done` event carries the cost that the model provider sent.
 
@@ -42,7 +42,7 @@ provider gives null and not 0. ⚠ That a real cost arrives is seen in step 5.
 
 **Blocked by:** step 1
 
-### 3. Score a finished Intent
+### ✅ 3. Score a finished Intent
 
 **Proves:** the rules for Task Success and Constraint Violations are right, without a model.
 
@@ -71,7 +71,7 @@ unknown `expect` key raises an error and is not skipped.
 
 **Blocked by:** step 1
 
-### 4. Play the Intents
+### ✅ 4. Play the Intents
 
 **Proves:** one command plays an Intent from the Eval Token to the saved result.
 
@@ -79,12 +79,13 @@ unknown `expect` key raises an error and is not skipped.
 - create `apps/backend/scripts/run_evals.py`
 - test `apps/backend/tests/test_run_evals.py`
 - modify `.env.example`: `EVAL_DATABASE_URL`
+- modify `.gitignore`: partial runs and the server's log
 
 **Build:** the options are `--model` and `--intents`, such as `1,3,5`; without `--intents`, all 40 run. The
 script starts uvicorn on a free port as a separate process, waits for `/health`, and always stops it. For
 each Intent it gets an Eval Token, sends the messages of decisions 1 and 2, reads the database after each
-Turn, scores, and writes the result to `evals/`. A summary is printed at the end. A run of only some
-Intents never overwrites the file of a full run. See decisions 1 to 3, 11, 12 and 14.
+Turn, scores, and writes the result to `evals/`. A summary is printed at the end. `--rescore` scores a saved
+run again without a model. See decisions 1 to 3, 5, 11, 12, 14 and 15.
 
 **Verify:** the check. Tests, with a fake chat: which message comes next in each case, and at most four; the
 server's environment has the chosen model, an empty fallback and the Eval database; an empty
@@ -110,7 +111,7 @@ the three Conversations, the model tokens and the cost. The cost is compared wit
 **Proves:** the first honest numbers.
 
 **Files**
-- create `evals/<model>.json`, written by the script
+- create `evals/<model>_<time>.json`, written by the script
 
 **Build:** one full run with Claude Haiku 5.5. Genie is not changed before a person has seen the numbers.
 

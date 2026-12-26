@@ -373,6 +373,14 @@ async def play_all(
             run["not_played"].append(intent["id"])
 
 
+def make_room(run: dict[str, Any], intents: list[dict[str, Any]]) -> None:
+    """Takes these Intents out of a saved run, so that they can be played again. The run says so."""
+    again = {intent["id"] for intent in intents}
+    run["results"] = [one for one in run["results"] if one["intent"]["id"] not in again]
+    run["not_played"] = [number for number in run["not_played"] if number not in again]
+    run["replayed"] = sorted(again | set(run.get("replayed", [])))
+
+
 def current_commit() -> str:
     """The code that was tested. "+" means that there were changes not in that commit."""
     command = ["git", "describe", "--always", "--exclude=*", "--dirty=+"]
@@ -390,7 +398,15 @@ def main() -> None:
         type=int,
         help="for a model with a limit: play one Intent at a time, with pauses between the Turns",
     )
+    parser.add_argument(
+        "--into",
+        type=Path,
+        help="play the --intents again and put them into this saved run; only for Intents that a "
+        "broken connection stopped, never for ones that the model got wrong",
+    )
     options = parser.parse_args()
+    if options.into and not (options.intents and options.model):
+        parser.error("--into needs --model and --intents")
 
     if options.rescore:
         path = options.rescore.resolve()
@@ -404,7 +420,7 @@ def main() -> None:
         intents = choose_intents(options.intents)
         started = datetime.now()
         path = result_path(options.model, started, complete=options.intents is None)
-        run = {
+        run: dict[str, Any] = {
             "model": options.model,
             "started": started.isoformat(timespec="seconds"),
             "commit": current_commit(),
@@ -413,6 +429,12 @@ def main() -> None:
             "not_played": [],
             "results": [],
         }
+        if options.into:
+            path = options.into.resolve()
+            run = json.loads(path.read_text(encoding="utf-8"))
+            if run["model"] != options.model:
+                raise SystemExit(f"That run is of {run['model']}.")
+            make_room(run, intents)
         RESULTS.mkdir(exist_ok=True)
         with run_server(options.model, database_url) as address:
             asyncio.run(play_all(address, database_url, intents, run, path))

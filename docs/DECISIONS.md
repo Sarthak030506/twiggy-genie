@@ -123,6 +123,7 @@ Grilled on 26 Dec 2026:
 | 14 | Results are saved in `evals/`, one file for each run. Full runs are committed; runs of only some Intents are not. | Anyone can read the Conversations behind the numbers, and a run after a fix does not overwrite the one before it. |
 | 15 | Eight Intents are played at the same time. | A full run takes minutes and not half an hour. The cost is that a Turn can be a little slower than with one Customer. |
 | 16 | For a model with a limit on calls, `--calls-per-minute` plays one Intent at a time, with pauses that are not part of the measured time. | OpenRouter allows a new account 20 calls a minute to GPT-6 Luna. At eight Intents at once, 38 of 48 Turns were refused, which says nothing about the model. |
+| 17 | An Intent that the laptop's own connection broke is played again and put into the saved run with `--into`. The run lists it under `replayed`, and the run as it was stays in the git history. An Intent that the model got wrong is never replayed. | A broken connection is not the model's mistake, and playing the rest again would only cost money. |
 
 Known limits, to be stated with the results:
 

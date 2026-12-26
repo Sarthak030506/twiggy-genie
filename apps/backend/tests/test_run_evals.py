@@ -16,6 +16,7 @@ from scripts.eval_scoring import FOLLOW_UP, YES, score
 from scripts.run_evals import (
     EvalSettings,
     choose_intents,
+    make_room,
     next_message,
     pause_after,
     play_intent,
@@ -176,6 +177,13 @@ def test_the_pause_keeps_below_a_limit_on_model_calls() -> None:
     assert pause_after(three_calls, None) == 0
     assert pause_after(three_calls, 20) == 5  # 3 calls may take 9 seconds, and 4 have passed
     assert pause_after(three_calls | {"seconds": 30}, 20) == 0
+
+
+def test_a_replay_takes_the_old_results_out_and_says_so() -> None:
+    run = {"results": [{"intent": {"id": number}} for number in (1, 2)], "not_played": [3, 4]}
+    make_room(run, [{"id": 2}, {"id": 3}])
+
+    assert run == {"results": [{"intent": {"id": 1}}], "not_played": [4], "replayed": [2, 3]}
 
 
 def test_choosing_intents() -> None:

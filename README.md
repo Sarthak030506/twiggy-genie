@@ -666,6 +666,7 @@ Add `--url` and the address of a running server to attack that one instead. Each
 | 26 Dec 2026 | The Trap Script and its tests | Claude Code |
 | 26 Dec 2026 | Preference Memory: its design, the query over past Orders, Genie's prompt, their tests, chats on the live site and two more Eval runs | Claude Code |
 | 26 Dec 2026 | Live tracking: its plan, the stream of one Order, the Order Card, a rule in Genie's prompt, their tests, browser checks, chats with a real model and one more Eval run | Claude Code |
+| 27 Dec 2026 | Order Updates: their plan, the lines in the chat, the Order Cards beside the Cart, `GET /api/orders`, their tests, browser checks and a code review | Claude Code |
 
 ## More
 

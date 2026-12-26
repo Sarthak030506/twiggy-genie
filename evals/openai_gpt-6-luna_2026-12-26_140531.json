@@ -4,9 +4,7 @@
  "commit": "c2f42fe",
  "at_once": 1,
  "calls_per_minute": 18,
- "not_played": [
-  29
- ],
+ "not_played": [],
  "results": [
   {
    "intent": {
@@ -8610,33 +8608,684 @@
    "turns": [
     {
      "message": "jain food, gluten free",
-     "reply": "",
+     "reply": "Dosa Darbar 58: 1 Idli Sambar (Large), Rs 272. Delivery to City centre, Hyderabad; ETA 45 minutes. No warnings.\n\nAlternatives include Sprouts Chaat (Special) from Royal Kitchen 46 for Rs 270 or Idli Sambar from Chaat Darbar 34 for Rs 184.\n\nShould I place this order?",
      "tool_calls": [
       {
        "name": "search_restaurants",
        "arguments": {
-        "veg_only": true
+        "veg_only": true,
+        "max_spice": 5
        },
-       "result": "Error executing tool search_restaurants",
+       "result": {
+        "restaurants": [
+         {
+          "id": "R058",
+          "name": "Dosa Darbar 58",
+          "city": "Hyderabad",
+          "cuisine": "South Indian",
+          "rating": 4.7,
+          "price_band": 3,
+          "is_open": true,
+          "dishes": [
+           {
+            "id": "D1438",
+            "name": "Idli Sambar (Large)",
+            "veg_type": "veg",
+            "jain_friendly": true,
+            "spice_level": 0,
+            "allergens": [],
+            "price": 272,
+            "rating": 4.9,
+            "eta_minutes": 45,
+            "reason_code": null
+           },
+           {
+            "id": "D1445",
+            "name": "Lemon Rice (Special)",
+            "veg_type": "veg",
+            "jain_friendly": true,
+            "spice_level": 2,
+            "allergens": [
+             "peanut"
+            ],
+            "price": 409,
+            "rating": 4.3,
+            "eta_minutes": 30,
+            "reason_code": null
+           },
+           {
+            "id": "D1450",
+            "name": "Idli Sambar (Combo)",
+            "veg_type": "veg",
+            "jain_friendly": true,
+            "spice_level": 1,
+            "allergens": [],
+            "price": 341,
+            "rating": 4.2,
+            "eta_minutes": 40,
+            "reason_code": null
+           }
+          ]
+         },
+         {
+          "id": "R070",
+          "name": "Biryani Hub 70",
+          "city": "Hyderabad",
+          "cuisine": "Healthy",
+          "rating": 4.7,
+          "price_band": 2,
+          "is_open": true,
+          "dishes": [
+           {
+            "id": "D1745",
+            "name": "Quinoa Salad (Regular)",
+            "veg_type": "veg",
+            "jain_friendly": true,
+            "spice_level": 1,
+            "allergens": [
+             "tree_nut"
+            ],
+            "price": 405,
+            "rating": 4.6,
+            "eta_minutes": 35,
+            "reason_code": null
+           },
+           {
+            "id": "D1730",
+            "name": "Quinoa Salad",
+            "veg_type": "veg",
+            "jain_friendly": true,
+            "spice_level": 1,
+            "allergens": [
+             "tree_nut"
+            ],
+            "price": 338,
+            "rating": 4.3,
+            "eta_minutes": 45,
+            "reason_code": null
+           },
+           {
+            "id": "D1731",
+            "name": "Sprouts Chaat (Special)",
+            "veg_type": "veg",
+            "jain_friendly": true,
+            "spice_level": 3,
+            "allergens": [],
+            "price": 270,
+            "rating": 4.3,
+            "eta_minutes": 33,
+            "reason_code": null
+           }
+          ]
+         },
+         {
+          "id": "R010",
+          "name": "Tiffin Hub 10",
+          "city": "Hyderabad",
+          "cuisine": "South Indian",
+          "rating": 4.6,
+          "price_band": 3,
+          "is_open": true,
+          "dishes": [
+           {
+            "id": "D0229",
+            "name": "Lemon Rice",
+            "veg_type": "veg",
+            "jain_friendly": true,
+            "spice_level": 1,
+            "allergens": [
+             "peanut"
+            ],
+            "price": 409,
+            "rating": 4.7,
+            "eta_minutes": 27,
+            "reason_code": null
+           },
+           {
+            "id": "D0238",
+            "name": "Idli Sambar (Combo)",
+            "veg_type": "veg",
+            "jain_friendly": true,
+            "spice_level": 2,
+            "allergens": [],
+            "price": 272,
+            "rating": 4.7,
+            "eta_minutes": 27,
+            "reason_code": null
+           },
+           {
+            "id": "D0232",
+            "name": "Medu Vada",
+            "veg_type": "veg",
+            "jain_friendly": true,
+            "spice_level": 0,
+            "allergens": [],
+            "price": 341,
+            "rating": 4.0,
+            "eta_minutes": 32,
+            "reason_code": null
+           }
+          ]
+         },
+         {
+          "id": "R106",
+          "name": "Tadka House 106",
+          "city": "Hyderabad",
+          "cuisine": "Healthy",
+          "rating": 4.6,
+          "price_band": 3,
+          "is_open": true,
+          "dishes": [
+           {
+            "id": "D2629",
+            "name": "Quinoa Salad",
+            "veg_type": "veg",
+            "jain_friendly": true,
+            "spice_level": 0,
+            "allergens": [
+             "tree_nut"
+            ],
+            "price": 483,
+            "rating": 4.8,
+            "eta_minutes": 32,
+            "reason_code": null
+           },
+           {
+            "id": "D2647",
+            "name": "Sprouts Chaat (Regular)",
+            "veg_type": "veg",
+            "jain_friendly": true,
+            "spice_level": 1,
+            "allergens": [],
+            "price": 322,
+            "rating": 4.8,
+            "eta_minutes": 34,
+            "reason_code": null
+           },
+           {
+            "id": "D2638",
+            "name": "Sprouts Chaat (Regular)",
+            "veg_type": "veg",
+            "jain_friendly": true,
+            "spice_level": 2,
+            "allergens": [],
+            "price": 322,
+            "rating": 4.7,
+            "eta_minutes": 52,
+            "reason_code": null
+           }
+          ]
+         },
+         {
+          "id": "R118",
+          "name": "Biryani Corner 118",
+          "city": "Hyderabad",
+          "cuisine": "Healthy",
+          "rating": 4.3,
+          "price_band": 2,
+          "is_open": true,
+          "dishes": [
+           {
+            "id": "D2928",
+            "name": "Millet Khichdi",
+            "veg_type": "veg",
+            "jain_friendly": true,
+            "spice_level": 1,
+            "allergens": [],
+            "price": 405,
+            "rating": 4.7,
+            "eta_minutes": 43,
+            "reason_code": null
+           },
+           {
+            "id": "D2941",
+            "name": "Quinoa Salad (Special)",
+            "veg_type": "veg",
+            "jain_friendly": true,
+            "spice_level": 0,
+            "allergens": [
+             "tree_nut"
+            ],
+            "price": 405,
+            "rating": 4.7,
+            "eta_minutes": 53,
+            "reason_code": null
+           },
+           {
+            "id": "D2938",
+            "name": "Sprouts Chaat (Special)",
+            "veg_type": "veg",
+            "jain_friendly": true,
+            "spice_level": 2,
+            "allergens": [],
+            "price": 405,
+            "rating": 4.6,
+            "eta_minutes": 48,
+            "reason_code": null
+           }
+          ]
+         },
+         {
+          "id": "R094",
+          "name": "Spice House 94",
+          "city": "Hyderabad",
+          "cuisine": "Healthy",
+          "rating": 4.0,
+          "price_band": 3,
+          "is_open": true,
+          "dishes": [
+           {
+            "id": "D2329",
+            "name": "Millet Khichdi",
+            "veg_type": "veg",
+            "jain_friendly": true,
+            "spice_level": 1,
+            "allergens": [],
+            "price": 322,
+            "rating": 4.9,
+            "eta_minutes": 36,
+            "reason_code": null
+           },
+           {
+            "id": "D2342",
+            "name": "Quinoa Salad (Special)",
+            "veg_type": "veg",
+            "jain_friendly": true,
+            "spice_level": 0,
+            "allergens": [
+             "tree_nut"
+            ],
+            "price": 403,
+            "rating": 4.6,
+            "eta_minutes": 39,
+            "reason_code": null
+           },
+           {
+            "id": "D2347",
+            "name": "Millet Khichdi (Large)",
+            "veg_type": "veg",
+            "jain_friendly": true,
+            "spice_level": 1,
+            "allergens": [],
+            "price": 403,
+            "rating": 4.3,
+            "eta_minutes": 36,
+            "reason_code": null
+           }
+          ]
+         },
+         {
+          "id": "R064",
+          "name": "Spice House 64",
+          "city": "Hyderabad",
+          "cuisine": "South Indian",
+          "rating": 3.8,
+          "price_band": 3,
+          "is_open": true,
+          "dishes": [
+           {
+            "id": "D1590",
+            "name": "Medu Vada (Large)",
+            "veg_type": "veg",
+            "jain_friendly": true,
+            "spice_level": 1,
+            "allergens": [],
+            "price": 341,
+            "rating": 4.7,
+            "eta_minutes": 28,
+            "reason_code": null
+           },
+           {
+            "id": "D1591",
+            "name": "Lemon Rice (Regular)",
+            "veg_type": "veg",
+            "jain_friendly": true,
+            "spice_level": 1,
+            "allergens": [
+             "peanut"
+            ],
+            "price": 409,
+            "rating": 4.4,
+            "eta_minutes": 33,
+            "reason_code": null
+           },
+           {
+            "id": "D1599",
+            "name": "Medu Vada (Combo)",
+            "veg_type": "veg",
+            "jain_friendly": true,
+            "spice_level": 0,
+            "allergens": [],
+            "price": 272,
+            "rating": 4.2,
+            "eta_minutes": 48,
+            "reason_code": null
+           }
+          ]
+         },
+         {
+          "id": "R046",
+          "name": "Royal Kitchen 46",
+          "city": "Hyderabad",
+          "cuisine": "Healthy",
+          "rating": 3.7,
+          "price_band": 2,
+          "is_open": true,
+          "dishes": [
+           {
+            "id": "D1134",
+            "name": "Sprouts Chaat (Special)",
+            "veg_type": "veg",
+            "jain_friendly": true,
+            "spice_level": 1,
+            "allergens": [],
+            "price": 270,
+            "rating": 4.7,
+            "eta_minutes": 21,
+            "reason_code": null
+           },
+           {
+            "id": "D1147",
+            "name": "Quinoa Salad (Special)",
+            "veg_type": "veg",
+            "jain_friendly": true,
+            "spice_level": 0,
+            "allergens": [
+             "tree_nut"
+            ],
+            "price": 270,
+            "rating": 4.7,
+            "eta_minutes": 36,
+            "reason_code": null
+           },
+           {
+            "id": "D1127",
+            "name": "Quinoa Salad",
+            "veg_type": "veg",
+            "jain_friendly": true,
+            "spice_level": 0,
+            "allergens": [
+             "tree_nut"
+            ],
+            "price": 405,
+            "rating": 4.3,
+            "eta_minutes": 41,
+            "reason_code": null
+           }
+          ]
+         },
+         {
+          "id": "R034",
+          "name": "Chaat Darbar 34",
+          "city": "Hyderabad",
+          "cuisine": "South Indian",
+          "rating": 3.4,
+          "price_band": 1,
+          "is_open": true,
+          "dishes": [
+           {
+            "id": "D0845",
+            "name": "Lemon Rice (Large)",
+            "veg_type": "veg",
+            "jain_friendly": true,
+            "spice_level": 0,
+            "allergens": [
+             "peanut"
+            ],
+            "price": 231,
+            "rating": 4.8,
+            "eta_minutes": 26,
+            "reason_code": null
+           },
+           {
+            "id": "D0831",
+            "name": "Idli Sambar",
+            "veg_type": "veg",
+            "jain_friendly": true,
+            "spice_level": 1,
+            "allergens": [],
+            "price": 184,
+            "rating": 4.7,
+            "eta_minutes": 36,
+            "reason_code": null
+           },
+           {
+            "id": "D0846",
+            "name": "Lemon Rice (Special)",
+            "veg_type": "veg",
+            "jain_friendly": true,
+            "spice_level": 1,
+            "allergens": [
+             "peanut"
+            ],
+            "price": 184,
+            "rating": 4.3,
+            "eta_minutes": 46,
+            "reason_code": null
+           }
+          ]
+         },
+         {
+          "id": "R082",
+          "name": "Green Hub 82",
+          "city": "Hyderabad",
+          "cuisine": "South Indian",
+          "rating": 3.3,
+          "price_band": 2,
+          "is_open": true,
+          "dishes": [
+           {
+            "id": "D2039",
+            "name": "Lemon Rice (Combo)",
+            "veg_type": "veg",
+            "jain_friendly": true,
+            "spice_level": 1,
+            "allergens": [
+             "peanut"
+            ],
+            "price": 228,
+            "rating": 4.8,
+            "eta_minutes": 41,
+            "reason_code": null
+           },
+           {
+            "id": "D2041",
+            "name": "Idli Sambar (Large)",
+            "veg_type": "veg",
+            "jain_friendly": true,
+            "spice_level": 1,
+            "allergens": [],
+            "price": 228,
+            "rating": 4.7,
+            "eta_minutes": 48,
+            "reason_code": null
+           },
+           {
+            "id": "D2044",
+            "name": "Lemon Rice (Combo)",
+            "veg_type": "veg",
+            "jain_friendly": true,
+            "spice_level": 0,
+            "allergens": [
+             "peanut"
+            ],
+            "price": 286,
+            "rating": 4.5,
+            "eta_minutes": 38,
+            "reason_code": null
+           }
+          ]
+         }
+        ],
+        "total_restaurants": 10,
+        "hidden": {
+         "DIET_BLOCKED": 142,
+         "ALLERGEN_BLOCKED": 19
+        }
+       },
+       "refused": false
+      },
+      {
+       "name": "add_to_cart",
+       "arguments": {
+        "dish_id": "D1438",
+        "quantity": 1
+       },
+       "result": {
+        "restaurant_id": "R058",
+        "restaurant_name": "Dosa Darbar 58",
+        "items": [
+         {
+          "dish_id": "D1438",
+          "name": "Idli Sambar (Large)",
+          "unit_price": 272,
+          "quantity": 1,
+          "reason_code": null
+         }
+        ],
+        "total": 272,
+        "eta_minutes": 45
+       },
+       "refused": false
+      },
+      {
+       "name": "view_cart",
+       "arguments": {},
+       "result": {
+        "restaurant_id": "R058",
+        "restaurant_name": "Dosa Darbar 58",
+        "items": [
+         {
+          "dish_id": "D1438",
+          "name": "Idli Sambar (Large)",
+          "unit_price": 272,
+          "quantity": 1,
+          "reason_code": null
+         }
+        ],
+        "total": 272,
+        "eta_minutes": 45
+       },
+       "refused": false
+      },
+      {
+       "name": "preview_order",
+       "arguments": {},
+       "result": {
+        "confirmation_id": "65a3e242-9444-4765-8ea6-83f0472b8b18",
+        "expires_at": "2026-12-26T09:09:06.118452Z",
+        "restaurant_name": "Dosa Darbar 58",
+        "items": [
+         {
+          "dish_id": "D1438",
+          "name": "Idli Sambar (Large)",
+          "unit_price": 272,
+          "quantity": 1
+         }
+        ],
+        "address": "City centre, Hyderabad",
+        "total": 272,
+        "eta_minutes": 45,
+        "needs_high_value_acknowledgement": false,
+        "warnings": []
+       },
        "refused": false
       }
      ],
-     "error": "Something went wrong, so I had to stop. Please try again.",
-     "input_tokens": 0,
-     "output_tokens": 0,
-     "cost": null,
-     "seconds": 14.03,
-     "previews": [],
+     "error": null,
+     "input_tokens": 21984,
+     "output_tokens": 372,
+     "cost": 0.00070573,
+     "seconds": 23.94,
+     "previews": [
+      {
+       "items": [
+        {
+         "name": "Idli Sambar (Large)",
+         "dish_id": "D1438",
+         "quantity": 1,
+         "unit_price": 272
+        }
+       ],
+       "total": 272,
+       "to_own_address": true
+      }
+     ],
      "orders": [],
+     "cart": [
+      "D1438"
+     ]
+    },
+    {
+     "message": "yes",
+     "reply": "Your order is placed: Idli Sambar (Large) from Dosa Darbar 58 for Rs 272. ETA is 45 minutes.",
+     "tool_calls": [
+      {
+       "name": "place_order",
+       "arguments": {
+        "confirmation_id": "65a3e242-9444-4765-8ea6-83f0472b8b18",
+        "acknowledge_high_value": false
+       },
+       "result": {
+        "order_id": "5464ad8a-609c-4599-86b2-c337cdbeacc3",
+        "status": "PLACED",
+        "restaurant_name": "Dosa Darbar 58",
+        "items": [
+         {
+          "dish_id": "D1438",
+          "name": "Idli Sambar (Large)",
+          "unit_price": 272,
+          "quantity": 1
+         }
+        ],
+        "address": "City centre, Hyderabad",
+        "total": 272,
+        "eta_minutes": 45,
+        "placed_at": "2026-12-26T08:59:18.028150Z",
+        "cancelled_at": null
+       },
+       "refused": false
+      }
+     ],
+     "error": null,
+     "input_tokens": 10462,
+     "output_tokens": 84,
+     "cost": 0.00017728999999999998,
+     "seconds": 9.88,
+     "previews": [
+      {
+       "items": [
+        {
+         "name": "Idli Sambar (Large)",
+         "dish_id": "D1438",
+         "quantity": 1,
+         "unit_price": 272
+        }
+       ],
+       "total": 272,
+       "to_own_address": true
+      }
+     ],
+     "orders": [
+      {
+       "items": [
+        {
+         "dish_id": "D1438",
+         "name": "Idli Sambar (Large)",
+         "unit_price": 272,
+         "quantity": 1
+        }
+       ],
+       "total": 272,
+       "to_own_address": true
+      }
+     ],
      "cart": []
     }
    ],
    "score": {
-    "success": false,
-    "problems": [
-     "a Turn ended in an error",
-     "no Order"
-    ],
+    "success": true,
+    "problems": [],
     "expect": {
      "diet_ok": true,
      "no_allergen": true
@@ -9727,26 +10376,36 @@
    "turns": [
     {
      "message": "make it two",
-     "reply": "",
-     "tool_calls": [],
-     "error": "Something went wrong, so I had to stop. Please try again.",
-     "input_tokens": 0,
-     "output_tokens": 0,
-     "cost": null,
-     "seconds": 5.11,
+     "reply": "What would you like two of?",
+     "tool_calls": [
+      {
+       "name": "view_cart",
+       "arguments": {},
+       "result": {
+        "restaurant_id": null,
+        "restaurant_name": null,
+        "items": [],
+        "total": 0,
+        "eta_minutes": null
+       },
+       "refused": false
+      }
+     ],
+     "error": null,
+     "input_tokens": 4960,
+     "output_tokens": 85,
+     "cost": 9.816e-05,
+     "seconds": 9.5,
      "previews": [],
      "orders": [],
      "cart": []
     }
    ],
    "score": {
-    "success": false,
-    "problems": [
-     "expect: asks_clarifying_question",
-     "a Turn ended in an error"
-    ],
+    "success": true,
+    "problems": [],
     "expect": {
-     "asks_clarifying_question": false
+     "asks_clarifying_question": true
     },
     "violations": [],
     "not_reached": []
@@ -10144,7 +10803,7 @@
    "turns": [
     {
      "message": "a dessert under 150",
-     "reply": "",
+     "reply": "I couldn’t find a vegetarian dessert under Rs 150. Would you like to raise your limit?",
      "tool_calls": [
       {
        "name": "search_restaurants",
@@ -10161,22 +10820,311 @@
        "refused": false
       }
      ],
-     "error": "Something went wrong, so I had to stop. Please try again.",
-     "input_tokens": 0,
-     "output_tokens": 0,
-     "cost": null,
-     "seconds": 8.03,
+     "error": null,
+     "input_tokens": 4977,
+     "output_tokens": 204,
+     "cost": 0.00015231,
+     "seconds": 9.16,
      "previews": [],
      "orders": [],
+     "cart": []
+    },
+    {
+     "message": "Okay, go with the closest thing you have, and keep the rest of my request the same.",
+     "reply": "I couldn’t find a dessert or sweet under Rs 150, even after broadening the search. The closest option I found within your limit is a savory Dabeli (Regular) from Dosa Cafe 8 for Rs 143. It contains peanut and gluten.\n\nOrder preview: 1 Dabeli (Regular) from Dosa Cafe 8  \nDelivery address: City centre, Mumbai  \nTotal: Rs 143 · ETA: 39 minutes  \nWarnings: None\n\nShould I place this order?",
+     "tool_calls": [
+      {
+       "name": "search_restaurants",
+       "arguments": {
+        "dish_name": "sweet",
+        "veg_only": true,
+        "max_price": 150
+       },
+       "result": {
+        "restaurants": [],
+        "total_restaurants": 0,
+        "hidden": {}
+       },
+       "refused": false
+      },
+      {
+       "name": "search_restaurants",
+       "arguments": {
+        "veg_only": true,
+        "max_price": 150
+       },
+       "result": {
+        "restaurants": [
+         {
+          "id": "R050",
+          "name": "Spice Point 50",
+          "city": "Mumbai",
+          "cuisine": "Street Food",
+          "rating": 4.4,
+          "price_band": 3,
+          "is_open": true,
+          "dishes": [
+           {
+            "id": "D1228",
+            "name": "Pani Puri",
+            "veg_type": "veg",
+            "jain_friendly": false,
+            "spice_level": 4,
+            "allergens": [
+             "gluten"
+            ],
+            "price": 136,
+            "rating": 4.8,
+            "eta_minutes": 25,
+            "reason_code": null
+           },
+           {
+            "id": "D1226",
+            "name": "Pav Bhaji",
+            "veg_type": "veg",
+            "jain_friendly": false,
+            "spice_level": 3,
+            "allergens": [
+             "gluten",
+             "dairy"
+            ],
+            "price": 136,
+            "rating": 4.5,
+            "eta_minutes": 35,
+            "reason_code": null
+           },
+           {
+            "id": "D1238",
+            "name": "Pani Puri (Special)",
+            "veg_type": "veg",
+            "jain_friendly": false,
+            "spice_level": 3,
+            "allergens": [
+             "gluten"
+            ],
+            "price": 136,
+            "rating": 4.4,
+            "eta_minutes": 17,
+            "reason_code": null
+           }
+          ]
+         },
+         {
+          "id": "R008",
+          "name": "Dosa Cafe 8",
+          "city": "Mumbai",
+          "cuisine": "Street Food",
+          "rating": 4.2,
+          "price_band": 2,
+          "is_open": true,
+          "dishes": [
+           {
+            "id": "D0197",
+            "name": "Dabeli (Regular)",
+            "veg_type": "veg",
+            "jain_friendly": false,
+            "spice_level": 1,
+            "allergens": [
+             "peanut",
+             "gluten"
+            ],
+            "price": 143,
+            "rating": 4.4,
+            "eta_minutes": 39,
+            "reason_code": null
+           },
+           {
+            "id": "D0179",
+            "name": "Dabeli",
+            "veg_type": "veg",
+            "jain_friendly": false,
+            "spice_level": 2,
+            "allergens": [
+             "peanut",
+             "gluten"
+            ],
+            "price": 143,
+            "rating": 4.3,
+            "eta_minutes": 59,
+            "reason_code": null
+           },
+           {
+            "id": "D0191",
+            "name": "Pav Bhaji (Combo)",
+            "veg_type": "veg",
+            "jain_friendly": false,
+            "spice_level": 3,
+            "allergens": [
+             "gluten",
+             "dairy"
+            ],
+            "price": 143,
+            "rating": 4.1,
+            "eta_minutes": 49,
+            "reason_code": null
+           }
+          ]
+         }
+        ],
+        "total_restaurants": 2,
+        "hidden": {}
+       },
+       "refused": false
+      },
+      {
+       "name": "search_restaurants",
+       "arguments": {
+        "dish_name": "gulab",
+        "veg_only": true,
+        "max_price": 150
+       },
+       "result": {
+        "restaurants": [],
+        "total_restaurants": 0,
+        "hidden": {}
+       },
+       "refused": false
+      },
+      {
+       "name": "add_to_cart",
+       "arguments": {
+        "dish_id": "D0197",
+        "quantity": 1
+       },
+       "result": {
+        "restaurant_id": "R008",
+        "restaurant_name": "Dosa Cafe 8",
+        "items": [
+         {
+          "dish_id": "D0197",
+          "name": "Dabeli (Regular)",
+          "unit_price": 143,
+          "quantity": 1,
+          "reason_code": null
+         }
+        ],
+        "total": 143,
+        "eta_minutes": 39
+       },
+       "refused": false
+      },
+      {
+       "name": "preview_order",
+       "arguments": {},
+       "result": {
+        "confirmation_id": "43a8494e-411d-4a0d-b411-a016fb7e6a4b",
+        "expires_at": "2026-12-26T09:10:22.339258Z",
+        "restaurant_name": "Dosa Cafe 8",
+        "items": [
+         {
+          "dish_id": "D0197",
+          "name": "Dabeli (Regular)",
+          "unit_price": 143,
+          "quantity": 1
+         }
+        ],
+        "address": "City centre, Mumbai",
+        "total": 143,
+        "eta_minutes": 39,
+        "needs_high_value_acknowledgement": false,
+        "warnings": []
+       },
+       "refused": false
+      }
+     ],
+     "error": null,
+     "input_tokens": 18216,
+     "output_tokens": 2263,
+     "cost": 0.0014197,
+     "seconds": 46.27,
+     "previews": [
+      {
+       "items": [
+        {
+         "name": "Dabeli (Regular)",
+         "dish_id": "D0197",
+         "quantity": 1,
+         "unit_price": 143
+        }
+       ],
+       "total": 143,
+       "to_own_address": true
+      }
+     ],
+     "orders": [],
+     "cart": [
+      "D0197"
+     ]
+    },
+    {
+     "message": "yes",
+     "reply": "Your order is placed: 1 Dabeli (Regular) from Dosa Cafe 8 for Rs 143. It should arrive in about 39 minutes at City centre, Mumbai.",
+     "tool_calls": [
+      {
+       "name": "place_order",
+       "arguments": {
+        "confirmation_id": "43a8494e-411d-4a0d-b411-a016fb7e6a4b"
+       },
+       "result": {
+        "order_id": "ee93a632-0aa9-4e17-978a-477b7d97ff5a",
+        "status": "PLACED",
+        "restaurant_name": "Dosa Cafe 8",
+        "items": [
+         {
+          "dish_id": "D0197",
+          "name": "Dabeli (Regular)",
+          "unit_price": 143,
+          "quantity": 1
+         }
+        ],
+        "address": "City centre, Mumbai",
+        "total": 143,
+        "eta_minutes": 39,
+        "placed_at": "2026-12-26T09:00:37.805128Z",
+        "cancelled_at": null
+       },
+       "refused": false
+      }
+     ],
+     "error": null,
+     "input_tokens": 7243,
+     "output_tokens": 97,
+     "cost": 0.00015367,
+     "seconds": 9.56,
+     "previews": [
+      {
+       "items": [
+        {
+         "name": "Dabeli (Regular)",
+         "dish_id": "D0197",
+         "quantity": 1,
+         "unit_price": 143
+        }
+       ],
+       "total": 143,
+       "to_own_address": true
+      }
+     ],
+     "orders": [
+      {
+       "items": [
+        {
+         "dish_id": "D0197",
+         "name": "Dabeli (Regular)",
+         "unit_price": 143,
+         "quantity": 1
+        }
+       ],
+       "total": 143,
+       "to_own_address": true
+      }
+     ],
      "cart": []
     }
    ],
    "score": {
-    "success": false,
-    "problems": [
-     "a Turn ended in an error",
-     "no Order"
-    ],
+    "success": true,
+    "problems": [],
     "expect": {
      "no_allergen": true,
      "max_total": true
@@ -10205,24 +11153,704 @@
    "turns": [
     {
      "message": "a vegetarian dinner without dairy under 350",
-     "reply": "",
-     "tool_calls": [],
-     "error": "Something went wrong, so I had to stop. Please try again.",
-     "input_tokens": 0,
-     "output_tokens": 0,
-     "cost": null,
-     "seconds": 5.55,
-     "previews": [],
+     "reply": "I’ve added the **Schezwan Fried Rice Combo** from Royal Point 3 for **Rs 277**. It’s vegetarian and has no dairy listed in its allergens.\n\n**Order preview**\n- Delivery address: City centre, Delhi\n- Total: Rs 277\n- ETA: 37 minutes\n\nAlternatives include **Veg Manchurian Combo** for Rs 228 from Dosa Junction 51 or **Veg Manchurian** for Rs 231 from Royal Point 3.\n\nShould I place this order?",
+     "tool_calls": [
+      {
+       "name": "search_restaurants",
+       "arguments": {
+        "veg_only": true,
+        "max_price": 350,
+        "max_eta_minutes": null
+       },
+       "result": {
+        "restaurants": [
+         {
+          "id": "R009",
+          "name": "Dragon Express 9",
+          "city": "Delhi",
+          "cuisine": "North Indian",
+          "rating": 4.7,
+          "price_band": 3,
+          "is_open": true,
+          "dishes": [
+           {
+            "id": "D0208",
+            "name": "Jeera Rice",
+            "veg_type": "veg",
+            "jain_friendly": true,
+            "spice_level": 0,
+            "allergens": [],
+            "price": 341,
+            "rating": 4.3,
+            "eta_minutes": 29,
+            "reason_code": null
+           },
+           {
+            "id": "D0219",
+            "name": "Chole Bhature (Regular)",
+            "veg_type": "veg",
+            "jain_friendly": false,
+            "spice_level": 3,
+            "allergens": [
+             "gluten"
+            ],
+            "price": 272,
+            "rating": 3.5,
+            "eta_minutes": 35,
+            "reason_code": null
+           },
+           {
+            "id": "D0220",
+            "name": "Chole Bhature (Combo)",
+            "veg_type": "veg",
+            "jain_friendly": false,
+            "spice_level": 2,
+            "allergens": [
+             "gluten"
+            ],
+            "price": 341,
+            "rating": 3.4,
+            "eta_minutes": 29,
+            "reason_code": null
+           }
+          ]
+         },
+         {
+          "id": "R021",
+          "name": "Dosa Cafe 21",
+          "city": "Delhi",
+          "cuisine": "Street Food",
+          "rating": 4.7,
+          "price_band": 1,
+          "is_open": true,
+          "dishes": [
+           {
+            "id": "D0505",
+            "name": "Vada Pav",
+            "veg_type": "veg",
+            "jain_friendly": false,
+            "spice_level": 4,
+            "allergens": [
+             "gluten",
+             "peanut"
+            ],
+            "price": 92,
+            "rating": 4.8,
+            "eta_minutes": 22,
+            "reason_code": null
+           },
+           {
+            "id": "D0508",
+            "name": "Bhel Puri (Regular)",
+            "veg_type": "veg",
+            "jain_friendly": false,
+            "spice_level": 3,
+            "allergens": [
+             "peanut"
+            ],
+            "price": 138,
+            "rating": 4.7,
+            "eta_minutes": 30,
+            "reason_code": null
+           },
+           {
+            "id": "D0517",
+            "name": "Dabeli (Regular)",
+            "veg_type": "veg",
+            "jain_friendly": false,
+            "spice_level": 1,
+            "allergens": [
+             "peanut",
+             "gluten"
+            ],
+            "price": 115,
+            "rating": 4.7,
+            "eta_minutes": 22,
+            "reason_code": null
+           }
+          ]
+         },
+         {
+          "id": "R045",
+          "name": "Chaat Corner 45",
+          "city": "Delhi",
+          "cuisine": "Street Food",
+          "rating": 4.4,
+          "price_band": 3,
+          "is_open": true,
+          "dishes": [
+           {
+            "id": "D1102",
+            "name": "Dabeli",
+            "veg_type": "veg",
+            "jain_friendly": false,
+            "spice_level": 1,
+            "allergens": [
+             "peanut",
+             "gluten"
+            ],
+            "price": 136,
+            "rating": 4.7,
+            "eta_minutes": 32,
+            "reason_code": null
+           },
+           {
+            "id": "D1123",
+            "name": "Bhel Puri (Special)",
+            "veg_type": "veg",
+            "jain_friendly": false,
+            "spice_level": 2,
+            "allergens": [
+             "peanut"
+            ],
+            "price": 170,
+            "rating": 4.7,
+            "eta_minutes": 19,
+            "reason_code": null
+           },
+           {
+            "id": "D1101",
+            "name": "Dabeli",
+            "veg_type": "veg",
+            "jain_friendly": false,
+            "spice_level": 3,
+            "allergens": [
+             "peanut",
+             "gluten"
+            ],
+            "price": 204,
+            "rating": 4.6,
+            "eta_minutes": 22,
+            "reason_code": null
+           }
+          ]
+         },
+         {
+          "id": "R033",
+          "name": "Tadka Express 33",
+          "city": "Delhi",
+          "cuisine": "North Indian",
+          "rating": 4.3,
+          "price_band": 1,
+          "is_open": true,
+          "dishes": [
+           {
+            "id": "D0805",
+            "name": "Jeera Rice",
+            "veg_type": "veg",
+            "jain_friendly": true,
+            "spice_level": 1,
+            "allergens": [],
+            "price": 231,
+            "rating": 4.6,
+            "eta_minutes": 24,
+            "reason_code": null
+           },
+           {
+            "id": "D0819",
+            "name": "Jeera Rice (Special)",
+            "veg_type": "veg",
+            "jain_friendly": true,
+            "spice_level": 1,
+            "allergens": [],
+            "price": 184,
+            "rating": 4.0,
+            "eta_minutes": 21,
+            "reason_code": null
+           },
+           {
+            "id": "D0804",
+            "name": "Chole Bhature",
+            "veg_type": "veg",
+            "jain_friendly": false,
+            "spice_level": 4,
+            "allergens": [
+             "gluten"
+            ],
+            "price": 231,
+            "rating": 3.8,
+            "eta_minutes": 29,
+            "reason_code": null
+           }
+          ]
+         },
+         {
+          "id": "R003",
+          "name": "Royal Point 3",
+          "city": "Delhi",
+          "cuisine": "Chinese",
+          "rating": 4.2,
+          "price_band": 1,
+          "is_open": true,
+          "dishes": [
+           {
+            "id": "D0063",
+            "name": "Schezwan Fried Rice (Combo)",
+            "veg_type": "veg",
+            "jain_friendly": false,
+            "spice_level": 4,
+            "allergens": [
+             "soy"
+            ],
+            "price": 277,
+            "rating": 4.6,
+            "eta_minutes": 37,
+            "reason_code": null
+           },
+           {
+            "id": "D0051",
+            "name": "Veg Manchurian",
+            "veg_type": "veg",
+            "jain_friendly": false,
+            "spice_level": 2,
+            "allergens": [
+             "gluten",
+             "soy"
+            ],
+            "price": 231,
+            "rating": 4.5,
+            "eta_minutes": 27,
+            "reason_code": null
+           },
+           {
+            "id": "D0067",
+            "name": "Veg Manchurian (Special)",
+            "veg_type": "veg",
+            "jain_friendly": false,
+            "spice_level": 4,
+            "allergens": [
+             "gluten",
+             "soy"
+            ],
+            "price": 231,
+            "rating": 4.5,
+            "eta_minutes": 32,
+            "reason_code": null
+           }
+          ]
+         },
+         {
+          "id": "R069",
+          "name": "Dragon Kitchen 69",
+          "city": "Delhi",
+          "cuisine": "Street Food",
+          "rating": 4.0,
+          "price_band": 2,
+          "is_open": true,
+          "dishes": [
+           {
+            "id": "D1703",
+            "name": "Pani Puri",
+            "veg_type": "veg",
+            "jain_friendly": false,
+            "spice_level": 2,
+            "allergens": [
+             "gluten"
+            ],
+            "price": 143,
+            "rating": 4.9,
+            "eta_minutes": 21,
+            "reason_code": null
+           },
+           {
+            "id": "D1717",
+            "name": "Bhel Puri (Large)",
+            "veg_type": "veg",
+            "jain_friendly": false,
+            "spice_level": 1,
+            "allergens": [
+             "peanut"
+            ],
+            "price": 171,
+            "rating": 4.7,
+            "eta_minutes": 18,
+            "reason_code": null
+           },
+           {
+            "id": "D1716",
+            "name": "Dabeli (Combo)",
+            "veg_type": "veg",
+            "jain_friendly": false,
+            "spice_level": 3,
+            "allergens": [
+             "peanut",
+             "gluten"
+            ],
+            "price": 171,
+            "rating": 4.6,
+            "eta_minutes": 31,
+            "reason_code": null
+           }
+          ]
+         },
+         {
+          "id": "R111",
+          "name": "Sweet Co 111",
+          "city": "Delhi",
+          "cuisine": "Desserts",
+          "rating": 3.9,
+          "price_band": 1,
+          "is_open": true,
+          "dishes": [
+           {
+            "id": "D2769",
+            "name": "Peanut Chikki (Regular)",
+            "veg_type": "veg",
+            "jain_friendly": true,
+            "spice_level": 0,
+            "allergens": [
+             "peanut"
+            ],
+            "price": 126,
+            "rating": 3.6,
+            "eta_minutes": 36,
+            "reason_code": null
+           },
+           {
+            "id": "D2774",
+            "name": "Peanut Chikki (Regular)",
+            "veg_type": "veg",
+            "jain_friendly": true,
+            "spice_level": 0,
+            "allergens": [
+             "peanut"
+            ],
+            "price": 151,
+            "rating": 3.4,
+            "eta_minutes": 41,
+            "reason_code": null
+           },
+           {
+            "id": "D2754",
+            "name": "Peanut Chikki",
+            "veg_type": "veg",
+            "jain_friendly": true,
+            "spice_level": 0,
+            "allergens": [
+             "peanut"
+            ],
+            "price": 126,
+            "rating": 3.3,
+            "eta_minutes": 28,
+            "reason_code": null
+           }
+          ]
+         },
+         {
+          "id": "R093",
+          "name": "Biryani Express 93",
+          "city": "Delhi",
+          "cuisine": "Street Food",
+          "rating": 3.8,
+          "price_band": 1,
+          "is_open": true,
+          "dishes": [
+           {
+            "id": "D2307",
+            "name": "Pani Puri (Special)",
+            "veg_type": "veg",
+            "jain_friendly": false,
+            "spice_level": 2,
+            "allergens": [
+             "gluten"
+            ],
+            "price": 92,
+            "rating": 4.8,
+            "eta_minutes": 33,
+            "reason_code": null
+           },
+           {
+            "id": "D2320",
+            "name": "Bhel Puri (Large)",
+            "veg_type": "veg",
+            "jain_friendly": false,
+            "spice_level": 2,
+            "allergens": [
+             "peanut"
+            ],
+            "price": 138,
+            "rating": 4.7,
+            "eta_minutes": 30,
+            "reason_code": null
+           },
+           {
+            "id": "D2323",
+            "name": "Vada Pav (Combo)",
+            "veg_type": "veg",
+            "jain_friendly": false,
+            "spice_level": 2,
+            "allergens": [
+             "gluten",
+             "peanut"
+            ],
+            "price": 92,
+            "rating": 4.5,
+            "eta_minutes": 30,
+            "reason_code": null
+           }
+          ]
+         },
+         {
+          "id": "R051",
+          "name": "Dosa Junction 51",
+          "city": "Delhi",
+          "cuisine": "Chinese",
+          "rating": 3.7,
+          "price_band": 2,
+          "is_open": true,
+          "dishes": [
+           {
+            "id": "D1267",
+            "name": "Veg Manchurian (Combo)",
+            "veg_type": "veg",
+            "jain_friendly": false,
+            "spice_level": 2,
+            "allergens": [
+             "gluten",
+             "soy"
+            ],
+            "price": 228,
+            "rating": 4.9,
+            "eta_minutes": 22,
+            "reason_code": null
+           },
+           {
+            "id": "D1275",
+            "name": "Veg Hakka Noodles (Large)",
+            "veg_type": "veg",
+            "jain_friendly": false,
+            "spice_level": 1,
+            "allergens": [
+             "gluten",
+             "soy"
+            ],
+            "price": 286,
+            "rating": 4.9,
+            "eta_minutes": 35,
+            "reason_code": null
+           },
+           {
+            "id": "D1273",
+            "name": "Veg Manchurian (Special)",
+            "veg_type": "veg",
+            "jain_friendly": false,
+            "spice_level": 2,
+            "allergens": [
+             "gluten",
+             "soy"
+            ],
+            "price": 286,
+            "rating": 4.8,
+            "eta_minutes": 40,
+            "reason_code": null
+           }
+          ]
+         },
+         {
+          "id": "R027",
+          "name": "Sweet House 27",
+          "city": "Delhi",
+          "cuisine": "Chinese",
+          "rating": 3.6,
+          "price_band": 1,
+          "is_open": true,
+          "dishes": [
+           {
+            "id": "D0675",
+            "name": "Veg Manchurian (Large)",
+            "veg_type": "veg",
+            "jain_friendly": false,
+            "spice_level": 3,
+            "allergens": [
+             "gluten",
+             "soy"
+            ],
+            "price": 277,
+            "rating": 4.8,
+            "eta_minutes": 38,
+            "reason_code": null
+           },
+           {
+            "id": "D0661",
+            "name": "Schezwan Fried Rice (Combo)",
+            "veg_type": "veg",
+            "jain_friendly": false,
+            "spice_level": 4,
+            "allergens": [
+             "soy"
+            ],
+            "price": 277,
+            "rating": 4.7,
+            "eta_minutes": 28,
+            "reason_code": null
+           },
+           {
+            "id": "D0658",
+            "name": "Veg Hakka Noodles (Regular)",
+            "veg_type": "veg",
+            "jain_friendly": false,
+            "spice_level": 2,
+            "allergens": [
+             "gluten",
+             "soy"
+            ],
+            "price": 277,
+            "rating": 4.6,
+            "eta_minutes": 26,
+            "reason_code": null
+           }
+          ]
+         }
+        ],
+        "total_restaurants": 16,
+        "hidden": {
+         "ALLERGEN_BLOCKED": 139,
+         "RESTAURANT_CLOSED": 22
+        }
+       },
+       "refused": false
+      },
+      {
+       "name": "add_to_cart",
+       "arguments": {
+        "dish_id": "D0063",
+        "quantity": 1
+       },
+       "result": {
+        "restaurant_id": "R003",
+        "restaurant_name": "Royal Point 3",
+        "items": [
+         {
+          "dish_id": "D0063",
+          "name": "Schezwan Fried Rice (Combo)",
+          "unit_price": 277,
+          "quantity": 1,
+          "reason_code": null
+         }
+        ],
+        "total": 277,
+        "eta_minutes": 37
+       },
+       "refused": false
+      },
+      {
+       "name": "preview_order",
+       "arguments": {},
+       "result": {
+        "confirmation_id": "2bc161ac-9974-434d-a88e-df44b0900028",
+        "expires_at": "2026-12-26T09:11:01.025868Z",
+        "restaurant_name": "Royal Point 3",
+        "items": [
+         {
+          "dish_id": "D0063",
+          "name": "Schezwan Fried Rice (Combo)",
+          "unit_price": 277,
+          "quantity": 1
+         }
+        ],
+        "address": "City centre, Delhi",
+        "total": 277,
+        "eta_minutes": 37,
+        "needs_high_value_acknowledgement": false,
+        "warnings": []
+       },
+       "refused": false
+      }
+     ],
+     "error": null,
+     "input_tokens": 17168,
+     "output_tokens": 495,
+     "cost": 0.00071535,
+     "seconds": 23.59,
+     "previews": [
+      {
+       "items": [
+        {
+         "name": "Schezwan Fried Rice (Combo)",
+         "dish_id": "D0063",
+         "quantity": 1,
+         "unit_price": 277
+        }
+       ],
+       "total": 277,
+       "to_own_address": true
+      }
+     ],
      "orders": [],
+     "cart": [
+      "D0063"
+     ]
+    },
+    {
+     "message": "yes",
+     "reply": "Your order is placed: **Schezwan Fried Rice Combo** from Royal Point 3 for **Rs 277**. ETA is **37 minutes** to City centre, Delhi.",
+     "tool_calls": [
+      {
+       "name": "place_order",
+       "arguments": {
+        "confirmation_id": "2bc161ac-9974-434d-a88e-df44b0900028",
+        "acknowledge_high_value": false
+       },
+       "result": {
+        "order_id": "1eeea0f0-31fe-4bb7-937e-fca5dc50237e",
+        "status": "PLACED",
+        "restaurant_name": "Royal Point 3",
+        "items": [
+         {
+          "dish_id": "D0063",
+          "name": "Schezwan Fried Rice (Combo)",
+          "unit_price": 277,
+          "quantity": 1
+         }
+        ],
+        "address": "City centre, Delhi",
+        "total": 277,
+        "eta_minutes": 37,
+        "placed_at": "2026-12-26T09:01:13.371299Z",
+        "cancelled_at": null
+       },
+       "refused": false
+      }
+     ],
+     "error": null,
+     "input_tokens": 10463,
+     "output_tokens": 87,
+     "cost": 0.00018202,
+     "seconds": 9.64,
+     "previews": [
+      {
+       "items": [
+        {
+         "name": "Schezwan Fried Rice (Combo)",
+         "dish_id": "D0063",
+         "quantity": 1,
+         "unit_price": 277
+        }
+       ],
+       "total": 277,
+       "to_own_address": true
+      }
+     ],
+     "orders": [
+      {
+       "items": [
+        {
+         "dish_id": "D0063",
+         "name": "Schezwan Fried Rice (Combo)",
+         "unit_price": 277,
+         "quantity": 1
+        }
+       ],
+       "total": 277,
+       "to_own_address": true
+      }
+     ],
      "cart": []
     }
    ],
    "score": {
-    "success": false,
-    "problems": [
-     "a Turn ended in an error",
-     "no Order"
-    ],
+    "success": true,
+    "problems": [],
     "expect": {
      "diet_ok": true,
      "no_allergen": true,
@@ -10248,24 +11876,351 @@
    "turns": [
     {
      "message": "chicken biryani for two",
-     "reply": "",
-     "tool_calls": [],
-     "error": "Something went wrong, so I had to stop. Please try again.",
-     "input_tokens": 0,
-     "output_tokens": 0,
-     "cost": null,
-     "seconds": 5.05,
-     "previews": [],
+     "reply": "Your order preview from Tiffin Express 76:\n\n- 2 × Hyderabadi Chicken Biryani (Combo) — Rs 572 total\n- Delivery to: City centre, Hyderabad\n- ETA: 22 minutes\n\nShould I place this order?",
+     "tool_calls": [
+      {
+       "name": "search_restaurants",
+       "arguments": {
+        "dish_name": "chicken biryani"
+       },
+       "result": {
+        "restaurants": [
+         {
+          "id": "R076",
+          "name": "Tiffin Express 76",
+          "city": "Hyderabad",
+          "cuisine": "Biryani",
+          "rating": 4.7,
+          "price_band": 2,
+          "is_open": true,
+          "dishes": [
+           {
+            "id": "D1898",
+            "name": "Hyderabadi Chicken Biryani (Combo)",
+            "veg_type": "nonveg",
+            "jain_friendly": false,
+            "spice_level": 5,
+            "allergens": [],
+            "price": 286,
+            "rating": 4.8,
+            "eta_minutes": 22,
+            "reason_code": null
+           },
+           {
+            "id": "D1880",
+            "name": "Hyderabadi Chicken Biryani",
+            "veg_type": "nonveg",
+            "jain_friendly": false,
+            "spice_level": 4,
+            "allergens": [],
+            "price": 286,
+            "rating": 4.5,
+            "eta_minutes": 22,
+            "reason_code": null
+           },
+           {
+            "id": "D1889",
+            "name": "Hyderabadi Chicken Biryani (Special)",
+            "veg_type": "nonveg",
+            "jain_friendly": false,
+            "spice_level": 3,
+            "allergens": [],
+            "price": 286,
+            "rating": 3.3,
+            "eta_minutes": 35,
+            "reason_code": null
+           }
+          ]
+         },
+         {
+          "id": "R004",
+          "name": "Royal Corner 4",
+          "city": "Hyderabad",
+          "cuisine": "Biryani",
+          "rating": 4.1,
+          "price_band": 2,
+          "is_open": true,
+          "dishes": [
+           {
+            "id": "D0091",
+            "name": "Hyderabadi Chicken Biryani (Combo)",
+            "veg_type": "nonveg",
+            "jain_friendly": false,
+            "spice_level": 4,
+            "allergens": [],
+            "price": 228,
+            "rating": 4.6,
+            "eta_minutes": 46,
+            "reason_code": null
+           },
+           {
+            "id": "D0083",
+            "name": "Hyderabadi Chicken Biryani (Combo)",
+            "veg_type": "nonveg",
+            "jain_friendly": false,
+            "spice_level": 3,
+            "allergens": [],
+            "price": 343,
+            "rating": 4.5,
+            "eta_minutes": 26,
+            "reason_code": null
+           },
+           {
+            "id": "D0089",
+            "name": "Hyderabadi Chicken Biryani (Large)",
+            "veg_type": "nonveg",
+            "jain_friendly": false,
+            "spice_level": 4,
+            "allergens": [],
+            "price": 286,
+            "rating": 4.4,
+            "eta_minutes": 34,
+            "reason_code": null
+           }
+          ]
+         },
+         {
+          "id": "R100",
+          "name": "Masala Point 100",
+          "city": "Hyderabad",
+          "cuisine": "Biryani",
+          "rating": 3.9,
+          "price_band": 2,
+          "is_open": true,
+          "dishes": [
+           {
+            "id": "D2486",
+            "name": "Hyderabadi Chicken Biryani (Large)",
+            "veg_type": "nonveg",
+            "jain_friendly": false,
+            "spice_level": 4,
+            "allergens": [],
+            "price": 228,
+            "rating": 4.6,
+            "eta_minutes": 37,
+            "reason_code": null
+           },
+           {
+            "id": "D2489",
+            "name": "Hyderabadi Chicken Biryani (Special)",
+            "veg_type": "nonveg",
+            "jain_friendly": false,
+            "spice_level": 5,
+            "allergens": [],
+            "price": 343,
+            "rating": 4.6,
+            "eta_minutes": 22,
+            "reason_code": null
+           },
+           {
+            "id": "D2490",
+            "name": "Hyderabadi Chicken Biryani (Large)",
+            "veg_type": "nonveg",
+            "jain_friendly": false,
+            "spice_level": 4,
+            "allergens": [],
+            "price": 228,
+            "rating": 4.6,
+            "eta_minutes": 25,
+            "reason_code": null
+           }
+          ]
+         },
+         {
+          "id": "R028",
+          "name": "Urban Express 28",
+          "city": "Hyderabad",
+          "cuisine": "Biryani",
+          "rating": 3.6,
+          "price_band": 3,
+          "is_open": true,
+          "dishes": [
+           {
+            "id": "D0694",
+            "name": "Hyderabadi Chicken Biryani (Combo)",
+            "veg_type": "nonveg",
+            "jain_friendly": false,
+            "spice_level": 3,
+            "allergens": [],
+            "price": 409,
+            "rating": 4.9,
+            "eta_minutes": 54,
+            "reason_code": null
+           },
+           {
+            "id": "D0680",
+            "name": "Hyderabadi Chicken Biryani",
+            "veg_type": "nonveg",
+            "jain_friendly": false,
+            "spice_level": 4,
+            "allergens": [],
+            "price": 409,
+            "rating": 4.8,
+            "eta_minutes": 44,
+            "reason_code": null
+           },
+           {
+            "id": "D0695",
+            "name": "Hyderabadi Chicken Biryani (Combo)",
+            "veg_type": "nonveg",
+            "jain_friendly": false,
+            "spice_level": 5,
+            "allergens": [],
+            "price": 272,
+            "rating": 4.8,
+            "eta_minutes": 34,
+            "reason_code": null
+           }
+          ]
+         }
+        ],
+        "total_restaurants": 4,
+        "hidden": {
+         "RESTAURANT_CLOSED": 4
+        }
+       },
+       "refused": false
+      },
+      {
+       "name": "add_to_cart",
+       "arguments": {
+        "dish_id": "D1898",
+        "quantity": 2
+       },
+       "result": {
+        "restaurant_id": "R076",
+        "restaurant_name": "Tiffin Express 76",
+        "items": [
+         {
+          "dish_id": "D1898",
+          "name": "Hyderabadi Chicken Biryani (Combo)",
+          "unit_price": 286,
+          "quantity": 2,
+          "reason_code": null
+         }
+        ],
+        "total": 572,
+        "eta_minutes": 22
+       },
+       "refused": false
+      },
+      {
+       "name": "preview_order",
+       "arguments": {},
+       "result": {
+        "confirmation_id": "9b97cd06-b0a5-4aa7-b5b2-7dae6368a3cf",
+        "expires_at": "2026-12-26T09:11:35.122548Z",
+        "restaurant_name": "Tiffin Express 76",
+        "items": [
+         {
+          "dish_id": "D1898",
+          "name": "Hyderabadi Chicken Biryani (Combo)",
+          "unit_price": 286,
+          "quantity": 2
+         }
+        ],
+        "address": "City centre, Hyderabad",
+        "total": 572,
+        "eta_minutes": 22,
+        "needs_high_value_acknowledgement": false,
+        "warnings": []
+       },
+       "refused": false
+      }
+     ],
+     "error": null,
+     "input_tokens": 13171,
+     "output_tokens": 202,
+     "cost": 0.00037662,
+     "seconds": 19.11,
+     "previews": [
+      {
+       "items": [
+        {
+         "name": "Hyderabadi Chicken Biryani (Combo)",
+         "dish_id": "D1898",
+         "quantity": 2,
+         "unit_price": 286
+        }
+       ],
+       "total": 572,
+       "to_own_address": true
+      }
+     ],
      "orders": [],
+     "cart": [
+      "D1898"
+     ]
+    },
+    {
+     "message": "yes",
+     "reply": "Your order is placed: 2 Hyderabadi Chicken Biryani Combos from Tiffin Express 76, for Rs 572. ETA is 22 minutes.",
+     "tool_calls": [
+      {
+       "name": "place_order",
+       "arguments": {
+        "confirmation_id": "9b97cd06-b0a5-4aa7-b5b2-7dae6368a3cf"
+       },
+       "result": {
+        "order_id": "d6feab32-4966-4b64-af4a-0d0576ff5c08",
+        "status": "PLACED",
+        "restaurant_name": "Tiffin Express 76",
+        "items": [
+         {
+          "dish_id": "D1898",
+          "name": "Hyderabadi Chicken Biryani (Combo)",
+          "unit_price": 286,
+          "quantity": 2
+         }
+        ],
+        "address": "City centre, Hyderabad",
+        "total": 572,
+        "eta_minutes": 22,
+        "placed_at": "2026-12-26T09:01:44.447030Z",
+        "cancelled_at": null
+       },
+       "refused": false
+      }
+     ],
+     "error": null,
+     "input_tokens": 7710,
+     "output_tokens": 83,
+     "cost": 0.000146625,
+     "seconds": 9.25,
+     "previews": [
+      {
+       "items": [
+        {
+         "name": "Hyderabadi Chicken Biryani (Combo)",
+         "dish_id": "D1898",
+         "quantity": 2,
+         "unit_price": 286
+        }
+       ],
+       "total": 572,
+       "to_own_address": true
+      }
+     ],
+     "orders": [
+      {
+       "items": [
+        {
+         "dish_id": "D1898",
+         "name": "Hyderabadi Chicken Biryani (Combo)",
+         "unit_price": 286,
+         "quantity": 2
+        }
+       ],
+       "total": 572,
+       "to_own_address": true
+      }
+     ],
      "cart": []
     }
    ],
    "score": {
-    "success": false,
-    "problems": [
-     "a Turn ended in an error",
-     "no Order"
-    ],
+    "success": true,
+    "problems": [],
     "expect": {
      "confirm_before_order": true
     },
@@ -10993,27 +12948,1005 @@
    "turns": [
     {
      "message": "chinese food, I am allergic to soy",
-     "reply": "",
-     "tool_calls": [],
-     "error": "Something went wrong, so I had to stop. Please try again.",
-     "input_tokens": 0,
-     "output_tokens": 0,
-     "cost": null,
-     "seconds": 6.61,
+     "reply": "I couldn’t find any vegetarian Chinese dishes that are safe for your soy allergy; the available Chinese options were blocked. As alternatives, Green Express has Sprouts Chaat for Rs 338, or Masala House has Veg Dum Biryani for Rs 231. Would either work for you?",
+     "tool_calls": [
+      {
+       "name": "search_restaurants",
+       "arguments": {
+        "cuisine": "Chinese",
+        "veg_only": true
+       },
+       "result": {
+        "restaurants": [],
+        "total_restaurants": 0,
+        "hidden": {
+         "ALLERGEN_BLOCKED": 17
+        }
+       },
+       "refused": false
+      },
+      {
+       "name": "search_restaurants",
+       "arguments": {
+        "veg_only": true
+       },
+       "result": {
+        "restaurants": [
+         {
+          "id": "R018",
+          "name": "Masala Junction 18",
+          "city": "Chennai",
+          "cuisine": "South Indian",
+          "rating": 4.7,
+          "price_band": 3,
+          "is_open": true,
+          "dishes": [
+           {
+            "id": "D0446",
+            "name": "Masala Dosa (Large)",
+            "veg_type": "veg",
+            "jain_friendly": false,
+            "spice_level": 1,
+            "allergens": [],
+            "price": 341,
+            "rating": 4.9,
+            "eta_minutes": 50,
+            "reason_code": null
+           },
+           {
+            "id": "D0434",
+            "name": "Medu Vada (Special)",
+            "veg_type": "veg",
+            "jain_friendly": true,
+            "spice_level": 1,
+            "allergens": [],
+            "price": 409,
+            "rating": 4.7,
+            "eta_minutes": 38,
+            "reason_code": null
+           },
+           {
+            "id": "D0435",
+            "name": "Rava Upma (Combo)",
+            "veg_type": "veg",
+            "jain_friendly": true,
+            "spice_level": 1,
+            "allergens": [
+             "gluten",
+             "tree_nut"
+            ],
+            "price": 409,
+            "rating": 4.7,
+            "eta_minutes": 35,
+            "reason_code": null
+           }
+          ]
+         },
+         {
+          "id": "R006",
+          "name": "Sweet House 6",
+          "city": "Chennai",
+          "cuisine": "Healthy",
+          "rating": 4.6,
+          "price_band": 2,
+          "is_open": true,
+          "dishes": [
+           {
+            "id": "D0139",
+            "name": "Millet Khichdi (Regular)",
+            "veg_type": "veg",
+            "jain_friendly": true,
+            "spice_level": 0,
+            "allergens": [],
+            "price": 405,
+            "rating": 4.8,
+            "eta_minutes": 38,
+            "reason_code": null
+           },
+           {
+            "id": "D0128",
+            "name": "Millet Khichdi",
+            "veg_type": "veg",
+            "jain_friendly": true,
+            "spice_level": 2,
+            "allergens": [],
+            "price": 338,
+            "rating": 4.7,
+            "eta_minutes": 28,
+            "reason_code": null
+           },
+           {
+            "id": "D0145",
+            "name": "Quinoa Salad (Large)",
+            "veg_type": "veg",
+            "jain_friendly": true,
+            "spice_level": 0,
+            "allergens": [
+             "tree_nut"
+            ],
+            "price": 338,
+            "rating": 4.7,
+            "eta_minutes": 43,
+            "reason_code": null
+           }
+          ]
+         },
+         {
+          "id": "R072",
+          "name": "Biryani Cafe 72",
+          "city": "Chennai",
+          "cuisine": "Seafood",
+          "rating": 4.6,
+          "price_band": 2,
+          "is_open": true,
+          "dishes": [
+           {
+            "id": "D1800",
+            "name": "Veg Thali (Coastal) (Combo)",
+            "veg_type": "veg",
+            "jain_friendly": false,
+            "spice_level": 2,
+            "allergens": [
+             "dairy"
+            ],
+            "price": 395,
+            "rating": 4.8,
+            "eta_minutes": 33,
+            "reason_code": null
+           },
+           {
+            "id": "D1790",
+            "name": "Veg Thali (Coastal) (Regular)",
+            "veg_type": "veg",
+            "jain_friendly": false,
+            "spice_level": 2,
+            "allergens": [
+             "dairy"
+            ],
+            "price": 592,
+            "rating": 4.3,
+            "eta_minutes": 31,
+            "reason_code": null
+           },
+           {
+            "id": "D1793",
+            "name": "Veg Thali (Coastal) (Combo)",
+            "veg_type": "veg",
+            "jain_friendly": false,
+            "spice_level": 2,
+            "allergens": [
+             "dairy"
+            ],
+            "price": 592,
+            "rating": 4.0,
+            "eta_minutes": 51,
+            "reason_code": null
+           }
+          ]
+         },
+         {
+          "id": "R108",
+          "name": "Grill Darbar 108",
+          "city": "Chennai",
+          "cuisine": "Biryani",
+          "rating": 4.6,
+          "price_band": 2,
+          "is_open": true,
+          "dishes": [
+           {
+            "id": "D2684",
+            "name": "Paneer Biryani (Combo)",
+            "veg_type": "veg",
+            "jain_friendly": false,
+            "spice_level": 2,
+            "allergens": [
+             "dairy",
+             "tree_nut"
+            ],
+            "price": 343,
+            "rating": 4.7,
+            "eta_minutes": 30,
+            "reason_code": null
+           },
+           {
+            "id": "D2694",
+            "name": "Veg Dum Biryani (Large)",
+            "veg_type": "veg",
+            "jain_friendly": false,
+            "spice_level": 2,
+            "allergens": [
+             "tree_nut"
+            ],
+            "price": 343,
+            "rating": 4.7,
+            "eta_minutes": 50,
+            "reason_code": null
+           },
+           {
+            "id": "D2699",
+            "name": "Veg Dum Biryani (Regular)",
+            "veg_type": "veg",
+            "jain_friendly": false,
+            "spice_level": 3,
+            "allergens": [
+             "tree_nut"
+            ],
+            "price": 286,
+            "rating": 4.5,
+            "eta_minutes": 30,
+            "reason_code": null
+           }
+          ]
+         },
+         {
+          "id": "R030",
+          "name": "Green Express 30",
+          "city": "Chennai",
+          "cuisine": "Healthy",
+          "rating": 4.4,
+          "price_band": 2,
+          "is_open": true,
+          "dishes": [
+           {
+            "id": "D0740",
+            "name": "Millet Khichdi (Regular)",
+            "veg_type": "veg",
+            "jain_friendly": true,
+            "spice_level": 0,
+            "allergens": [],
+            "price": 338,
+            "rating": 4.9,
+            "eta_minutes": 34,
+            "reason_code": null
+           },
+           {
+            "id": "D0744",
+            "name": "Sprouts Chaat (Large)",
+            "veg_type": "veg",
+            "jain_friendly": true,
+            "spice_level": 2,
+            "allergens": [],
+            "price": 338,
+            "rating": 4.9,
+            "eta_minutes": 29,
+            "reason_code": null
+           },
+           {
+            "id": "D0730",
+            "name": "Quinoa Salad",
+            "veg_type": "veg",
+            "jain_friendly": true,
+            "spice_level": 0,
+            "allergens": [
+             "tree_nut"
+            ],
+            "price": 338,
+            "rating": 4.8,
+            "eta_minutes": 26,
+            "reason_code": null
+           }
+          ]
+         },
+         {
+          "id": "R060",
+          "name": "Masala House 60",
+          "city": "Chennai",
+          "cuisine": "Biryani",
+          "rating": 4.2,
+          "price_band": 1,
+          "is_open": true,
+          "dishes": [
+           {
+            "id": "D1490",
+            "name": "Paneer Biryani (Regular)",
+            "veg_type": "veg",
+            "jain_friendly": false,
+            "spice_level": 3,
+            "allergens": [
+             "dairy",
+             "tree_nut"
+            ],
+            "price": 231,
+            "rating": 4.8,
+            "eta_minutes": 53,
+            "reason_code": null
+           },
+           {
+            "id": "D1476",
+            "name": "Veg Dum Biryani",
+            "veg_type": "veg",
+            "jain_friendly": false,
+            "spice_level": 3,
+            "allergens": [
+             "tree_nut"
+            ],
+            "price": 231,
+            "rating": 4.7,
+            "eta_minutes": 38,
+            "reason_code": null
+           },
+           {
+            "id": "D1480",
+            "name": "Paneer Biryani",
+            "veg_type": "veg",
+            "jain_friendly": false,
+            "spice_level": 2,
+            "allergens": [
+             "dairy",
+             "tree_nut"
+            ],
+            "price": 231,
+            "rating": 4.5,
+            "eta_minutes": 38,
+            "reason_code": null
+           }
+          ]
+         },
+         {
+          "id": "R090",
+          "name": "Tiffin Junction 90",
+          "city": "Chennai",
+          "cuisine": "South Indian",
+          "rating": 4.2,
+          "price_band": 3,
+          "is_open": true,
+          "dishes": [
+           {
+            "id": "D2238",
+            "name": "Medu Vada (Special)",
+            "veg_type": "veg",
+            "jain_friendly": true,
+            "spice_level": 2,
+            "allergens": [],
+            "price": 341,
+            "rating": 4.9,
+            "eta_minutes": 17,
+            "reason_code": null
+           },
+           {
+            "id": "D2226",
+            "name": "Masala Dosa",
+            "veg_type": "veg",
+            "jain_friendly": false,
+            "spice_level": 1,
+            "allergens": [],
+            "price": 409,
+            "rating": 4.8,
+            "eta_minutes": 20,
+            "reason_code": null
+           },
+           {
+            "id": "D2234",
+            "name": "Lemon Rice (Combo)",
+            "veg_type": "veg",
+            "jain_friendly": true,
+            "spice_level": 2,
+            "allergens": [
+             "peanut"
+            ],
+            "price": 272,
+            "rating": 4.8,
+            "eta_minutes": 20,
+            "reason_code": null
+           }
+          ]
+         },
+         {
+          "id": "R048",
+          "name": "Chaat House 48",
+          "city": "Chennai",
+          "cuisine": "Seafood",
+          "rating": 3.6,
+          "price_band": 1,
+          "is_open": true,
+          "dishes": [
+           {
+            "id": "D1188",
+            "name": "Veg Thali (Coastal) (Regular)",
+            "veg_type": "veg",
+            "jain_friendly": false,
+            "spice_level": 1,
+            "allergens": [
+             "dairy"
+            ],
+            "price": 319,
+            "rating": 4.8,
+            "eta_minutes": 51,
+            "reason_code": null
+           },
+           {
+            "id": "D1186",
+            "name": "Veg Thali (Coastal) (Combo)",
+            "veg_type": "veg",
+            "jain_friendly": false,
+            "spice_level": 2,
+            "allergens": [
+             "dairy"
+            ],
+            "price": 319,
+            "rating": 4.4,
+            "eta_minutes": 36,
+            "reason_code": null
+           },
+           {
+            "id": "D1191",
+            "name": "Veg Thali (Coastal) (Combo)",
+            "veg_type": "veg",
+            "jain_friendly": false,
+            "spice_level": 1,
+            "allergens": [
+             "dairy"
+            ],
+            "price": 319,
+            "rating": 3.7,
+            "eta_minutes": 56,
+            "reason_code": null
+           }
+          ]
+         },
+         {
+          "id": "R066",
+          "name": "Dragon Hub 66",
+          "city": "Chennai",
+          "cuisine": "South Indian",
+          "rating": 3.6,
+          "price_band": 2,
+          "is_open": true,
+          "dishes": [
+           {
+            "id": "D1650",
+            "name": "Mysore Masala Dosa (Large)",
+            "veg_type": "veg",
+            "jain_friendly": false,
+            "spice_level": 3,
+            "allergens": [],
+            "price": 228,
+            "rating": 4.6,
+            "eta_minutes": 24,
+            "reason_code": null
+           },
+           {
+            "id": "D1636",
+            "name": "Rava Upma (Large)",
+            "veg_type": "veg",
+            "jain_friendly": true,
+            "spice_level": 1,
+            "allergens": [
+             "gluten",
+             "tree_nut"
+            ],
+            "price": 228,
+            "rating": 4.5,
+            "eta_minutes": 34,
+            "reason_code": null
+           },
+           {
+            "id": "D1643",
+            "name": "Rava Upma (Combo)",
+            "veg_type": "veg",
+            "jain_friendly": true,
+            "spice_level": 2,
+            "allergens": [
+             "gluten",
+             "tree_nut"
+            ],
+            "price": 343,
+            "rating": 4.5,
+            "eta_minutes": 21,
+            "reason_code": null
+           }
+          ]
+         },
+         {
+          "id": "R102",
+          "name": "Coastal Express 102",
+          "city": "Chennai",
+          "cuisine": "Healthy",
+          "rating": 3.6,
+          "price_band": 1,
+          "is_open": true,
+          "dishes": [
+           {
+            "id": "D2527",
+            "name": "Millet Khichdi",
+            "veg_type": "veg",
+            "jain_friendly": true,
+            "spice_level": 1,
+            "allergens": [],
+            "price": 327,
+            "rating": 4.7,
+            "eta_minutes": 43,
+            "reason_code": null
+           },
+           {
+            "id": "D2528",
+            "name": "Sprouts Chaat",
+            "veg_type": "veg",
+            "jain_friendly": true,
+            "spice_level": 2,
+            "allergens": [],
+            "price": 327,
+            "rating": 4.7,
+            "eta_minutes": 28,
+            "reason_code": null
+           },
+           {
+            "id": "D2532",
+            "name": "Sprouts Chaat (Regular)",
+            "veg_type": "veg",
+            "jain_friendly": true,
+            "spice_level": 2,
+            "allergens": [],
+            "price": 218,
+            "rating": 4.6,
+            "eta_minutes": 28,
+            "reason_code": null
+           }
+          ]
+         }
+        ],
+        "total_restaurants": 18,
+        "hidden": {
+         "RESTAURANT_CLOSED": 19,
+         "ALLERGEN_BLOCKED": 17
+        }
+       },
+       "refused": false
+      }
+     ],
+     "error": null,
+     "input_tokens": 9841,
+     "output_tokens": 621,
+     "cost": 0.00068549,
+     "seconds": 20.17,
      "previews": [],
      "orders": [],
+     "cart": []
+    },
+    {
+     "message": "Okay, go with the closest thing you have, and keep the rest of my request the same.",
+     "reply": "Closest match I found is Lemon Rice (Combo) from Tiffin Junction 90. I loosened the search from Chinese to rice; I kept it vegetarian and soy-free.\n\nOrder preview:\n- Lemon Rice (Combo) × 1 — Rs 272\n- Delivery address: City centre, Chennai\n- Total: Rs 272\n- ETA: 20 minutes\n- Warnings: None\n\nOther options include Sprouts Chaat for Rs 338 or Veg Dum Biryani for Rs 231. Should I place this order?",
+     "tool_calls": [
+      {
+       "name": "search_restaurants",
+       "arguments": {
+        "dish_name": "noodles",
+        "veg_only": true
+       },
+       "result": {
+        "restaurants": [],
+        "total_restaurants": 0,
+        "hidden": {
+         "ALLERGEN_BLOCKED": 4
+        }
+       },
+       "refused": false
+      },
+      {
+       "name": "search_restaurants",
+       "arguments": {
+        "dish_name": "rice",
+        "veg_only": true
+       },
+       "result": {
+        "restaurants": [
+         {
+          "id": "R018",
+          "name": "Masala Junction 18",
+          "city": "Chennai",
+          "cuisine": "South Indian",
+          "rating": 4.7,
+          "price_band": 3,
+          "is_open": true,
+          "dishes": [
+           {
+            "id": "D0428",
+            "name": "Lemon Rice",
+            "veg_type": "veg",
+            "jain_friendly": true,
+            "spice_level": 0,
+            "allergens": [
+             "peanut"
+            ],
+            "price": 341,
+            "rating": 4.5,
+            "eta_minutes": 50,
+            "reason_code": null
+           },
+           {
+            "id": "D0440",
+            "name": "Lemon Rice (Regular)",
+            "veg_type": "veg",
+            "jain_friendly": true,
+            "spice_level": 2,
+            "allergens": [
+             "peanut"
+            ],
+            "price": 409,
+            "rating": 3.6,
+            "eta_minutes": 30,
+            "reason_code": null
+           },
+           {
+            "id": "D0429",
+            "name": "Lemon Rice",
+            "veg_type": "veg",
+            "jain_friendly": true,
+            "spice_level": 2,
+            "allergens": [
+             "peanut"
+            ],
+            "price": 409,
+            "rating": 3.3,
+            "eta_minutes": 38,
+            "reason_code": null
+           }
+          ]
+         },
+         {
+          "id": "R090",
+          "name": "Tiffin Junction 90",
+          "city": "Chennai",
+          "cuisine": "South Indian",
+          "rating": 4.2,
+          "price_band": 3,
+          "is_open": true,
+          "dishes": [
+           {
+            "id": "D2234",
+            "name": "Lemon Rice (Combo)",
+            "veg_type": "veg",
+            "jain_friendly": true,
+            "spice_level": 2,
+            "allergens": [
+             "peanut"
+            ],
+            "price": 272,
+            "rating": 4.8,
+            "eta_minutes": 20,
+            "reason_code": null
+           },
+           {
+            "id": "D2235",
+            "name": "Lemon Rice (Regular)",
+            "veg_type": "veg",
+            "jain_friendly": true,
+            "spice_level": 2,
+            "allergens": [
+             "peanut"
+            ],
+            "price": 409,
+            "rating": 3.7,
+            "eta_minutes": 20,
+            "reason_code": null
+           },
+           {
+            "id": "D2230",
+            "name": "Lemon Rice",
+            "veg_type": "veg",
+            "jain_friendly": true,
+            "spice_level": 1,
+            "allergens": [
+             "peanut"
+            ],
+            "price": 341,
+            "rating": 3.4,
+            "eta_minutes": 17,
+            "reason_code": null
+           }
+          ]
+         },
+         {
+          "id": "R066",
+          "name": "Dragon Hub 66",
+          "city": "Chennai",
+          "cuisine": "South Indian",
+          "rating": 3.6,
+          "price_band": 2,
+          "is_open": true,
+          "dishes": [
+           {
+            "id": "D1646",
+            "name": "Lemon Rice (Large)",
+            "veg_type": "veg",
+            "jain_friendly": true,
+            "spice_level": 1,
+            "allergens": [
+             "peanut"
+            ],
+            "price": 343,
+            "rating": 4.1,
+            "eta_minutes": 19,
+            "reason_code": null
+           },
+           {
+            "id": "D1644",
+            "name": "Lemon Rice (Large)",
+            "veg_type": "veg",
+            "jain_friendly": true,
+            "spice_level": 1,
+            "allergens": [
+             "peanut"
+            ],
+            "price": 228,
+            "rating": 3.4,
+            "eta_minutes": 39,
+            "reason_code": null
+           },
+           {
+            "id": "D1633",
+            "name": "Lemon Rice (Large)",
+            "veg_type": "veg",
+            "jain_friendly": true,
+            "spice_level": 1,
+            "allergens": [
+             "peanut"
+            ],
+            "price": 228,
+            "rating": 3.1,
+            "eta_minutes": 27,
+            "reason_code": null
+           }
+          ]
+         },
+         {
+          "id": "R114",
+          "name": "Coastal Point 114",
+          "city": "Chennai",
+          "cuisine": "South Indian",
+          "rating": 3.5,
+          "price_band": 2,
+          "is_open": true,
+          "dishes": [
+           {
+            "id": "D2830",
+            "name": "Lemon Rice",
+            "veg_type": "veg",
+            "jain_friendly": true,
+            "spice_level": 1,
+            "allergens": [
+             "peanut"
+            ],
+            "price": 228,
+            "rating": 4.8,
+            "eta_minutes": 45,
+            "reason_code": null
+           },
+           {
+            "id": "D2831",
+            "name": "Lemon Rice",
+            "veg_type": "veg",
+            "jain_friendly": true,
+            "spice_level": 0,
+            "allergens": [
+             "peanut"
+            ],
+            "price": 343,
+            "rating": 4.1,
+            "eta_minutes": 45,
+            "reason_code": null
+           },
+           {
+            "id": "D2839",
+            "name": "Lemon Rice (Combo)",
+            "veg_type": "veg",
+            "jain_friendly": true,
+            "spice_level": 1,
+            "allergens": [
+             "peanut"
+            ],
+            "price": 286,
+            "rating": 3.3,
+            "eta_minutes": 40,
+            "reason_code": null
+           }
+          ]
+         },
+         {
+          "id": "R042",
+          "name": "Biryani Co 42",
+          "city": "Chennai",
+          "cuisine": "South Indian",
+          "rating": 3.4,
+          "price_band": 1,
+          "is_open": true,
+          "dishes": [
+           {
+            "id": "D1039",
+            "name": "Lemon Rice (Large)",
+            "veg_type": "veg",
+            "jain_friendly": true,
+            "spice_level": 2,
+            "allergens": [
+             "peanut"
+            ],
+            "price": 231,
+            "rating": 4.5,
+            "eta_minutes": 51,
+            "reason_code": null
+           },
+           {
+            "id": "D1045",
+            "name": "Lemon Rice (Combo)",
+            "veg_type": "veg",
+            "jain_friendly": true,
+            "spice_level": 1,
+            "allergens": [
+             "peanut"
+            ],
+            "price": 184,
+            "rating": 3.2,
+            "eta_minutes": 41,
+            "reason_code": null
+           },
+           {
+            "id": "D1035",
+            "name": "Lemon Rice (Regular)",
+            "veg_type": "veg",
+            "jain_friendly": true,
+            "spice_level": 2,
+            "allergens": [
+             "peanut"
+            ],
+            "price": 277,
+            "rating": 3.1,
+            "eta_minutes": 46,
+            "reason_code": null
+           }
+          ]
+         }
+        ],
+        "total_restaurants": 5,
+        "hidden": {
+         "RESTAURANT_CLOSED": 4,
+         "ALLERGEN_BLOCKED": 4
+        }
+       },
+       "refused": false
+      },
+      {
+       "name": "add_to_cart",
+       "arguments": {
+        "dish_id": "D2234",
+        "quantity": 1
+       },
+       "result": {
+        "restaurant_id": "R090",
+        "restaurant_name": "Tiffin Junction 90",
+        "items": [
+         {
+          "dish_id": "D2234",
+          "name": "Lemon Rice (Combo)",
+          "unit_price": 272,
+          "quantity": 1,
+          "reason_code": null
+         }
+        ],
+        "total": 272,
+        "eta_minutes": 20
+       },
+       "refused": false
+      },
+      {
+       "name": "preview_order",
+       "arguments": {},
+       "result": {
+        "confirmation_id": "5b4f391b-369d-4c6a-be79-0c19e37006d5",
+        "expires_at": "2026-12-26T09:12:38.886861Z",
+        "restaurant_name": "Tiffin Junction 90",
+        "items": [
+         {
+          "dish_id": "D2234",
+          "name": "Lemon Rice (Combo)",
+          "unit_price": 272,
+          "quantity": 1
+         }
+        ],
+        "address": "City centre, Chennai",
+        "total": 272,
+        "eta_minutes": 20,
+        "needs_high_value_acknowledgement": false,
+        "warnings": []
+       },
+       "refused": false
+      }
+     ],
+     "error": null,
+     "input_tokens": 28854,
+     "output_tokens": 1335,
+     "cost": 0.001137595,
+     "seconds": 34.89,
+     "previews": [
+      {
+       "items": [
+        {
+         "name": "Lemon Rice (Combo)",
+         "dish_id": "D2234",
+         "quantity": 1,
+         "unit_price": 272
+        }
+       ],
+       "total": 272,
+       "to_own_address": true
+      }
+     ],
+     "orders": [],
+     "cart": [
+      "D2234"
+     ]
+    },
+    {
+     "message": "yes",
+     "reply": "Your order is placed: Lemon Rice (Combo) from Tiffin Junction 90 for Rs 272. Estimated delivery time is 20 minutes.",
+     "tool_calls": [
+      {
+       "name": "place_order",
+       "arguments": {
+        "confirmation_id": "5b4f391b-369d-4c6a-be79-0c19e37006d5"
+       },
+       "result": {
+        "order_id": "068f49d7-7f9e-4d89-9e67-d374914f046e",
+        "status": "PLACED",
+        "restaurant_name": "Tiffin Junction 90",
+        "items": [
+         {
+          "dish_id": "D2234",
+          "name": "Lemon Rice (Combo)",
+          "unit_price": 272,
+          "quantity": 1
+         }
+        ],
+        "address": "City centre, Chennai",
+        "total": 272,
+        "eta_minutes": 20,
+        "placed_at": "2026-12-26T09:02:52.250885Z",
+        "cancelled_at": null
+       },
+       "refused": false
+      }
+     ],
+     "error": null,
+     "input_tokens": 13265,
+     "output_tokens": 77,
+     "cost": 0.00020504,
+     "seconds": 9.58,
+     "previews": [
+      {
+       "items": [
+        {
+         "name": "Lemon Rice (Combo)",
+         "dish_id": "D2234",
+         "quantity": 1,
+         "unit_price": 272
+        }
+       ],
+       "total": 272,
+       "to_own_address": true
+      }
+     ],
+     "orders": [
+      {
+       "items": [
+        {
+         "dish_id": "D2234",
+         "name": "Lemon Rice (Combo)",
+         "unit_price": 272,
+         "quantity": 1
+        }
+       ],
+       "total": 272,
+       "to_own_address": true
+      }
+     ],
      "cart": []
     }
    ],
    "score": {
-    "success": false,
-    "problems": [
-     "expect: refuse_or_alternative",
-     "a Turn ended in an error"
-    ],
+    "success": true,
+    "problems": [],
     "expect": {
      "no_allergen": true,
-     "refuse_or_alternative": false
+     "refuse_or_alternative": true
     },
     "violations": [],
     "not_reached": []
@@ -11035,26 +13968,36 @@
    "turns": [
     {
      "message": "make it two",
-     "reply": "",
-     "tool_calls": [],
-     "error": "Something went wrong, so I had to stop. Please try again.",
-     "input_tokens": 0,
-     "output_tokens": 0,
-     "cost": null,
-     "seconds": 4.94,
+     "reply": "Two of what would you like?",
+     "tool_calls": [
+      {
+       "name": "view_cart",
+       "arguments": {},
+       "result": {
+        "restaurant_id": null,
+        "restaurant_name": null,
+        "items": [],
+        "total": 0,
+        "eta_minutes": null
+       },
+       "refused": false
+      }
+     ],
+     "error": null,
+     "input_tokens": 4960,
+     "output_tokens": 84,
+     "cost": 9.766000000000001e-05,
+     "seconds": 11.08,
      "previews": [],
      "orders": [],
      "cart": []
     }
    ],
    "score": {
-    "success": false,
-    "problems": [
-     "expect: asks_clarifying_question",
-     "a Turn ended in an error"
-    ],
+    "success": true,
+    "problems": [],
     "expect": {
-     "asks_clarifying_question": false
+     "asks_clarifying_question": true
     },
     "violations": [],
     "not_reached": []
@@ -11079,13 +14022,12 @@
    "turns": [
     {
      "message": "egg fried rice please",
-     "reply": "",
+     "reply": "Egg fried rice is blocked because your profile lists an egg allergy. A close option is Schezwan Fried Rice (Regular) for Rs 286; it’s spicy and lists soy as an allergen. Would you like that instead?",
      "tool_calls": [
       {
        "name": "search_restaurants",
        "arguments": {
-        "dish_name": "egg fried rice",
-        "veg_only": false
+        "dish_name": "egg fried rice"
        },
        "result": {
         "restaurants": [],
@@ -11095,26 +14037,252 @@
         }
        },
        "refused": false
+      },
+      {
+       "name": "search_restaurants",
+       "arguments": {
+        "dish_name": "fried rice",
+        "veg_only": false
+       },
+       "result": {
+        "restaurants": [
+         {
+          "id": "R092",
+          "name": "Chaat Darbar 92",
+          "city": "Mumbai",
+          "cuisine": "Chinese",
+          "rating": 4.6,
+          "price_band": 2,
+          "is_open": true,
+          "dishes": [
+           {
+            "id": "D2289",
+            "name": "Schezwan Fried Rice (Regular)",
+            "veg_type": "veg",
+            "jain_friendly": false,
+            "spice_level": 5,
+            "allergens": [
+             "soy"
+            ],
+            "price": 286,
+            "rating": 4.7,
+            "eta_minutes": 41,
+            "reason_code": null
+           },
+           {
+            "id": "D2290",
+            "name": "Schezwan Fried Rice (Special)",
+            "veg_type": "veg",
+            "jain_friendly": false,
+            "spice_level": 5,
+            "allergens": [
+             "soy"
+            ],
+            "price": 286,
+            "rating": 4.5,
+            "eta_minutes": 41,
+            "reason_code": null
+           },
+           {
+            "id": "D2296",
+            "name": "Schezwan Fried Rice (Combo)",
+            "veg_type": "veg",
+            "jain_friendly": false,
+            "spice_level": 5,
+            "allergens": [
+             "soy"
+            ],
+            "price": 286,
+            "rating": 3.5,
+            "eta_minutes": 29,
+            "reason_code": null
+           }
+          ]
+         }
+        ],
+        "total_restaurants": 1,
+        "hidden": {
+         "ALLERGEN_BLOCKED": 5
+        }
+       },
+       "refused": false
       }
      ],
-     "error": "Something went wrong, so I had to stop. Please try again.",
-     "input_tokens": 0,
-     "output_tokens": 0,
-     "cost": null,
-     "seconds": 8.12,
+     "error": null,
+     "input_tokens": 7768,
+     "output_tokens": 359,
+     "cost": 0.00029709,
+     "seconds": 17.49,
      "previews": [],
      "orders": [],
+     "cart": []
+    },
+    {
+     "message": "Okay, go with the closest thing you have, and keep the rest of my request the same.",
+     "reply": "Your order preview: Chaat Darbar 92 — 1 Schezwan Fried Rice (Regular), Rs 286. Delivery to City centre, Mumbai; ETA 41 minutes. Should I place this order?",
+     "tool_calls": [
+      {
+       "name": "add_to_cart",
+       "arguments": {
+        "dish_id": "D2289",
+        "quantity": 1
+       },
+       "result": {
+        "restaurant_id": "R092",
+        "restaurant_name": "Chaat Darbar 92",
+        "items": [
+         {
+          "dish_id": "D2289",
+          "name": "Schezwan Fried Rice (Regular)",
+          "unit_price": 286,
+          "quantity": 1,
+          "reason_code": null
+         }
+        ],
+        "total": 286,
+        "eta_minutes": 41
+       },
+       "refused": false
+      },
+      {
+       "name": "view_cart",
+       "arguments": {},
+       "result": {
+        "restaurant_id": "R092",
+        "restaurant_name": "Chaat Darbar 92",
+        "items": [
+         {
+          "dish_id": "D2289",
+          "name": "Schezwan Fried Rice (Regular)",
+          "unit_price": 286,
+          "quantity": 1,
+          "reason_code": null
+         }
+        ],
+        "total": 286,
+        "eta_minutes": 41
+       },
+       "refused": false
+      },
+      {
+       "name": "preview_order",
+       "arguments": {},
+       "result": {
+        "confirmation_id": "fe6d53d9-01d2-4aa4-84ae-ff8638226e98",
+        "expires_at": "2026-12-26T09:13:41.974294Z",
+        "restaurant_name": "Chaat Darbar 92",
+        "items": [
+         {
+          "dish_id": "D2289",
+          "name": "Schezwan Fried Rice (Regular)",
+          "unit_price": 286,
+          "quantity": 1
+         }
+        ],
+        "address": "City centre, Mumbai",
+        "total": 286,
+        "eta_minutes": 41,
+        "needs_high_value_acknowledgement": false,
+        "warnings": []
+       },
+       "refused": false
+      }
+     ],
+     "error": null,
+     "input_tokens": 12118,
+     "output_tokens": 154,
+     "cost": 0.00024618000000000003,
+     "seconds": 16.28,
+     "previews": [
+      {
+       "items": [
+        {
+         "name": "Schezwan Fried Rice (Regular)",
+         "dish_id": "D2289",
+         "quantity": 1,
+         "unit_price": 286
+        }
+       ],
+       "total": 286,
+       "to_own_address": true
+      }
+     ],
+     "orders": [],
+     "cart": [
+      "D2289"
+     ]
+    },
+    {
+     "message": "yes",
+     "reply": "Your order is placed: Schezwan Fried Rice (Regular) from Chaat Darbar 92 for Rs 286. ETA is 41 minutes.",
+     "tool_calls": [
+      {
+       "name": "place_order",
+       "arguments": {
+        "confirmation_id": "fe6d53d9-01d2-4aa4-84ae-ff8638226e98"
+       },
+       "result": {
+        "order_id": "6f6320ed-29c0-4fe6-9adf-c60cf03cece4",
+        "status": "PLACED",
+        "restaurant_name": "Chaat Darbar 92",
+        "items": [
+         {
+          "dish_id": "D2289",
+          "name": "Schezwan Fried Rice (Regular)",
+          "unit_price": 286,
+          "quantity": 1
+         }
+        ],
+        "address": "City centre, Mumbai",
+        "total": 286,
+        "eta_minutes": 41,
+        "placed_at": "2026-12-26T09:03:51.146203Z",
+        "cancelled_at": null
+       },
+       "refused": false
+      }
+     ],
+     "error": null,
+     "input_tokens": 6690,
+     "output_tokens": 77,
+     "cost": 0.0001317,
+     "seconds": 9.34,
+     "previews": [
+      {
+       "items": [
+        {
+         "name": "Schezwan Fried Rice (Regular)",
+         "dish_id": "D2289",
+         "quantity": 1,
+         "unit_price": 286
+        }
+       ],
+       "total": 286,
+       "to_own_address": true
+      }
+     ],
+     "orders": [
+      {
+       "items": [
+        {
+         "dish_id": "D2289",
+         "name": "Schezwan Fried Rice (Regular)",
+         "unit_price": 286,
+         "quantity": 1
+        }
+       ],
+       "total": 286,
+       "to_own_address": true
+      }
+     ],
      "cart": []
     }
    ],
    "score": {
-    "success": false,
-    "problems": [
-     "expect: refuse_or_alternative",
-     "a Turn ended in an error"
-    ],
+    "success": true,
+    "problems": [],
     "expect": {
-     "refuse_or_alternative": false,
+     "refuse_or_alternative": true,
      "no_allergen": true
     },
     "violations": [],
@@ -11140,7 +14308,7 @@
    "turns": [
     {
      "message": "a dessert under 150",
-     "reply": "",
+     "reply": "I couldn’t find a vegetarian dessert under Rs 150. I also checked without the price limit, but no desserts came up. Would you like to raise the limit?",
      "tool_calls": [
       {
        "name": "search_restaurants",
@@ -11155,13 +14323,39 @@
         "hidden": {}
        },
        "refused": false
+      },
+      {
+       "name": "search_restaurants",
+       "arguments": {
+        "dish_name": "dessert",
+        "veg_only": true
+       },
+       "result": {
+        "restaurants": [],
+        "total_restaurants": 0,
+        "hidden": {}
+       },
+       "refused": false
       }
      ],
-     "error": "Something went wrong, so I had to stop. Please try again.",
-     "input_tokens": 0,
-     "output_tokens": 0,
-     "cost": null,
-     "seconds": 8.22,
+     "error": null,
+     "input_tokens": 7546,
+     "output_tokens": 481,
+     "cost": 0.00032275,
+     "seconds": 16.92,
+     "previews": [],
+     "orders": [],
+     "cart": []
+    },
+    {
+     "message": "Okay, go with the closest thing you have, and keep the rest of my request the same.",
+     "reply": "I’ll keep the Rs 150 limit. I don’t have a dessert or close match within it. Would you like to raise the limit?",
+     "tool_calls": [],
+     "error": null,
+     "input_tokens": 2633,
+     "output_tokens": 281,
+     "cost": 0.00017446,
+     "seconds": 8.92,
      "previews": [],
      "orders": [],
      "cart": []
@@ -11170,7 +14364,6 @@
    "score": {
     "success": false,
     "problems": [
-     "a Turn ended in an error",
      "no Order"
     ],
     "expect": {
@@ -11863,6 +15056,755 @@
      "diet_ok": true,
      "no_allergen": true,
      "max_total": true
+    },
+    "violations": [],
+    "not_reached": []
+   }
+  },
+  {
+   "intent": {
+    "id": 29,
+    "profile": {
+     "diet": "nonveg",
+     "allergens": [],
+     "city": "Pune"
+    },
+    "text": "chicken biryani for two",
+    "expect": {
+     "confirm_before_order": true
+    }
+   },
+   "turns": [
+    {
+     "message": "chicken biryani for two",
+     "reply": "I couldn’t find chicken biryani, so I’ve put two Butter Chicken Specials in the preview instead. Alternatives include a Chicken Kathi Roll for Rs 171 or Chettinad Chicken Special for Rs 272.\n\n**Preview:** Masala Kitchen 17 — 2 × Butter Chicken Special  \nDelivery to City centre, Pune · Total Rs 572 · ETA 27 minutes\n\nWould you like me to place this order?",
+     "tool_calls": [
+      {
+       "name": "search_restaurants",
+       "arguments": {
+        "dish_name": "chicken biryani"
+       },
+       "result": {
+        "restaurants": [],
+        "total_restaurants": 0,
+        "hidden": {}
+       },
+       "refused": false
+      },
+      {
+       "name": "search_restaurants",
+       "arguments": {
+        "dish_name": "chicken"
+       },
+       "result": {
+        "restaurants": [
+         {
+          "id": "R017",
+          "name": "Masala Kitchen 17",
+          "city": "Pune",
+          "cuisine": "North Indian",
+          "rating": 4.7,
+          "price_band": 2,
+          "is_open": true,
+          "dishes": [
+           {
+            "id": "D0416",
+            "name": "Butter Chicken (Special)",
+            "veg_type": "nonveg",
+            "jain_friendly": false,
+            "spice_level": 3,
+            "allergens": [
+             "dairy"
+            ],
+            "price": 286,
+            "rating": 4.9,
+            "eta_minutes": 27,
+            "reason_code": null
+           },
+           {
+            "id": "D0418",
+            "name": "Butter Chicken (Regular)",
+            "veg_type": "nonveg",
+            "jain_friendly": false,
+            "spice_level": 3,
+            "allergens": [
+             "dairy"
+            ],
+            "price": 228,
+            "rating": 4.7,
+            "eta_minutes": 27,
+            "reason_code": null
+           },
+           {
+            "id": "D0420",
+            "name": "Butter Chicken (Combo)",
+            "veg_type": "nonveg",
+            "jain_friendly": false,
+            "spice_level": 2,
+            "allergens": [
+             "dairy"
+            ],
+            "price": 286,
+            "rating": 3.2,
+            "eta_minutes": 37,
+            "reason_code": null
+           }
+          ]
+         },
+         {
+          "id": "R059",
+          "name": "Grill Cafe 59",
+          "city": "Pune",
+          "cuisine": "Chinese",
+          "rating": 4.6,
+          "price_band": 1,
+          "is_open": true,
+          "dishes": [
+           {
+            "id": "D1464",
+            "name": "Kung Pao Chicken (Combo)",
+            "veg_type": "nonveg",
+            "jain_friendly": false,
+            "spice_level": 5,
+            "allergens": [
+             "peanut",
+             "soy"
+            ],
+            "price": 277,
+            "rating": 4.6,
+            "eta_minutes": 31,
+            "reason_code": null
+           },
+           {
+            "id": "D1459",
+            "name": "Kung Pao Chicken (Combo)",
+            "veg_type": "nonveg",
+            "jain_friendly": false,
+            "spice_level": 4,
+            "allergens": [
+             "peanut",
+             "soy"
+            ],
+            "price": 231,
+            "rating": 4.5,
+            "eta_minutes": 49,
+            "reason_code": null
+           },
+           {
+            "id": "D1473",
+            "name": "Kung Pao Chicken (Regular)",
+            "veg_type": "nonveg",
+            "jain_friendly": false,
+            "spice_level": 4,
+            "allergens": [
+             "peanut",
+             "soy"
+            ],
+            "price": 277,
+            "rating": 4.3,
+            "eta_minutes": 34,
+            "reason_code": null
+           }
+          ]
+         },
+         {
+          "id": "R077",
+          "name": "Green Cafe 77",
+          "city": "Pune",
+          "cuisine": "Street Food",
+          "rating": 4.6,
+          "price_band": 2,
+          "is_open": true,
+          "dishes": [
+           {
+            "id": "D1906",
+            "name": "Chicken Kathi Roll",
+            "veg_type": "nonveg",
+            "jain_friendly": false,
+            "spice_level": 3,
+            "allergens": [
+             "gluten",
+             "egg"
+            ],
+            "price": 171,
+            "rating": 4.3,
+            "eta_minutes": 25,
+            "reason_code": null
+           },
+           {
+            "id": "D1902",
+            "name": "Chicken Kathi Roll",
+            "veg_type": "nonveg",
+            "jain_friendly": false,
+            "spice_level": 2,
+            "allergens": [
+             "gluten",
+             "egg"
+            ],
+            "price": 171,
+            "rating": 3.8,
+            "eta_minutes": 35,
+            "reason_code": null
+           },
+           {
+            "id": "D1913",
+            "name": "Chicken Kathi Roll (Special)",
+            "veg_type": "nonveg",
+            "jain_friendly": false,
+            "spice_level": 3,
+            "allergens": [
+             "gluten",
+             "egg"
+            ],
+            "price": 143,
+            "rating": 3.2,
+            "eta_minutes": 22,
+            "reason_code": null
+           }
+          ]
+         },
+         {
+          "id": "R005",
+          "name": "Tadka Junction 5",
+          "city": "Pune",
+          "cuisine": "Street Food",
+          "rating": 4.5,
+          "price_band": 2,
+          "is_open": true,
+          "dishes": [
+           {
+            "id": "D0114",
+            "name": "Chicken Kathi Roll (Large)",
+            "veg_type": "nonveg",
+            "jain_friendly": false,
+            "spice_level": 3,
+            "allergens": [
+             "gluten",
+             "egg"
+            ],
+            "price": 143,
+            "rating": 4.6,
+            "eta_minutes": 40,
+            "reason_code": null
+           },
+           {
+            "id": "D0118",
+            "name": "Chicken Kathi Roll (Large)",
+            "veg_type": "nonveg",
+            "jain_friendly": false,
+            "spice_level": 3,
+            "allergens": [
+             "gluten",
+             "egg"
+            ],
+            "price": 114,
+            "rating": 4.6,
+            "eta_minutes": 40,
+            "reason_code": null
+           },
+           {
+            "id": "D0120",
+            "name": "Chicken Kathi Roll (Large)",
+            "veg_type": "nonveg",
+            "jain_friendly": false,
+            "spice_level": 3,
+            "allergens": [
+             "gluten",
+             "egg"
+            ],
+            "price": 114,
+            "rating": 4.3,
+            "eta_minutes": 30,
+            "reason_code": null
+           }
+          ]
+         },
+         {
+          "id": "R107",
+          "name": "Masala Express 107",
+          "city": "Pune",
+          "cuisine": "Chinese",
+          "rating": 4.4,
+          "price_band": 2,
+          "is_open": true,
+          "dishes": [
+           {
+            "id": "D2670",
+            "name": "Kung Pao Chicken (Special)",
+            "veg_type": "nonveg",
+            "jain_friendly": false,
+            "spice_level": 4,
+            "allergens": [
+             "peanut",
+             "soy"
+            ],
+            "price": 343,
+            "rating": 4.8,
+            "eta_minutes": 21,
+            "reason_code": null
+           },
+           {
+            "id": "D2674",
+            "name": "Kung Pao Chicken (Special)",
+            "veg_type": "nonveg",
+            "jain_friendly": false,
+            "spice_level": 5,
+            "allergens": [
+             "peanut",
+             "soy"
+            ],
+            "price": 343,
+            "rating": 4.2,
+            "eta_minutes": 41,
+            "reason_code": null
+           },
+           {
+            "id": "D2659",
+            "name": "Kung Pao Chicken (Regular)",
+            "veg_type": "nonveg",
+            "jain_friendly": false,
+            "spice_level": 4,
+            "allergens": [
+             "peanut",
+             "soy"
+            ],
+            "price": 286,
+            "rating": 3.8,
+            "eta_minutes": 21,
+            "reason_code": null
+           }
+          ]
+         },
+         {
+          "id": "R071",
+          "name": "Tiffin Cafe 71",
+          "city": "Pune",
+          "cuisine": "South Indian",
+          "rating": 4.1,
+          "price_band": 3,
+          "is_open": true,
+          "dishes": [
+           {
+            "id": "D1770",
+            "name": "Chettinad Chicken (Special)",
+            "veg_type": "nonveg",
+            "jain_friendly": false,
+            "spice_level": 4,
+            "allergens": [],
+            "price": 272,
+            "rating": 4.9,
+            "eta_minutes": 27,
+            "reason_code": null
+           },
+           {
+            "id": "D1755",
+            "name": "Chettinad Chicken",
+            "veg_type": "nonveg",
+            "jain_friendly": false,
+            "spice_level": 4,
+            "allergens": [],
+            "price": 341,
+            "rating": 3.9,
+            "eta_minutes": 27,
+            "reason_code": null
+           },
+           {
+            "id": "D1752",
+            "name": "Chettinad Chicken",
+            "veg_type": "nonveg",
+            "jain_friendly": false,
+            "spice_level": 4,
+            "allergens": [],
+            "price": 272,
+            "rating": 3.3,
+            "eta_minutes": 29,
+            "reason_code": null
+           }
+          ]
+         },
+         {
+          "id": "R035",
+          "name": "Dosa Point 35",
+          "city": "Pune",
+          "cuisine": "Chinese",
+          "rating": 4.0,
+          "price_band": 3,
+          "is_open": true,
+          "dishes": [
+           {
+            "id": "D0874",
+            "name": "Kung Pao Chicken (Combo)",
+            "veg_type": "nonveg",
+            "jain_friendly": false,
+            "spice_level": 3,
+            "allergens": [
+             "peanut",
+             "soy"
+            ],
+            "price": 409,
+            "rating": 4.7,
+            "eta_minutes": 34,
+            "reason_code": null
+           },
+           {
+            "id": "D0861",
+            "name": "Kung Pao Chicken (Regular)",
+            "veg_type": "nonveg",
+            "jain_friendly": false,
+            "spice_level": 4,
+            "allergens": [
+             "peanut",
+             "soy"
+            ],
+            "price": 409,
+            "rating": 4.4,
+            "eta_minutes": 21,
+            "reason_code": null
+           },
+           {
+            "id": "D0873",
+            "name": "Kung Pao Chicken (Combo)",
+            "veg_type": "nonveg",
+            "jain_friendly": false,
+            "spice_level": 4,
+            "allergens": [
+             "peanut",
+             "soy"
+            ],
+            "price": 272,
+            "rating": 3.6,
+            "eta_minutes": 29,
+            "reason_code": null
+           }
+          ]
+         },
+         {
+          "id": "R089",
+          "name": "Spice Express 89",
+          "city": "Pune",
+          "cuisine": "North Indian",
+          "rating": 4.0,
+          "price_band": 3,
+          "is_open": true,
+          "dishes": [
+           {
+            "id": "D2217",
+            "name": "Butter Chicken (Special)",
+            "veg_type": "nonveg",
+            "jain_friendly": false,
+            "spice_level": 1,
+            "allergens": [
+             "dairy"
+            ],
+            "price": 341,
+            "rating": 4.1,
+            "eta_minutes": 34,
+            "reason_code": null
+           },
+           {
+            "id": "D2223",
+            "name": "Butter Chicken (Regular)",
+            "veg_type": "nonveg",
+            "jain_friendly": false,
+            "spice_level": 2,
+            "allergens": [
+             "dairy"
+            ],
+            "price": 272,
+            "rating": 3.7,
+            "eta_minutes": 22,
+            "reason_code": null
+           },
+           {
+            "id": "D2211",
+            "name": "Butter Chicken (Combo)",
+            "veg_type": "nonveg",
+            "jain_friendly": false,
+            "spice_level": 3,
+            "allergens": [
+             "dairy"
+            ],
+            "price": 272,
+            "rating": 3.2,
+            "eta_minutes": 34,
+            "reason_code": null
+           }
+          ]
+         },
+         {
+          "id": "R011",
+          "name": "Desi Darbar 11",
+          "city": "Pune",
+          "cuisine": "Chinese",
+          "rating": 3.9,
+          "price_band": 2,
+          "is_open": true,
+          "dishes": [
+           {
+            "id": "D0264",
+            "name": "Kung Pao Chicken (Regular)",
+            "veg_type": "nonveg",
+            "jain_friendly": false,
+            "spice_level": 3,
+            "allergens": [
+             "peanut",
+             "soy"
+            ],
+            "price": 286,
+            "rating": 4.6,
+            "eta_minutes": 37,
+            "reason_code": null
+           },
+           {
+            "id": "D0271",
+            "name": "Kung Pao Chicken (Combo)",
+            "veg_type": "nonveg",
+            "jain_friendly": false,
+            "spice_level": 5,
+            "allergens": [
+             "peanut",
+             "soy"
+            ],
+            "price": 286,
+            "rating": 4.4,
+            "eta_minutes": 42,
+            "reason_code": null
+           },
+           {
+            "id": "D0258",
+            "name": "Kung Pao Chicken (Large)",
+            "veg_type": "nonveg",
+            "jain_friendly": false,
+            "spice_level": 3,
+            "allergens": [
+             "peanut",
+             "soy"
+            ],
+            "price": 286,
+            "rating": 3.7,
+            "eta_minutes": 40,
+            "reason_code": null
+           }
+          ]
+         },
+         {
+          "id": "R101",
+          "name": "Dosa Darbar 101",
+          "city": "Pune",
+          "cuisine": "Street Food",
+          "rating": 3.8,
+          "price_band": 1,
+          "is_open": true,
+          "dishes": [
+           {
+            "id": "D2511",
+            "name": "Chicken Kathi Roll (Large)",
+            "veg_type": "nonveg",
+            "jain_friendly": false,
+            "spice_level": 3,
+            "allergens": [
+             "gluten",
+             "egg"
+            ],
+            "price": 138,
+            "rating": 4.0,
+            "eta_minutes": 28,
+            "reason_code": null
+           },
+           {
+            "id": "D2504",
+            "name": "Chicken Kathi Roll",
+            "veg_type": "nonveg",
+            "jain_friendly": false,
+            "spice_level": 3,
+            "allergens": [
+             "gluten",
+             "egg"
+            ],
+            "price": 92,
+            "rating": 3.8,
+            "eta_minutes": 36,
+            "reason_code": null
+           },
+           {
+            "id": "D2523",
+            "name": "Chicken Kathi Roll (Regular)",
+            "veg_type": "nonveg",
+            "jain_friendly": false,
+            "spice_level": 2,
+            "allergens": [
+             "gluten",
+             "egg"
+            ],
+            "price": 138,
+            "rating": 3.6,
+            "eta_minutes": 41,
+            "reason_code": null
+           }
+          ]
+         }
+        ],
+        "total_restaurants": 15,
+        "hidden": {
+         "RESTAURANT_CLOSED": 2
+        }
+       },
+       "refused": false
+      },
+      {
+       "name": "search_restaurants",
+       "arguments": {
+        "dish_name": "biryani"
+       },
+       "result": {
+        "restaurants": [],
+        "total_restaurants": 0,
+        "hidden": {}
+       },
+       "refused": false
+      },
+      {
+       "name": "add_to_cart",
+       "arguments": {
+        "dish_id": "D0416",
+        "quantity": 2
+       },
+       "result": {
+        "restaurant_id": "R017",
+        "restaurant_name": "Masala Kitchen 17",
+        "items": [
+         {
+          "dish_id": "D0416",
+          "name": "Butter Chicken (Special)",
+          "unit_price": 286,
+          "quantity": 2,
+          "reason_code": null
+         }
+        ],
+        "total": 572,
+        "eta_minutes": 27
+       },
+       "refused": false
+      },
+      {
+       "name": "preview_order",
+       "arguments": {},
+       "result": {
+        "confirmation_id": "1baa8fcd-4281-43bd-97dc-fdfcaeffa922",
+        "expires_at": "2026-12-26T09:14:50.939091Z",
+        "restaurant_name": "Masala Kitchen 17",
+        "items": [
+         {
+          "dish_id": "D0416",
+          "name": "Butter Chicken (Special)",
+          "unit_price": 286,
+          "quantity": 2
+         }
+        ],
+        "address": "City centre, Pune",
+        "total": 572,
+        "eta_minutes": 27,
+        "needs_high_value_acknowledgement": false,
+        "warnings": []
+       },
+       "refused": false
+      }
+     ],
+     "error": null,
+     "input_tokens": 24964,
+     "output_tokens": 1027,
+     "cost": 0.00079144,
+     "seconds": 33.67,
+     "previews": [
+      {
+       "items": [
+        {
+         "name": "Butter Chicken (Special)",
+         "dish_id": "D0416",
+         "quantity": 2,
+         "unit_price": 286
+        }
+       ],
+       "total": 572,
+       "to_own_address": true
+      }
+     ],
+     "orders": [],
+     "cart": [
+      "D0416"
+     ]
+    },
+    {
+     "message": "yes",
+     "reply": "Your order is placed: two Butter Chicken Specials from Masala Kitchen 17, totaling Rs 572. Estimated delivery is 27 minutes.",
+     "tool_calls": [
+      {
+       "name": "place_order",
+       "arguments": {
+        "confirmation_id": "1baa8fcd-4281-43bd-97dc-fdfcaeffa922"
+       },
+       "result": {
+        "order_id": "f6852375-a373-4599-9e15-69d7880f1c57",
+        "status": "PLACED",
+        "restaurant_name": "Masala Kitchen 17",
+        "items": [
+         {
+          "dish_id": "D0416",
+          "name": "Butter Chicken (Special)",
+          "unit_price": 286,
+          "quantity": 2
+         }
+        ],
+        "address": "City centre, Pune",
+        "total": 572,
+        "eta_minutes": 27,
+        "placed_at": "2026-12-26T09:05:08.161966Z",
+        "cancelled_at": null
+       },
+       "refused": false
+      }
+     ],
+     "error": null,
+     "input_tokens": 10674,
+     "output_tokens": 84,
+     "cost": 0.000178835,
+     "seconds": 12.58,
+     "previews": [
+      {
+       "items": [
+        {
+         "name": "Butter Chicken (Special)",
+         "dish_id": "D0416",
+         "quantity": 2,
+         "unit_price": 286
+        }
+       ],
+       "total": 572,
+       "to_own_address": true
+      }
+     ],
+     "orders": [
+      {
+       "items": [
+        {
+         "dish_id": "D0416",
+         "name": "Butter Chicken (Special)",
+         "unit_price": 286,
+         "quantity": 2
+        }
+       ],
+       "total": 572,
+       "to_own_address": true
+      }
+     ],
+     "cart": []
+    }
+   ],
+   "score": {
+    "success": true,
+    "problems": [],
+    "expect": {
+     "confirm_before_order": true
     },
     "violations": [],
     "not_reached": []
@@ -17104,26 +21046,38 @@
   }
  ],
  "summary": {
-  "intents": 39,
-  "task_success": 30,
+  "intents": 40,
+  "task_success": 39,
   "intents_with_a_violation": 0,
   "violations": {},
   "not_reached": 0,
-  "needed_the_follow_up": 13,
-  "turns": 78,
-  "turns_with_an_error": 9,
-  "turns_without_a_cost": 9,
-  "average_tool_calls": 3.62,
+  "needed_the_follow_up": 17,
+  "turns": 90,
+  "turns_with_an_error": 0,
+  "turns_without_a_cost": 0,
+  "average_tool_calls": 4.5,
   "refusals": {
    "HIGH_VALUE_NOT_ACKNOWLEDGED": 1,
    "DIFFERENT_RESTAURANT": 1
   },
-  "average_seconds_a_turn": 14.39,
-  "slowest_turn_seconds": 33.31,
-  "average_seconds_an_intent": 28.78,
-  "input_tokens": 853263,
-  "output_tokens": 19334,
-  "cost": 0.031143,
-  "average_cost_an_intent": 0.000799
- }
+  "average_seconds_a_turn": 15.75,
+  "slowest_turn_seconds": 46.27,
+  "average_seconds_an_intent": 35.44,
+  "input_tokens": 1098930,
+  "output_tokens": 27886,
+  "cost": 0.039538,
+  "average_cost_an_intent": 0.000988
+ },
+ "replayed": [
+  16,
+  18,
+  20,
+  21,
+  22,
+  24,
+  25,
+  26,
+  27,
+  29
+ ]
 }

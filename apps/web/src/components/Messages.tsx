@@ -1,9 +1,7 @@
 import { Fragment } from 'react'
 import Markdown from 'react-markdown'
-import { findOrderId } from '../orderCard.ts'
 import { cardState, readPreview } from '../orderPreview.ts'
 import type { Cart, ChatItem, ToolResult } from '../types.ts'
-import OrderCard from './OrderCard.tsx'
 import OrderPreviewCard from './OrderPreviewCard.tsx'
 import TraceLine from './TraceLine.tsx'
 
@@ -55,7 +53,6 @@ export default function Messages({ items, cart, now, running, onSend }: Props) {
             const unfinished: ToolResult = { ...item, type: 'tool_result', result: null, refused: false }
             const result = results.get(item.call_id) ?? (running ? undefined : unfinished)
             const preview = result ? readPreview(item.name, result) : null
-            const orderId = findOrderId(items, item.call_id)
             return (
               <Fragment key={index}>
                 <TraceLine call={item} result={result} />
@@ -67,8 +64,6 @@ export default function Messages({ items, cart, now, running, onSend }: Props) {
                     onSend={onSend}
                   />
                 )}
-                {/* The key gives another Order a new card, and not the old one with its last state. */}
-                {orderId && <OrderCard key={orderId} orderId={orderId} />}
               </Fragment>
             )
           }

@@ -1,10 +1,8 @@
-import { useEffect, useRef, useState } from 'react'
-import { ApiError, cancelOrder, errorText, followOrder } from '../api.ts'
+import { useRef, useState } from 'react'
+import { cancelOrder, errorText } from '../api.ts'
 import { rupees } from '../format.ts'
 import { orderSteps, type Step } from '../orderCard.ts'
-import type { Order, OrderStatus } from '../types.ts'
-
-const RETRY_AFTER = 3000 // milliseconds
+import type { Order } from '../types.ts'
 
 const DOTS: Record<Step['state'], string> = {
   reached: 'bg-veg border-veg',
@@ -13,58 +11,30 @@ const DOTS: Record<Step['state'], string> = {
 }
 const CANCELLED_DOT = 'bg-stop border-stop ring-4 ring-stop-soft'
 
-/** One placed Order, which moves by itself. Its button cancels at once, and not through Genie. */
-export default function OrderCard({ orderId }: { orderId: string }) {
-  const [order, setOrder] = useState<Order | null>(null) // null until the first event
-  const [connected, setConnected] = useState(true)
+type Props = {
+  order: Order
+  /** False while the page tries to open the Order's stream again. */
+  connected: boolean
+  onCancelled: (order: Order) => void
+}
+
+/** One placed Order. Its button cancels at once, and not through Genie. */
+export default function OrderCard({ order, connected, onCancelled }: Props) {
   const [cancelling, setCancelling] = useState(false)
   const [notice, setNotice] = useState('')
-  const [news, setNews] = useState('') // for screen readers
   const heading = useRef<HTMLHeadingElement>(null)
   const button = useRef<HTMLButtonElement>(null)
-
-  useEffect(() => {
-    const controller = new AbortController()
-    const { signal } = controller
-    let seen: OrderStatus | null = null
-
-    async function follow() {
-      while (!signal.aborted) {
-        try {
-          for await (const event of await followOrder(orderId, signal)) {
-            // An event that was already on its way must not undo a cancel.
-            setOrder((shown) => (shown?.status === 'CANCELLED' ? shown : event))
-            setConnected(true)
-            // Not the first one, or opening an old chat would read out every Order in it.
-            if (seen && event.status !== seen) setNews(currentMessage(event))
-            seen = event.status
-          }
-        } catch (error) {
-          const status = error instanceof ApiError ? error.status : 0
-          if (status === 401) return // the login page is about to open
-          if (status === 404) return setNotice('This Order could not be found.')
-        }
-        if (signal.aborted || seen === 'DELIVERED' || seen === 'CANCELLED') return
-        // The connection dropped. The stream only reads, so opening it again is safe.
-        setConnected(false)
-        await new Promise((resolve) => setTimeout(resolve, RETRY_AFTER))
-      }
-    }
-
-    void follow()
-    return () => controller.abort()
-  }, [orderId])
 
   async function cancel() {
     if (cancelling) return
     setCancelling(true)
     setNotice('')
     try {
-      const cancelled = await cancelOrder(orderId)
+      const cancelled = await cancelOrder(order.order_id)
       // The button goes now, and the keyboard would start from the top of the page. Someone who is
       // already typing elsewhere is left alone.
       if (document.activeElement === button.current) heading.current?.focus()
-      setOrder(cancelled)
+      onCancelled(cancelled)
     } catch (error) {
       setNotice(errorText(error))
     }
@@ -72,14 +42,14 @@ export default function OrderCard({ orderId }: { orderId: string }) {
   }
 
   // Not a Guardrail: the server refuses a late cancel in any case.
-  const canCancel = order?.status === 'PLACED' || order?.status === 'ACCEPTED'
+  const canCancel = order.status === 'PLACED' || order.status === 'ACCEPTED'
   // Why a cancel failed. Once the food is on its way or the Order has ended, it is out of date.
-  const showNotice = !order || canCancel || order.status === 'PREPARING'
+  const showNotice = canCancel || order.status === 'PREPARING'
 
   return (
     <section
-      aria-label={order ? `Your Order from ${order.restaurant_name}` : 'Your Order'}
-      className="my-3 rounded-lg border-2 border-line bg-surface p-4 sm:p-5"
+      aria-label={`Your Order from ${order.restaurant_name}`}
+      className="mb-5 rounded-lg border-2 border-line p-4"
     >
       <div className="flex justify-between gap-3 text-sm text-ink-soft">
         <h2 ref={heading} tabIndex={-1} className="font-semibold outline-none">
@@ -87,10 +57,10 @@ export default function OrderCard({ orderId }: { orderId: string }) {
         </h2>
         {!connected && <p>Connection lost. Trying again…</p>}
       </div>
-      <p className="text-xl font-bold wrap-anywhere">{order?.restaurant_name ?? 'Loading…'}</p>
+      <p className="text-xl font-bold wrap-anywhere">{order.restaurant_name}</p>
 
       <ol className="mt-4 grid gap-3">
-        {orderSteps(order?.status ?? null).map(({ message, state }) => (
+        {orderSteps(order.status).map(({ message, state }) => (
           <li
             key={message}
             aria-current={state === 'current' ? 'step' : undefined}
@@ -98,7 +68,7 @@ export default function OrderCard({ orderId }: { orderId: string }) {
           >
             <span
               aria-hidden="true"
-              className={`size-3 shrink-0 rounded-full border-2 ${state === 'current' && order?.status === 'CANCELLED' ? CANCELLED_DOT : DOTS[state]}`}
+              className={`size-3 shrink-0 rounded-full border-2 ${state === 'current' && order.status === 'CANCELLED' ? CANCELLED_DOT : DOTS[state]}`}
             />
             {message}
             {state === 'to_come' && <span className="sr-only">, still to come</span>}
@@ -107,9 +77,9 @@ export default function OrderCard({ orderId }: { orderId: string }) {
       </ol>
 
       <div className="mt-4 flex items-center justify-between gap-3 border-t border-line pt-3">
-        {/* As high as the button, so that the chat does not jump when the button goes. */}
+        {/* As high as the button, so that the Cart below does not jump when the button goes. */}
         <p className="flex min-h-11 items-center font-bold tabular-nums">
-          {order && `Total ${rupees(order.total)}`}
+          Total {rupees(order.total)}
         </p>
         {canCancel && (
           // aria-disabled and not disabled, which would lose the keyboard's place.
@@ -128,14 +98,6 @@ export default function OrderCard({ orderId }: { orderId: string }) {
       <p role="alert" className={showNotice && notice ? 'notice mt-3' : ''}>
         {showNotice && notice}
       </p>
-      <p role="status" className="sr-only">
-        {news}
-      </p>
     </section>
   )
-}
-
-function currentMessage(order: Order): string {
-  const step = orderSteps(order.status).find((step) => step.state === 'current')
-  return `${order.restaurant_name}: ${step?.message}`
 }

@@ -15,8 +15,10 @@ import CartPanel from '../components/CartPanel.tsx'
 import Header from '../components/Header.tsx'
 import MessageBox from '../components/MessageBox.tsx'
 import Messages from '../components/Messages.tsx'
-import { countDishes, rupees } from '../format.ts'
+import OrderCard from '../components/OrderCard.tsx'
+import { barText } from '../orderCard.ts'
 import type { Cart, ChatItem, Profile, StreamEvent } from '../types.ts'
+import { useOrders } from '../useOrders.ts'
 import { describeProfile } from '../words.ts'
 
 const EXAMPLES = [
@@ -68,11 +70,12 @@ export default function ChatPage() {
   const [loadFailed, setLoadFailed] = useState(false) // the page may not match the server
   const [now, setNow] = useState(() => new Date()) // decides when an Order Preview has expired
   const [announcement, setAnnouncement] = useState('') // for screen readers
+  const { orders, lost, news, loadOrders, updateOrder } = useOrders()
 
   // The Conversation on this page. The saved id only says which one to load first: all tabs share it,
   // so another tab can change it.
   const shownId = useRef<string | null>(null)
-  const cartDialog = useRef<HTMLDialogElement>(null) // the Cart on a phone
+  const panelDialog = useRef<HTMLDialogElement>(null) // the Orders and the Cart on a phone
   const scroller = useRef<HTMLDivElement>(null)
   const following = useRef(true) // false once the Customer has scrolled up
 
@@ -94,6 +97,7 @@ export default function ChatPage() {
     Promise.resolve(currentTurn)
       .then(() => {
         shownId.current = getConversationId() // already here, so that a failed load can be repeated
+        if (!left) void loadOrders()
         return loadChat(shownId.current)
       })
       .then(
@@ -103,7 +107,7 @@ export default function ChatPage() {
     return () => {
       left = true
     }
-  }, [])
+  }, [loadOrders])
 
   useEffect(() => {
     const timer = setInterval(() => setNow(new Date()), 10_000)
@@ -121,6 +125,7 @@ export default function ChatPage() {
   }
 
   async function reload(reason: string) {
+    void loadOrders()
     try {
       show(await loadChat(shownId.current))
       setNotice(reason)
@@ -172,7 +177,7 @@ export default function ChatPage() {
 
     let ended = false
     let reply = ''
-    const changesCart = new Set<string>() // the call_ids of Tool calls that change the Cart
+    const tools = new Map<string, string>() // call_id -> the Tool's name
     for await (const event of events) {
       if (event.type === 'conversation') {
         shownId.current = event.conversation_id
@@ -184,14 +189,17 @@ export default function ChatPage() {
         setNotice(event.message)
       } else {
         if (event.type === 'text') reply += event.text
-        if (event.type === 'tool_call' && ['add_to_cart', 'place_order'].includes(event.name)) {
-          changesCart.add(event.call_id)
+        if (event.type === 'tool_call') tools.set(event.call_id, event.name)
+        if (event.type === 'tool_result') {
+          const tool = tools.get(event.call_id)
+          if (tool === 'place_order') void loadOrders() // its card does not wait for the reply
+          // Before the result is shown, so that an Order Preview never meets an old Cart.
+          if (tool === 'place_order' || tool === 'add_to_cart') await refreshCart()
         }
-        // Before the result is shown, so that an Order Preview never meets an old Cart.
-        if (event.type === 'tool_result' && changesCart.has(event.call_id)) await refreshCart()
         setItems((current) => addItem(current, event))
       }
     }
+    void loadOrders() // another MCP Client may have placed one
     // Never sent again by itself: an Order may already have been placed.
     if (ended) setAnnouncement(reply.replaceAll('*', ''))
     else await reload('The connection dropped. This is what Genie finished.')
@@ -210,6 +218,22 @@ export default function ChatPage() {
     setItems([])
     setNotice('')
   }
+
+  // Drawn twice: beside the chat on a laptop, and in a dialog on a phone.
+  const panel = cart && (
+    <>
+      {orders.map((order) => (
+        <OrderCard
+          key={order.order_id}
+          order={order}
+          connected={!lost.includes(order.order_id)}
+          onCancelled={updateOrder}
+        />
+      ))}
+      <CartPanel cart={cart} locked={running} onChange={setCart} />
+    </>
+  )
+  const bar = cart && barText(orders, cart)
 
   return (
     <div className="flex h-dvh flex-col">
@@ -267,18 +291,16 @@ export default function ChatPage() {
               )}
             </div>
           </div>
-          {cart && (
+          {bar && (
             <button
               type="button"
-              className="flex min-h-11 items-center justify-between border-t border-line bg-shade px-4 font-semibold lg:hidden"
-              onClick={() => cartDialog.current?.showModal()}
+              className="flex min-h-11 items-center justify-between gap-3 border-t border-line bg-shade px-4 text-left font-semibold lg:hidden"
+              onClick={() => panelDialog.current?.showModal()}
             >
-              <span className="tabular-nums">
-                {cart.items.length === 0
-                  ? 'Your Cart is empty'
-                  : `${countDishes(cart.items)}, ${rupees(cart.total)}`}
+              <span className="min-w-0 wrap-anywhere tabular-nums">{bar.text}</span>
+              <span className="shrink-0 text-brinjal underline underline-offset-4">
+                {bar.action}
               </span>
-              <span className="text-brinjal underline underline-offset-4">Open Cart</span>
             </button>
           )}
           <div className="border-t border-line px-4 py-3">
@@ -289,16 +311,22 @@ export default function ChatPage() {
           <p aria-live="polite" className="sr-only">
             {announcement}
           </p>
+          <p role="status" className="sr-only">
+            {news}
+          </p>
         </main>
 
-        {/* The same panel twice: beside the chat on a laptop, and in a dialog on a phone. */}
-        {cart && (
+        {panel && (
           <>
             <aside className="hidden w-88 shrink-0 overflow-y-auto border-l border-line bg-surface p-5 lg:block">
-              <CartPanel cart={cart} locked={running} onChange={setCart} />
+              {panel}
             </aside>
-            <dialog ref={cartDialog} aria-label="Cart" className="cart-dialog">
-              <CartPanel cart={cart} locked={running} onChange={setCart} />
+            <dialog
+              ref={panelDialog}
+              aria-label={orders.length > 0 ? 'Your Orders and Cart' : 'Cart'}
+              className="cart-dialog"
+            >
+              {panel}
               <form method="dialog" className="mt-5">
                 <button type="submit" className="button-quiet w-full">
                   Back to the chat

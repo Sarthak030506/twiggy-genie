@@ -1,30 +1,7 @@
 // The words of an Order Card and an Order Update, and which Orders have a card.
 
 import { countDishes, rupees, timeOfDay } from './format.ts'
-import type { Cart, ChatItem, Order, OrderStatus, OrderUpdate, ToolResult } from './types.ts'
-
-/**
- * The Order whose card stands under the place_order call `callId`. Null if there is no card there:
- * each Order has one, under the first call that returned it.
- */
-export function findOrderId(items: ChatItem[], callId: string): string | null {
-  const placeCalls = new Set<string>()
-  const shown = new Set<string>() // the Orders that already have a card
-  for (const item of items) {
-    if (item.type === 'tool_call' && item.name === 'place_order') placeCalls.add(item.call_id)
-    if (item.type !== 'tool_result' || !placeCalls.has(item.call_id)) continue
-    const orderId = readOrderId(item)
-    if (item.call_id === callId) return orderId && !shown.has(orderId) ? orderId : null
-    if (orderId) shown.add(orderId)
-  }
-  return null
-}
-
-/** Only a placed Order and the refusal CONFIRMATION_USED carry an order_id. */
-function readOrderId({ result }: ToolResult): string | null {
-  if (typeof result !== 'object' || typeof result?.order_id !== 'string') return null
-  return result.order_id
-}
+import type { Cart, Order, OrderStatus, OrderUpdate } from './types.ts'
 
 const MESSAGES: Record<OrderStatus, string> = {
   PLACED: 'Order placed',
@@ -45,13 +22,10 @@ const IN_ORDER: OrderStatus[] = [
 
 export type Step = { message: string; state: 'reached' | 'current' | 'to_come' }
 
-/**
- * One step for each Order Status. The server does not say how far a cancelled Order had come. With
- * null, for an Order that has not loaded, every step is still to come.
- */
-export function orderSteps(status: OrderStatus | null): Step[] {
+/** One step for each Order Status. A cancelled Order shows only that it was placed and cancelled. */
+export function orderSteps(status: OrderStatus): Step[] {
   const statuses: OrderStatus[] = status === 'CANCELLED' ? ['PLACED', 'CANCELLED'] : IN_ORDER
-  const current = status ? statuses.indexOf(status) : -1
+  const current = statuses.indexOf(status)
   return statuses.map((one, index) => {
     const state = index < current ? 'reached' : index === current ? 'current' : 'to_come'
     return { message: MESSAGES[one], state }

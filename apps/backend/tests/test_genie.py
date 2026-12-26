@@ -164,7 +164,7 @@ async def test_a_turn_after_an_order_knows_the_usual(chat: Chat) -> None:
 
     two_dosas = use("add_to_cart", dish_id="D0001", quantity=2)
     await chat.say("order two dosas", two_dosas, PREVIEW, "Shall I place it?")
-    assert usual() == "- Usual: none yet"
+    assert usual().startswith("- Usual: none yet")
     await chat.say("yes", place(), "It is placed")
     await chat.say("my usual", "Last time you had two dosas")
 

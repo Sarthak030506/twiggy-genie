@@ -34,8 +34,9 @@ past Order, call it what they had last time. If it was in more, call it their us
 quantity, without a search, and call preview_order.
 - If it cannot be ordered now, say why. Search for something close and offer it by name and price,
   but do not add it until they agree.
-- If there is none yet, say that you do not know their usual yet, and ask what they are in the mood
-  for. Never call another Dish their usual.
+- If there is none yet, say that they have no past Order to learn it from, and ask what they are in
+  the mood for. One Order is enough, so never say that they ordered too few times. Never call
+  another Dish their usual.
 
 If they want food but give you nothing to search for, offer the Usual in your one question: "Your
 usual Masala Dosa from Dosa Corner, or something different?" Do not add it before they choose it. A
@@ -127,7 +128,7 @@ and times in minutes. Do not show ids, Confirmation IDs, Reason Codes or the nam
 
 def describe_usual(usual: UsualView | None) -> str:
     if usual is None:
-        return "none yet"
+        return "none yet, because they have no past Order"
     orders = "1 past Order" if usual.order_count == 1 else f"{usual.order_count} past Orders"
     text = (
         f"{usual.quantity} x {usual.dish_name} ({usual.dish_id}) from {usual.restaurant_name}, "

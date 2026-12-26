@@ -37,7 +37,7 @@ The organisers' automated and hidden tests depend on these. Do not rename them.
 | Tests | pytest | Guardrails and per-user isolation |
 | Evals | Python script over the 40 sample intents | |
 
-Model name, base URL and API key live in environment variables, so changing model is a config change. Starting model: Claude Haiku 5.5, fallback GPT-6 Luna. The final choice comes from eval results, compared against DeepSeek V4.1 Flash.
+Model name, base URL and API key live in environment variables, so changing model is a config change. Model: Claude Haiku 5.5, fallback GPT-6 Luna. The two were compared with the Evals on 26 Dec 2026: 40 and 39 of 40 Intents succeed, with no Constraint Violation. Luna costs about a sixth, but OpenRouter limits a new account to 20 calls a minute, so it stays the fallback. DeepSeek V4.1 Flash was planned and not tested.
 
 ## Still open
 

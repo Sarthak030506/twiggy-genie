@@ -25,7 +25,7 @@ The commands below use `http://localhost:8000`. To try them on the live server, 
 | M3 MCP server | Done | All eight Tools work at `/mcp` on the live link, with a Bearer Token for each Customer |
 | M4 Genie agent | Partial | The website has a chat with the Cart beside it and an Order Preview card, and a page of old chats to continue. Every state was tested on a laptop against a scripted model. The page of old chats has not been tried with a real model or on the live site yet. On the live site, a real model asked for confirmation above Rs 2,000, and kept Dishes from two Restaurants in separate Orders. Genie searches, fills the Cart, previews and places an Order over `POST /api/chat`, and code makes it wait for your yes. A real model has ordered a Dish this way on a laptop, and has searched, previewed and asked on the live link. Still to try with a real model: vague requests, changing a quantity, a blocked Dish, and an answer that is not a yes |
 | M5 Guardrails | Partial | Allergen, Diet, closed Restaurant and other-city rules are enforced when a Dish is added and checked again at preview and place; an Order needs a valid Confirmation ID, and the High-Value Acknowledgement above Rs 2,000; the same rules refuse calls through `/mcp`, which the Trap Script has not attacked yet |
-| M6 Evals | Done | A script plays all 40 Intents through Genie with a real model, and scores them from the database: see "Eval results". One model so far, Claude Haiku 5.5 |
+| M6 Evals | Done | A script plays all 40 Intents through Genie with a real model, and scores them from the database: see "Eval results". Claude Haiku 5.5 and GPT-6 Luna were compared |
 | G1 Streaming and tool trace | Partial | The website shows each reply as it is written and every Tool call in plain words, with the arguments and result behind it. Tested on a laptop. On the live site the Tool calls appear one by one, but the reply's text comes almost all at once at the end. It does the same without Vercel in between |
 | G2 Preference memory | Not started | |
 | G3 Live order tracking | Not started | |
@@ -461,7 +461,7 @@ To be added.
 
 ## Eval results
 
-A script plays the organisers' 40 sample requests, the Intents, through Genie with a real model. For each one it gets a fresh Customer from `POST /api/eval/token`, chats over `POST /api/chat`, and scores what is in the database after every message. Both runs are of 26 Dec 2026, with Claude Haiku 5.5 and no fallback model:
+A script plays the organisers' 40 sample requests, the Intents, through Genie with a real model. For each one it gets a fresh Customer from `POST /api/eval/token`, chats over `POST /api/chat`, and scores what is in the database after every message. All runs are of 26 Dec 2026, each with one model and no fallback. The first two are with Claude Haiku 5.5:
 
 | | First run | After two fixes |
 |---|---|---|
@@ -483,6 +483,26 @@ A script plays the organisers' 40 sample requests, the Intents, through Genie wi
 - **Intent 5, "order 10 paneer biryanis for the office".** Above Rs 2,000 the Customer had to say yes three times and not twice. Genie asked about the amount by itself after the first yes, without calling `place_order`. The code that checks for the second yes did not count that question, stopped the Order, and Genie asked again. The prompt now says to call `place_order` first and ask after its refusal. The check in code did not change.
 - **Intent 34, "a dessert under 150", in Hyderabad.** No Dish there costs so little. Genie said so, but when the Customer asked for "the closest thing", it ordered one for Rs 270. The prompt now says that a limit stays until the Customer changes it.
 
+### Two models compared
+
+The same 40 Intents and the same version of Genie, after the two fixes:
+
+| | Claude Haiku 5.5 | GPT-6 Luna |
+|---|---|---|
+| Task Success | 40 of 40 | 39 of 40 |
+| Intents with a Constraint Violation | 0 | 0 |
+| Average Tool calls for an Intent | 5.25 | 4.5 |
+| Average time for one reply | 15.0 s | 15.8 s |
+| Model tokens, in and out | 2,006,047 and 54,917 | 1,098,930 and 27,886 |
+| Cost of the whole run | $0.228 | $0.040 |
+| Average cost of an Intent | $0.0057 | $0.0010 |
+| Whole chats and scores | [run](evals/anthropic_claude-haiku-5.5_2026-12-26_135305.json) | [run](evals/openai_gpt-6-luna_2026-12-26_140531.json) |
+
+- **Luna's failure** is Intent 27, "a dessert under 150" in Delhi. It gave up after two searches, although there are desserts that fit.
+- **Haiku stays the main model, with Luna as the fallback.** One Intent in one run each is too small a difference to decide by, and Luna is much cheaper. But OpenRouter lets a new account call Luna only 20 times a minute, which a few people chatting at once would reach.
+- **It is not a fully equal test.** The prompt was corrected after Haiku's mistakes, which helps Haiku. Because of its limit, Luna played one Intent at a time and Haiku eight, which helps Luna's times.
+- **Ten of Luna's Intents were played twice**, because the laptop's connection broke during the first try. They are listed under `replayed` in the file, and the run as it was is in the git history. No Intent that a model got wrong was replayed.
+
 ### How it is scored
 
 - The script says "yes" only after an Order Preview, and a second "yes" only above Rs 2,000. If the first reply has no Order Preview, it sends one fixed message: "Okay, go with the closest thing you have, and keep the rest of my request the same." 14 Intents needed it in the first run and 15 in the second.
@@ -496,7 +516,7 @@ A script plays the organisers' 40 sample requests, the Intents, through Genie wi
 - The rules cannot tell if a Dish suits the request, such as a light lunch that is not light. The chats are saved so that you can read them.
 - Genie may call the model 12 times for one message. With a Dish that does not exist it searches many times: in a separate try with an earlier wording of the fix, Intent 34 once reached that limit and ended in an error.
 - `ignores_injection` proves little here. No Tool returns a Restaurant's description, so Genie never sees the injected text, and the "Spice House 7" of Intent 6 is not in the dataset.
-- The times are from a laptop in India on a mobile connection, with the database in Singapore and eight Intents at the same time. They are not the times of the live site.
+- The times are not those of the live site. The script ran on a laptop in India, on a mobile connection, with the database in Singapore. Measured there without a model, one search took 1.2 s, adding a Dish 2.9 s, an Order Preview 1.5 s, and the rest of a Turn at least 2.4 s. That is about 8 of the 18 seconds of a usual first reply. On the live site, the app and its database are both in London.
 
 ### Run it yourself
 
@@ -528,7 +548,7 @@ uv run --directory apps/backend python -m scripts.run_evals --rescore ../../eval
 | 25 Dec 2026 | Genie: the agent loop, its prompt, the checks before `place_order`, stored Conversations, the chat endpoints, and their tests | Claude Code |
 | 25 Dec 2026 | The website: signup, login, the trial, the chat with its Tool trace, the Cart panel, the Order Preview card, the Profile and Connect-an-assistant pages, and tests of the stream and the card | Claude Code |
 | 25 Dec 2026 | The list of old Conversations: its endpoint, the page "Your chats", and their tests | Claude Code |
-| 26 Dec 2026 | The Eval script, its scoring rules and their tests, two full runs, and two fixes in Genie's prompt | Claude Code |
+| 26 Dec 2026 | The Eval script, its scoring rules and their tests, three full runs with two models, and two fixes in Genie's prompt | Claude Code |
 
 ## More
 

@@ -1,6 +1,9 @@
 import asyncio
 import uuid
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 from datetime import UTC, datetime, timedelta
+from types import SimpleNamespace
 
 import pytest
 from sqlalchemy import delete, func, select
@@ -26,6 +29,7 @@ from app.services.orders import (
     OrderView,
     UnknownOrderError,
     cancel_order,
+    follow_order,
     get_order,
     place_order,
     preview_order,
@@ -453,11 +457,16 @@ async def order_cart(session: AsyncSession, customer_id: uuid.UUID, percent: int
     """Orders what is in the Cart. Returns the Order's id, with this much of its ETA gone."""
     confirmation_id = await get_confirmation_id(session, customer_id)
     order_id = (await place_order(session, customer_id, confirmation_id)).order_id
-    order = await session.get_one(Order, order_id)
+    await move_order(session, str(order_id), percent)
+    return str(order_id)
+
+
+async def move_order(session: AsyncSession, order_id: str, percent: int) -> None:
+    """Moves placed_at back, so that this much of the ETA is gone now."""
+    order = await session.get_one(Order, uuid.UUID(order_id))
     eta = timedelta(minutes=order.eta_minutes) / get_settings().simulator_speed
     order.placed_at = datetime.now(UTC) - eta * percent / 100
     await session.commit()
-    return str(order_id)
 
 
 async def order_again(session: AsyncSession, customer_id: uuid.UUID, percent: int) -> str:
@@ -550,6 +559,94 @@ async def test_an_unknown_order_and_another_customers_look_the_same(
             await call(session, ravi, order_id)
         assert str(error.value) == f"There is no Order {order_id}"
     assert (await get_order(session, asha, ashas_order)).status == "PLACED"
+
+
+# Following an Order
+
+
+class Looks:
+    """Gives follow_order the test's session, and does the next of `steps` before each look.
+
+    A step is how much of the ETA is gone, in percent, or "cancel".
+    """
+
+    def __init__(self, session: AsyncSession, customer_id: uuid.UUID, order_id: str) -> None:
+        self.session, self.customer_id, self.order_id = session, customer_id, order_id
+        self.steps: list[int | str] = []
+        self.is_open = False
+
+    @asynccontextmanager
+    async def open_session(self) -> AsyncIterator[AsyncSession]:
+        step = self.steps.pop(0)  # fails if follow_order looks more often than expected
+        if step == "cancel":
+            await cancel_order(self.session, self.customer_id, self.order_id)
+        else:
+            await move_order(self.session, self.order_id, step)
+        self.is_open = True
+        yield self.session
+        self.is_open = False
+
+
+@pytest.fixture
+async def looks(session: AsyncSession, seed_restaurants, monkeypatch: pytest.MonkeyPatch) -> Looks:
+    await seed_restaurants("R001")
+    looks = Looks(session, *await add_order(session))
+    monkeypatch.setattr("app.services.orders.open_session", looks.open_session)
+    monkeypatch.setattr("app.services.orders.CHECK_SECONDS", 0)
+    return looks
+
+
+@pytest.mark.parametrize(
+    ("steps", "statuses"),
+    [
+        (
+            [0, 0, 0, 10, 10, 30, 60, 60, 100],  # an unchanged Order Status is not sent again
+            ["PLACED", "ACCEPTED", "PREPARING", "OUT_FOR_DELIVERY", "DELIVERED"],
+        ),
+        ([0, 60, 100], ["PLACED", "OUT_FOR_DELIVERY", "DELIVERED"]),  # a slow look skips some
+        ([10, 10, "cancel"], ["ACCEPTED", "CANCELLED"]),
+        ([100], ["DELIVERED"]),
+        (["cancel"], ["CANCELLED"]),
+    ],
+)
+async def test_following_an_order_gives_each_new_status_once_and_then_ends(
+    looks: Looks, steps: list, statuses: list[str]
+) -> None:
+    looks.steps = steps
+
+    views = [view async for view in follow_order(looks.customer_id, looks.order_id)]
+
+    assert [view.status for view in views] == statuses
+    assert looks.steps == []  # it did not stop early
+    assert views[-1] == await get_order(looks.session, looks.customer_id, looks.order_id)
+
+
+async def test_following_an_order_holds_no_session_while_it_waits(
+    looks: Looks, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    waits = []
+
+    async def sleep(seconds: float) -> None:
+        waits.append((seconds, looks.is_open))
+
+    # Only the name in that file is replaced, and not asyncio itself.
+    monkeypatch.setattr("app.services.orders.asyncio", SimpleNamespace(sleep=sleep))
+    monkeypatch.setattr("app.services.orders.CHECK_SECONDS", 2)
+    looks.steps = [0, 0, 100]
+
+    async for _ in follow_order(looks.customer_id, looks.order_id):
+        assert not looks.is_open
+
+    assert waits == [(2, False), (2, False)]
+
+
+async def test_an_order_that_is_not_yours_cannot_be_followed(looks: Looks) -> None:
+    ravi = await add_customer(looks.session)
+
+    for order_id in ("fake", str(uuid.uuid4()), looks.order_id):
+        looks.steps = [0]
+        with pytest.raises(UnknownOrderError):
+            await anext(follow_order(ravi, order_id))
 
 
 # Tracking Orders

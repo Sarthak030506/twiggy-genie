@@ -24,7 +24,7 @@ Each step ends with the check or the web check, whichever covers its files, and 
 
 **Blocked by:** none
 
-### 2. Follow one Order in the service
+### ✅ 2. Follow one Order in the service
 
 **Proves:** one loop gives an Order each time its Order Status changes, and then stops.
 

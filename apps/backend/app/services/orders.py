@@ -1,12 +1,15 @@
 """From a Cart to an Order: previewing, placing, reading and cancelling."""
 
+import asyncio
 import uuid
+from collections.abc import AsyncGenerator
 from datetime import UTC, datetime, timedelta
 
 from pydantic import BaseModel
 from sqlalchemy import delete, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.database import open_session
 from app.core.settings import get_settings
 from app.models import Address, CartItem, Order, OrderItem, OrderPreview, Restaurant
 from app.services.cart import CartView, lock_cart, view_cart
@@ -17,6 +20,7 @@ from app.services.simulator import order_status
 CONFIRMATION_MINUTES = 10
 CAN_CANCEL = ("PLACED", "ACCEPTED")  # from PREPARING on, food would be wasted
 ON_THE_WAY = ("PLACED", "ACCEPTED", "PREPARING", "OUT_FOR_DELIVERY")
+CHECK_SECONDS = 2  # how long follow_order waits before it looks at the Order again
 
 
 class UnknownOrderError(Exception):
@@ -256,6 +260,24 @@ async def find_order(
 
 async def get_order(session: AsyncSession, customer_id: uuid.UUID, order_id: str) -> OrderView:
     return await build_order_view(session, await find_order(session, customer_id, order_id))
+
+
+async def follow_order(customer_id: uuid.UUID, order_id: str) -> AsyncGenerator[OrderView]:
+    """Gives the Order at once, then after each change of its Order Status, until it has ended.
+
+    This can take minutes, so it opens a short session for each look and holds none in between.
+    """
+    sent = None  # the Order Status that the caller has seen
+    while sent is None or sent in ON_THE_WAY:
+        if sent is not None:
+            await asyncio.sleep(CHECK_SECONDS)
+        async with open_session() as session:
+            order = await find_order(session, customer_id, order_id)
+            if current_status(order) == sent:
+                continue
+            view = await build_order_view(session, order)
+        sent = view.status
+        yield view
 
 
 async def track_orders(

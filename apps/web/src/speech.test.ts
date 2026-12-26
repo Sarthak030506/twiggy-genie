@@ -21,6 +21,7 @@ test('Markdown and emojis are not read', () => {
 test.each([
   ['Total: Rs 1,250', 'Total: 1,250 rupees'],
   ['Only ₹343.', 'Only 343 rupees.'],
+  ['Rs 1,250, in all', '1,250 rupees, in all'],
   ['Rs. 99 each', '99 rupees each'],
   ['It takes 35 min', 'It takes 35 minutes'],
   ['It takes 35 minutes', 'It takes 35 minutes'],

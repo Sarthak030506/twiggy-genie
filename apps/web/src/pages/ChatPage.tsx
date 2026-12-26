@@ -17,6 +17,7 @@ import MessageBox from '../components/MessageBox.tsx'
 import Messages from '../components/Messages.tsx'
 import OrderCard from '../components/OrderCard.tsx'
 import { barText } from '../orderCard.ts'
+import { speak, stopSpeaking } from '../speech.ts'
 import type { Cart, ChatItem, Profile, StreamEvent } from '../types.ts'
 import { RETRY_AFTER, useOrders } from '../useOrders.ts'
 import { describeProfile } from '../words.ts'
@@ -70,6 +71,7 @@ export default function ChatPage() {
   const [loadFailed, setLoadFailed] = useState(false) // the page may not match the server
   const [now, setNow] = useState(() => new Date()) // decides when an Order Preview has expired
   const [announcement, setAnnouncement] = useState('') // for screen readers
+  const [speaking, setSpeaking] = useState(false) // a reply is read aloud
   const { orders, lost, news, changes, loadOrders, updateOrder } = useOrders()
   const shownChanges = useRef(0) // how many of `changes` the chat already shows
   const [retries, setRetries] = useState(0) // of loading the chat again after a change
@@ -80,6 +82,7 @@ export default function ChatPage() {
   const panelDialog = useRef<HTMLDialogElement>(null) // the Orders and the Cart on a phone
   const dialogCart = useRef<HTMLDivElement>(null) // the Cart in it
   const scroller = useRef<HTMLDivElement>(null)
+  const onPage = useRef(true) // false once the page was left, while its Turn can still be running
   const following = useRef(true) // false once the Customer has scrolled up
 
   function show(chat: Loaded) {
@@ -111,6 +114,14 @@ export default function ChatPage() {
       left = true
     }
   }, [loadOrders])
+
+  useEffect(() => {
+    onPage.current = true // StrictMode runs this twice in development
+    return () => {
+      onPage.current = false
+      stopSpeaking()
+    }
+  }, [])
 
   useEffect(() => {
     const timer = setInterval(() => setNow(new Date()), 10_000)
@@ -172,9 +183,10 @@ export default function ChatPage() {
   }
 
   /** Called only from clicks and submits: in an effect, a message would be sent twice. */
-  async function send(text: string): Promise<boolean> {
+  async function send(text: string, spoken = false): Promise<boolean> {
+    stopReading()
     setRunning(true)
-    currentTurn = runTurn(text)
+    currentTurn = runTurn(text, spoken)
     try {
       return await currentTurn
     } finally {
@@ -184,7 +196,7 @@ export default function ChatPage() {
   }
 
   /** Gives false if the Turn did not start. */
-  async function runTurn(text: string): Promise<boolean> {
+  async function runTurn(text: string, spoken: boolean): Promise<boolean> {
     setNotice('')
     following.current = true
     setItems((current) => [...current, { type: 'customer_message', text }])
@@ -218,7 +230,10 @@ export default function ChatPage() {
         setNotice(event.message)
       } else {
         if (event.type === 'text') reply += event.text
-        if (event.type === 'tool_call') tools.set(event.call_id, event.name)
+        if (event.type === 'tool_call') {
+          tools.set(event.call_id, event.name)
+          reply += '\n' // the text before a Tool call and after it are two sentences
+        }
         if (event.type === 'tool_result') {
           const tool = tools.get(event.call_id)
           if (tool === 'place_order') void loadOrders() // its card does not wait for the reply
@@ -230,9 +245,21 @@ export default function ChatPage() {
     }
     void loadOrders() // another MCP Client may have placed one
     // Never sent again by itself: an Order may already have been placed.
-    if (ended) setAnnouncement(reply.replaceAll('*', ''))
+    if (ended && spoken) readAloud(reply)
+    else if (ended) setAnnouncement(reply.replaceAll('*', ''))
     else await reload('The connection dropped. This is what Genie finished.')
     return true
+  }
+
+  function readAloud(reply: string) {
+    if (!onPage.current) return
+    setSpeaking(true)
+    speak(reply, () => setSpeaking(false))
+  }
+
+  function stopReading() {
+    stopSpeaking()
+    setSpeaking(false)
   }
 
   function handleCardSend(text: string) {
@@ -242,6 +269,7 @@ export default function ChatPage() {
   }
 
   function handleNewChat() {
+    stopReading()
     shownId.current = null
     saveConversationId(null)
     setItems([])
@@ -336,7 +364,15 @@ export default function ChatPage() {
           )}
           <div className="border-t border-line px-4 py-3">
             <div className="mx-auto max-w-[65ch]">
-              <MessageBox onSend={send} disabled={running || !cart} />
+              {speaking && (
+                <p className="flex items-center justify-between gap-3 pb-2 text-sm text-ink-soft">
+                  Genie is reading the reply aloud.
+                  <button type="button" className="button-quiet" onClick={stopReading}>
+                    Stop
+                  </button>
+                </p>
+              )}
+              <MessageBox onSend={send} onListen={stopReading} disabled={running || !cart} />
             </div>
           </div>
           <p aria-live="polite" className="sr-only">

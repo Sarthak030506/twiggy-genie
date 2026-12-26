@@ -28,12 +28,13 @@ export const canListen = () => findRecognition() !== undefined
 
 type Listener = {
   onHeard: (text: string) => void // everything heard so far, again and again
-  onEnd: (problem: string) => void // '' if it went well
+  /** Always called once, also after `cancel`. `problem` is '' if nothing went wrong. */
+  onEnd: (end: { problem: string; cancelled: boolean }) => void
 }
 
 export type Listening = {
   finish: () => void // ends early and keeps what was heard
-  cancel: () => void // ends without calling the listener again
+  cancel: () => void // ends early, and nothing more is heard
 }
 
 /** Listens until the Customer stops talking. */
@@ -47,12 +48,10 @@ export function listen({ onHeard, onEnd }: Listener): Listening {
     if (!cancelled) onHeard(Array.from(results, (result) => result[0].transcript).join(''))
   }
   recognition.onerror = ({ error }) => {
-    problem = listenProblem(error)
+    if (!cancelled) problem = listenProblem(error) // a cancel is an error to the browser
   }
   // The browser always calls this last, also after an error.
-  recognition.onend = () => {
-    if (!cancelled) onEnd(problem)
-  }
+  recognition.onend = () => onEnd({ problem, cancelled })
   recognition.start()
   return {
     finish: () => recognition.stop(),
@@ -107,7 +106,7 @@ export function toSentences(reply: string): string[] {
   return reply
     .replace(/^\s*(?:[-*+•]|#+|\d+\.)\s+/gm, '') // the mark of a list or a heading
     .replace(/[*_`]|\p{Extended_Pictographic}|\u{FE0F}/gu, '') // bold, italics and emojis
-    .replace(/(?:Rs\.?|₹)\s*(\d[\d,]*(?:\.\d+)?)/g, '$1 rupees')
+    .replace(/(?:Rs\.?|₹)\s*(\d+(?:,\d+)*(?:\.\d+)?)/g, '$1 rupees')
     .replace(/(\d)\s*min\b/g, '$1 minutes')
     .replace(/(\d)\s*[×x]\s/g, '$1 ')
     .split(/\n+|(?<=[.!?])\s+/)

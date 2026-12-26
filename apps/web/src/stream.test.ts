@@ -7,7 +7,7 @@ const EVENTS: StreamEvent[] = [
   { type: 'tool_call', call_id: 'a', name: 'view_cart', arguments: {} },
   { type: 'tool_result', call_id: 'a', result: null, refused: false },
   { type: 'text', text: 'सिर्फ ₹343\n\nठीक है?' },
-  { type: 'done', input_tokens: 10, output_tokens: 2, seconds: 1.5 },
+  { type: 'done', input_tokens: 10, output_tokens: 2, seconds: 1.5, cost: 0.001 },
 ]
 
 /** The same bytes the backend writes. */

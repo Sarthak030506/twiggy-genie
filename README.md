@@ -335,7 +335,7 @@ The answer is a stream of server-sent events. Each has a name and its data as JS
 | `text` | `text`, a piece of the reply |
 | `tool_call` | `call_id`, `name` and `arguments` of a Tool that Genie calls |
 | `tool_result` | `call_id`, `result`, and `refused`, which is `true` if the result has a Reason Code |
-| `done` | `input_tokens`, `output_tokens` and `seconds`; the last event of a Turn that worked |
+| `done` | `input_tokens`, `output_tokens`, `seconds`, and `cost`, which is what OpenRouter reports for the Turn, or null; the last event of a Turn that worked |
 | `error` | `message`; the last event of one that did not. What was finished is kept, and you can send the next message |
 
 A line with only `: ping` keeps a slow connection open and can be ignored. A problem found before the stream starts has a normal status instead:

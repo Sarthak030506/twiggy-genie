@@ -122,6 +122,19 @@ async def test_the_events_of_a_turn_with_one_tool_call(chat: Chat) -> None:
     assert done["seconds"] >= 0
 
 
+async def test_done_adds_up_the_cost_of_every_model_call(chat: Chat) -> None:
+    chat.model.cost = 0.25
+    events = await chat.say("a dosa please", ADD_DOSA, "Added one dosa")
+
+    assert events[-1]["cost"] == 0.5  # two model calls
+
+
+async def test_an_unknown_cost_is_none_and_not_zero(chat: Chat) -> None:
+    events = await chat.say("hello", "Hi")
+
+    assert events[-1]["cost"] is None
+
+
 async def test_every_item_is_saved_and_sent_again_in_the_next_turn(chat: Chat) -> None:
     await chat.say("a dosa please", ADD_DOSA, "Added one dosa")
     await chat.say("thanks", "Enjoy")

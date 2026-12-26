@@ -71,5 +71,5 @@ export type StreamEvent =
   | Text
   | ToolCall
   | ToolResult
-  | { type: 'done'; input_tokens: number; output_tokens: number; seconds: number }
+  | { type: 'done'; input_tokens: number; output_tokens: number; seconds: number; cost: number | null }
   | { type: 'error'; message: string }

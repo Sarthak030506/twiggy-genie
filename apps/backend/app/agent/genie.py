@@ -93,6 +93,12 @@ def to_item(run_item: RunItem) -> dict[str, Any]:
     return item
 
 
+def total_cost(usages: list[dict[str, Any] | None]) -> float | None:
+    """What the model calls of a Turn cost, in OpenRouter's credits. None if it did not say."""
+    costs = [usage["cost"] for usage in usages if usage and usage.get("cost") is not None]
+    return sum(costs) if costs else None
+
+
 async def run_turn(
     customer_id: uuid.UUID, token: str, conversation_id: str, message: str
 ) -> AsyncGenerator[dict[str, Any]]:
@@ -145,6 +151,7 @@ async def run_turn(
                 model_settings=ModelSettings(
                     parallel_tool_calls=False,  # asks the model for one Tool call at a time
                     include_usage=True,
+                    preserve_raw_usage=True,  # or the SDK drops the cost, which is OpenRouter's own
                     # OpenRouter's own field: it tries these in order.
                     extra_body={"models": [model for model in models if model]},
                 ),
@@ -190,6 +197,7 @@ async def run_turn(
             "input_tokens": usage.input_tokens,
             "output_tokens": usage.output_tokens,
             "seconds": round(time.monotonic() - started, 2),
+            "cost": total_cost([response.raw_usage for response in result.raw_responses]),
         }
     except MaxTurnsExceeded:
         yield {"type": "error", "message": TOO_MANY_STEPS}

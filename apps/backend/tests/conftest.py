@@ -136,6 +136,7 @@ class FakeModel:
         self.steps: list = []
         self.requests: list[dict] = []  # the body of every model call
         self.keys: list[str] = []  # the API key of every model call
+        self.cost: float | None = None  # what every model call says it cost
 
     async def answer(self, request: httpx2.Request) -> httpx2.Response:
         body = json.loads(request.content)
@@ -176,6 +177,8 @@ class FakeModel:
         }
         if finish_reason:
             body["usage"] = {"prompt_tokens": 10, "completion_tokens": 2, "total_tokens": 12}
+            if self.cost is not None:
+                body["usage"]["cost"] = self.cost  # OpenRouter's own field
         return f"data: {json.dumps(body)}\n\n".encode()
 
 

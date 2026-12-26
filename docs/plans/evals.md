@@ -120,7 +120,7 @@ after it.
 
 **Blocked by:** step 5, and a person's yes
 
-### 7. Publish the numbers
+### ✅ 7. Publish the numbers
 
 **Proves:** a reader can see the results and repeat them.
 

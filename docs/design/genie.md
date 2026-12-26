@@ -152,8 +152,6 @@ the Evals. A person checks the stream on the live link.
   prompt can tell Genie to check the Allergens that `get_menu` shows, but nothing in code enforces it.
 - **The exact OpenRouter names** of Claude Haiku 5.5 and GPT-6 Luna, and whether both accept
   `parallel_tool_calls: false`. The first real call shows it.
-- **What a Turn costs in money.** `done` gives model tokens. Whether OpenRouter's own cost figure gets
-  through the SDK was not checked; the Eval script needs one or the other.
 - **Whether the stream arrives in pieces** through Northflank and Vercel, or in one block at the end.
 
 ## Traps

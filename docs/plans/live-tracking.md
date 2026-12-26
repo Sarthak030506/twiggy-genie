@@ -171,7 +171,7 @@ last full run, and there is no Constraint Violation.
 
 **Blocked by:** steps 6 and 7
 
-### 9. Document live tracking
+### ✅ 9. Document live tracking
 
 **Proves:** the docs match what the site does.
 

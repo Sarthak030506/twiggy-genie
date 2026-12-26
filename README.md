@@ -69,6 +69,7 @@ Open http://localhost:5173. Sign up, or press "Try it without signing up", which
 - The Cart is beside the chat, or behind the bar at the bottom on a phone. You can change a quantity or remove a Dish there.
 - Once you have ordered, say "my usual" in a new chat. It is the Dish found in the most of your Orders, with the quantity you had last time.
 - Place the Order with the button on the Order Preview card, or by typing yes. Above Rs 2,000 you are asked twice.
+- A placed Order gets an Order Card in the chat, which moves by itself from placed to delivered. "Cancel Order" is on it until the Restaurant starts cooking, and cancels at once, without Genie. If the connection drops, the card opens it again. An Order placed by another MCP Client has no card.
 - "Your chats" lists your old chats, with the latest message first. Open one to read it or to go on with it. The Cart stays as it is now.
 - "Profile" changes your Address, Diet, Allergens and Budget. Genie uses them from your next message.
 - "Connect an assistant" makes a separate Bearer Token for an MCP Client and gives setups to copy for Cursor and MCP Inspector.
@@ -185,23 +186,31 @@ Read the Order, with its `order_id` in place of `YOUR_ORDER_ID`, to see its curr
 curl http://localhost:8000/api/orders/YOUR_ORDER_ID -H "Authorization: Bearer YOUR_TOKEN"
 ```
 
+Follow it, instead of asking again and again. `-N` makes `curl` show each event as it arrives:
+
+```
+curl -N http://localhost:8000/api/orders/YOUR_ORDER_ID/events -H "Authorization: Bearer YOUR_TOKEN"
+```
+
+The answer is a stream of server-sent events. The only event is `order`, and its data is the whole Order, as above. It comes at once, and again within about 2 seconds of each change of the status. The stream ends after `DELIVERED` or `CANCELLED`. If it stops earlier, open it again: it starts with the Order as it is now. A line with only `: ping` keeps the connection open and can be ignored. A 401 or a 404 is sent before the stream starts. If you stop the app with Ctrl+C, it waits until the open streams are closed.
+
 Cancel it, while its status is `PLACED` or `ACCEPTED`:
 
 ```
 curl -X POST http://localhost:8000/api/orders/YOUR_ORDER_ID/cancel -H "Authorization: Bearer YOUR_TOKEN"
 ```
 
-No real Restaurant is involved, so the status is worked out from the time since the Order was placed. Orders move at 5 times real speed, so they arrive sooner than their ETA says:
+No real Restaurant is involved, so the status is worked out from the time since the Order was placed. On the live site, Orders move at 10 times real speed, so they arrive sooner than their ETA says:
 
 | Status | Starts at | With an ETA of 35 minutes |
 |---|---|---|
 | `PLACED` | once the Order is placed | 0 |
-| `ACCEPTED` | 10% of the ETA | 42 seconds |
-| `PREPARING` | 30% | 2 minutes 6 seconds |
-| `OUT_FOR_DELIVERY` | 60% | 4 minutes 12 seconds |
-| `DELIVERED` | 100% | 7 minutes |
+| `ACCEPTED` | 10% of the ETA | 21 seconds |
+| `PREPARING` | 30% | 1 minute 3 seconds |
+| `OUT_FOR_DELIVERY` | 60% | 2 minutes 6 seconds |
+| `DELIVERED` | 100% | 3 minutes 30 seconds |
 
-To change the speed, set `SIMULATOR_SPEED` in `apps/backend/.env` and restart the app; `1` is real time. It also moves Orders already on their way.
+A new setup runs at 5, where each step takes twice as long. To change the speed, set `SIMULATOR_SPEED` in `apps/backend/.env` and restart the app; `1` is real time. It also moves Orders already on their way.
 
 A refusal has status 409, a `message` and a Reason Code, and changes nothing. The Dishes, the Profile and the Restaurant are checked again each time, so the first four Reason Codes in the Cart section can appear here too. The others are:
 
@@ -393,7 +402,7 @@ Set these on its Environment page, and not as build arguments:
 |---|---|
 | `ENVIRONMENT` | `production` |
 | `DATABASE_URL` | the production database, in the form `.env.example` shows |
-| `SIMULATOR_SPEED` | `5` |
+| `SIMULATOR_SPEED` | `10` |
 | `MCP_ALLOWED_HOSTS` | the public hostname, as a JSON list: see "Hostnames" above. Keep `127.0.0.1:*` in it, because Genie calls `/mcp` from inside the container |
 | `LLM_API_KEY` | the OpenRouter key, as a secret |
 | `LLM_MODEL` | `anthropic/claude-haiku-5.5` |

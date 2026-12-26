@@ -106,6 +106,9 @@ _Avoid_: round, step, request
 **Preference Memory**: What Genie knows about a Customer's habits, derived from their past Orders.
 _Avoid_: long-term memory, history
 
+**Usual**: The Dish found in the most of a Customer's Orders, leaving out cancelled ones.
+_Avoid_: favourite, last order
+
 **Intent**: One of the 40 sample requests in `data/intents.json`, with a Profile and an `expect` block.
 _Avoid_: test case, prompt, scenario
 

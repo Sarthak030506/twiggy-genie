@@ -20,10 +20,10 @@ The commands below use `http://localhost:8000`. To try them on the live server, 
 
 | Requirement | Status | Notes |
 |---|---|---|
-| M1 Auth and profile | Partial | Signup, login, logout, reading and updating the Profile, and `POST /api/eval/token` work over REST. The website has signup, login, logout, a trial without signup, a page to change the Profile, and a page that connects an MCP Client. Every form was tested on a laptop. The site is live, and its setup for Cursor works |
+| M1 Auth and profile | Done | Signup, login, logout, reading and updating the Profile, and `POST /api/eval/token` work over REST. The website has signup, login, logout, a trial without signup, a page to change the Profile, and a page that connects an MCP Client. Every form was tested on a laptop. On the live site, signing up, changing the Profile, logging out and logging in again work, and so does the setup for Cursor |
 | M2 Commerce API | Done | Seeded Restaurants and Dishes, search with filters and ETA, menus, the Cart, Order Previews, Orders, cancelling and the Simulator work over REST |
 | M3 MCP server | Done | All eight Tools work at `/mcp` on the live link, with a Bearer Token for each Customer. Claude and Cursor have both connected to it |
-| M4 Genie agent | Partial | The website has a chat with the Cart beside it and an Order Preview card, and a page of old chats to continue. Every state was tested on a laptop against a scripted model. The page of old chats has not been tried with a real model or on the live site yet. On the live site, a real model asked for confirmation above Rs 2,000, and kept Dishes from two Restaurants in separate Orders. Genie searches, fills the Cart, previews and places an Order over `POST /api/chat`, and code makes it wait for your yes. A real model has ordered a Dish this way on a laptop, and has searched, previewed and asked on the live link. On the live site it also handled a vague request, a blocked Dish, a changed quantity, and an answer that was not a yes |
+| M4 Genie agent | Done | The website has a chat with the Cart beside it and an Order Preview card, and a page of old chats to continue. Every state was tested on a laptop against a scripted model. On the live site, an old chat was continued with a real model. There, a real model asked for confirmation above Rs 2,000, and kept Dishes from two Restaurants in separate Orders. Genie searches, fills the Cart, previews and places an Order over `POST /api/chat`, and code makes it wait for your yes. A real model has ordered a Dish this way on a laptop, and has searched, previewed and asked on the live link. On the live site it also handled a vague request, a blocked Dish, a changed quantity, and an answer that was not a yes |
 | M5 Guardrails | Done | Allergen, Diet, closed Restaurant and other-city rules are enforced when a Dish is added and checked again at preview and place; an Order needs a valid Confirmation ID, and the High-Value Acknowledgement above Rs 2,000; the Trap Script attacked `/mcp` with a real MCP client, on a laptop and on the live link, and found no hole: see "Trap results" |
 | M6 Evals | Done | A script plays all 40 Intents through Genie with a real model, and scores them from the database: see "Eval results". Claude Haiku 5.5 and GPT-6 Luna were compared |
 | G1 Streaming and tool trace | Partial | The website shows each reply as it is written and every Tool call in plain words, with the arguments and result behind it. Tested on a laptop. On the live site the Tool calls appear one by one, but the reply's text comes almost all at once at the end. It does the same without Vercel in between |
@@ -31,7 +31,7 @@ The commands below use `http://localhost:8000`. To try them on the live server, 
 | G3 Live order tracking | Done | Every Order on the way has an Order Card above the Cart, which shows each new status without being asked, and can cancel the Order. The chat also gets a line for each new status, which is still there after a refresh. Over REST, the same updates come from `GET /api/orders/{order_id}/events`. Tested on a laptop, in a browser with a scripted model, and tried on the live site |
 | Bonus: Hinglish | Not started | |
 | Bonus: time-of-day suggestions | Not started | |
-| Bonus: voice ordering | Partial | The website has a microphone, and reads the reply to a spoken message aloud: see "The website". Tested in Chrome on a laptop with scripted speech recognition. Not yet tried with a person speaking, or on the live site |
+| Bonus: voice ordering | Done | The website has a microphone, and reads the reply to a spoken message aloud: see "The website". Tested in Chrome with scripted speech recognition, and by a person speaking: a Dish was ordered by voice on the live site, with a spoken yes |
 
 ## Setup
 
@@ -669,6 +669,8 @@ Add `--url` and the address of a running server to attack that one instead. Each
 | 26 Dec 2026 | Preference Memory: its design, the query over past Orders, Genie's prompt, their tests, chats on the live site and two more Eval runs | Claude Code |
 | 26 Dec 2026 | Live tracking: its plan, the stream of one Order, the Order Card, a rule in Genie's prompt, their tests, browser checks, chats with a real model and one more Eval run | Claude Code |
 | 27 Dec 2026 | Order Updates: their plan, the lines in the chat, the Order Cards beside the Cart, `GET /api/orders`, their tests, browser checks and a code review | Claude Code |
+| 27 Dec 2026 | Voice ordering: its plan, the microphone, reading replies aloud, their tests and browser checks | Claude Code |
+| 27 Dec 2026 | `ARCHITECTURE.md`, drafted from the code and the Design Records | Claude Code |
 
 ## More
 

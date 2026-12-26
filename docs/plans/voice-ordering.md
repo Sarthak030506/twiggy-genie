@@ -61,11 +61,11 @@ twice; nothing heard; microphone blocked; typing while it listens; no speech rec
 
 **Blocked by:** step 2
 
-### 4. Read the reply aloud
+### ✅ 4. Read the reply aloud
 
 **Status:** built, and checked by the same script. Chrome's own voice also read a reply to the end, at volume 0.
-Afterwards the author asked for decision 8, which is built and checked too. Left:
-a person who speaks and listens.
+Afterwards the author asked for decision 8, which is built and checked too.
+The author then spoke to it and it works. Edge was not reported.
 
 **Proves:** a spoken message gets a spoken reply.
 
@@ -93,7 +93,9 @@ Turn that ends after the page was left stays silent. ⚠ **a person must** speak
 
 **Blocked by:** step 4
 
-### 6. ⚠ Put it on the live link
+### ✅ 6. ⚠ Put it on the live link
+
+**Status:** pushed on 27 Dec 2026, and both deploys succeeded. The author ordered by voice on the live site and it works.
 
 **Proves:** it works on the public site, over HTTPS.
 
@@ -109,9 +111,10 @@ Turn that ends after the page was left stays silent. ⚠ **a person must** speak
 
 ## A person must run
 
-- [ ] Speak to Genie and listen to the reply in Chrome and in Edge: step 4
-- [ ] Agree to the push: step 6
-- [ ] Order by voice on the live site: step 6
+- [x] Speak to Genie and listen to the reply: step 4
+- [ ] The same in Edge: step 4
+- [x] Agree to the push: step 6
+- [x] Order by voice on the live site: step 6
 
 ## Not in this plan
 

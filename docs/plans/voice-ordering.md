@@ -13,7 +13,7 @@ Each step ends with the web check and one local commit.
 
 ## Steps
 
-### 1. Commit this plan
+### ✅ 1. Commit this plan
 
 **Proves:** nothing yet; it puts the plan and its decisions in the history.
 
@@ -25,7 +25,7 @@ Each step ends with the web check and one local commit.
 
 **Blocked by:** none
 
-### 2. Prepare a reply for reading aloud, and wrap the browser's speech
+### ✅ 2. Prepare a reply for reading aloud, and wrap the browser's speech
 
 **Proves:** a reply becomes sentences that sound right.
 
@@ -42,7 +42,10 @@ and each failure. pytest and vitest cannot prove that a real browser hears or sp
 
 **Blocked by:** step 1
 
-### 3. Add the microphone to the message box
+### ✅ 3. Add the microphone to the message box
+
+**Status:** built, in one commit with step 4: the message box needs a prop that the page gives it. A script checked
+every case below in Chrome, with scripted speech recognition and a faked API.
 
 **Proves:** a Customer can send a message by speaking.
 
@@ -60,6 +63,9 @@ twice; nothing heard; microphone blocked; typing while it listens; no speech rec
 
 ### 4. Read the reply aloud
 
+**Status:** built, and checked by the same script. Chrome's own voice also read a reply to the end, at volume 0. Left:
+a person who speaks and listens.
+
 **Proves:** a spoken message gets a spoken reply.
 
 **Files**
@@ -74,7 +80,7 @@ Turn that ends after the page was left stays silent. ⚠ **a person must** speak
 
 **Blocked by:** step 3
 
-### 5. Document it
+### ✅ 5. Document it
 
 **Proves:** the docs match what the site does.
 

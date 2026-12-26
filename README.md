@@ -31,7 +31,7 @@ The commands below use `http://localhost:8000`. To try them on the live server, 
 | G3 Live order tracking | Done | Every Order on the way has an Order Card above the Cart, which shows each new status without being asked, and can cancel the Order. The chat also gets a line for each new status, which is still there after a refresh. Over REST, the same updates come from `GET /api/orders/{order_id}/events`. Tested on a laptop, in a browser with a scripted model, and tried on the live site |
 | Bonus: Hinglish | Not started | |
 | Bonus: time-of-day suggestions | Not started | |
-| Bonus: voice ordering | Not started | |
+| Bonus: voice ordering | Partial | The website has a microphone, and reads the reply to a spoken message aloud: see "The website". Tested in Chrome on a laptop with scripted speech recognition. Not yet tried with a person speaking, or on the live site |
 
 ## Setup
 
@@ -69,6 +69,8 @@ Open http://localhost:5173. Sign up, or press "Try it without signing up", which
 - The Cart is beside the chat, or behind the bar at the bottom on a phone. You can change a quantity or remove a Dish there.
 - Once you have ordered, say "my usual" in a new chat. It is the Dish found in the most of your Orders, with the quantity you had last time.
 - Place the Order with the button on the Order Preview card, or by typing yes. Above Rs 2,000 you are asked twice.
+- To order by voice, tap the microphone and speak in English. Your words appear in the message box and are sent when you stop talking, also a yes that places an Order. Genie then reads its reply aloud, until it ends or you tap Stop. The reply to a typed message is not read. The microphone listens only after a tap.
+- The browser does the listening and speaking, so voice needs one that can, such as Chrome or Edge. In others, such as Firefox, there is no microphone, and typing works as always. Chrome and Edge can send what you say to Google or Microsoft to turn it into text; our server gets only the text.
 - Every Order on the way has an Order Card above the Cart, whichever chat is open. It moves by itself from placed to delivered. "Cancel Order" is on it until the Restaurant starts cooking, and cancels at once, without Genie. If the connection drops, the page opens it again. An Order placed by another MCP Client gets its card when you load the page or send the next message. On a phone, the bar at the bottom names the Order while the Cart is empty.
 - The chat in which you placed the Order gets a line for each new status, such as "Chaat Hub 1: Out for delivery · 11:52 pm". The lines are not saved: the server works them out each time the chat is loaded, so none is missing if the page was closed.
 - "Your chats" lists your old chats, with the latest message first. Open one to read it or to go on with it. The Cart stays as it is now.

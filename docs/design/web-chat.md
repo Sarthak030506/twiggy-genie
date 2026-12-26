@@ -135,6 +135,7 @@ Customer has no password, so they see their current token.
 | `apps/web/src/stream.ts` | turns the bytes of `POST /api/chat` into `StreamEvent`s |
 | `apps/web/src/orderPreview.ts` | `cardState` |
 | `apps/web/src/trace.ts` | the plain words for each Tool call |
+| `apps/web/src/speech.ts` | the browser's speech in and out: "Voice ordering" in [`DECISIONS.md`](../DECISIONS.md) |
 | `apps/web/src/pages/` | login, signup, chat |
 | `apps/web/src/components/` | messages, trace line, Order Preview card, Cart panel |
 | `apps/web/vercel.json` | passes `/api/*` and `/mcp` to the backend, and every other path to the app |

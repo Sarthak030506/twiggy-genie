@@ -89,7 +89,7 @@ person reads every failure.
 
 **Blocked by:** step 3
 
-### 5. ⚠ Put it on the live link
+### ✅ 5. ⚠ Put it on the live link
 
 **Proves:** Preference Memory works on the public URL.
 
@@ -108,7 +108,7 @@ Conversation.
 
 - [x] The eight chats: step 3. Held by a script on the live site, after a first push, and not on the laptop.
 - [x] Agree to the full Eval run, about $0.23: step 4. Played twice.
-- [ ] Agree to the last push, then try "my usual" on the live link: step 5.
+- [x] Agree to the last push, then try "my usual" on the live link: step 5. A script tried it over REST.
 
 ## Not in this plan
 

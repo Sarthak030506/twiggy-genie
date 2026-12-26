@@ -22,7 +22,7 @@ The commands below use `http://localhost:8000`. To try them on the live server, 
 |---|---|---|
 | M1 Auth and profile | Partial | Signup, login, logout, reading and updating the Profile, and `POST /api/eval/token` work over REST. The website has signup, login, logout, a trial without signup, a page to change the Profile, and a page that connects an MCP Client. Every form was tested on a laptop. The site is live, and its setup for Cursor works |
 | M2 Commerce API | Done | Seeded Restaurants and Dishes, search with filters and ETA, menus, the Cart, Order Previews, Orders, cancelling and the Simulator work over REST |
-| M3 MCP server | Done | All eight Tools work at `/mcp` on the live link, with a Bearer Token for each Customer |
+| M3 MCP server | Done | All eight Tools work at `/mcp` on the live link, with a Bearer Token for each Customer. Claude and Cursor have both connected to it |
 | M4 Genie agent | Partial | The website has a chat with the Cart beside it and an Order Preview card, and a page of old chats to continue. Every state was tested on a laptop against a scripted model. The page of old chats has not been tried with a real model or on the live site yet. On the live site, a real model asked for confirmation above Rs 2,000, and kept Dishes from two Restaurants in separate Orders. Genie searches, fills the Cart, previews and places an Order over `POST /api/chat`, and code makes it wait for your yes. A real model has ordered a Dish this way on a laptop, and has searched, previewed and asked on the live link. On the live site it also handled a vague request, a blocked Dish, a changed quantity, and an answer that was not a yes |
 | M5 Guardrails | Done | Allergen, Diet, closed Restaurant and other-city rules are enforced when a Dish is added and checked again at preview and place; an Order needs a valid Confirmation ID, and the High-Value Acknowledgement above Rs 2,000; the Trap Script attacked `/mcp` with a real MCP client, on a laptop and on the live link, and found no hole: see "Trap results" |
 | M6 Evals | Done | A script plays all 40 Intents through Genie with a real model, and scores them from the database: see "Eval results". Claude Haiku 5.5 and GPT-6 Luna were compared |
@@ -72,7 +72,7 @@ Open http://localhost:5173. Sign up, or press "Try it without signing up", which
 - A placed Order gets an Order Card in the chat, which moves by itself from placed to delivered. "Cancel Order" is on it until the Restaurant starts cooking, and cancels at once, without Genie. If the connection drops, the card opens it again. An Order placed by another MCP Client has no card.
 - "Your chats" lists your old chats, with the latest message first. Open one to read it or to go on with it. The Cart stays as it is now.
 - "Profile" changes your Address, Diet, Allergens and Budget. Genie uses them from your next message.
-- "Connect an assistant" makes a separate Bearer Token for an MCP Client and gives setups to copy for Cursor and MCP Inspector.
+- "Connect an assistant" makes a separate Bearer Token for an MCP Client and gives setups to copy for Claude, Cursor and MCP Inspector.
 
 The site calls `/api` on its own address, and the dev server passes that to the backend.
 
@@ -233,6 +233,19 @@ Any MCP Client that supports Streamable HTTP can order through this server. It n
 - the header: `Authorization: Bearer YOUR_TOKEN`
 
 The token comes from signup, login, or "Getting a test token" below, and decides whose Cart and Orders the client sees. The website's "Connect an assistant" page fills it into the setups below. Without a valid token the answer is 401.
+
+### Claude
+
+Claude connects from its own servers, so it needs the live link and a token made there; `localhost` does not work.
+
+1. Open [Claude's connectors](https://claude.ai/customize/connectors) and choose **Add**, then **Add custom connector**.
+2. Enter the URL: `https://p01--twiggy-genie-prod--y4dppv2yyd2m.code.run/mcp`
+3. If it asks how to sign in, do not choose OAuth. Under **Request headers**, which can be inside **Advanced**, add a header named `Authorization` with the value `Bearer YOUR_TOKEN`.
+4. Choose **Add**, turn the connector on in a new chat, and ask for food.
+
+Use a personal account. On a Team or Enterprise plan the connector is shared, so everyone would order as you.
+
+ChatGPT cannot connect yet: its custom MCP servers need OAuth or no login at all, and this server takes only a Bearer Token.
 
 ### MCP Inspector
 

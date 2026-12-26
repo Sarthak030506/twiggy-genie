@@ -20,8 +20,8 @@ export default function ConnectPage() {
       <main className="mx-auto max-w-2xl px-4 py-8">
         <h1 className="text-3xl font-bold">Connect an assistant</h1>
         <p className="mt-1 text-pretty">
-          Cursor, MCP Inspector and other MCP Clients can order for you too. They use the same Tools
-          as Genie, with your Cart and your Profile, and the same rules stop them.
+          Claude, Cursor and other MCP Clients can order for you too. They use the same Tools as
+          Genie, with your Cart and your Profile, and the same rules stop them.
         </p>
         {token ? <Setups token={token} /> : <TokenForm onToken={setToken} />}
       </main>
@@ -118,6 +118,32 @@ function Setups({ token }: { token: string }) {
           : 'Copy the token now, because this page does not show it again. It works for 30 days.'}{' '}
         Keep it private: anyone who has it can order as you.
       </p>
+
+      <section className="mt-8">
+        <h2 className="text-xl font-bold">Claude</h2>
+        <p className="mt-1">
+          In{' '}
+          <a
+            href="https://claude.ai/customize/connectors"
+            target="_blank"
+            rel="noreferrer"
+            className="text-link"
+          >
+            Claude’s connectors
+          </a>
+          , choose “Add”, then “Add custom connector”, and enter this URL.
+        </p>
+        <CopyBlock label="the URL for Claude" text={MCP_URL} />
+        <p className="mt-4">
+          If it asks how to sign in, do not choose OAuth. Under “Request headers”, which can be inside
+          “Advanced”, add a header named <code>Authorization</code> with this value.
+        </p>
+        <CopyBlock label="the header value for Claude" text={`Bearer ${token}`} />
+        <p className="mt-4">
+          Then turn the connector on in a new chat and ask for food. Use a personal account: on a
+          Team or Enterprise plan the connector is shared, so everyone would order as you.
+        </p>
+      </section>
 
       <section className="mt-8">
         <h2 className="text-xl font-bold">Cursor</h2>

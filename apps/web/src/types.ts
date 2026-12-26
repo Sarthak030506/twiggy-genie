@@ -40,6 +40,26 @@ export type OrderPreview = {
   warnings: { code: string; message: string }[]
 }
 
+export type OrderStatus =
+  | 'PLACED'
+  | 'ACCEPTED'
+  | 'PREPARING'
+  | 'OUT_FOR_DELIVERY'
+  | 'DELIVERED'
+  | 'CANCELLED'
+
+/** A placed Order. The server also sends its items, address and times, which no page shows. */
+export type Order = {
+  order_id: string
+  status: OrderStatus
+  restaurant_name: string
+  total: number
+  eta_minutes: number
+}
+
+/** The only event of an Order's own stream. */
+export type OrderEvent = { type: 'order' } & Order
+
 type Text = { type: 'text'; text: string }
 
 export type ToolCall = {
@@ -66,6 +86,7 @@ export type ConversationSummary = {
   last_message_at: string
 }
 
+/** The events of a Turn. */
 export type StreamEvent =
   | { type: 'conversation'; conversation_id: string }
   | Text

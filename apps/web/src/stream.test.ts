@@ -1,6 +1,6 @@
 import { expect, test, vi } from 'vitest'
 import { readEvents } from './stream.ts'
-import type { StreamEvent } from './types.ts'
+import type { OrderEvent, StreamEvent } from './types.ts'
 
 const EVENTS: StreamEvent[] = [
   { type: 'conversation', conversation_id: 'c1' },
@@ -11,7 +11,7 @@ const EVENTS: StreamEvent[] = [
 ]
 
 /** The same bytes the backend writes. */
-function write(events: StreamEvent[]): Uint8Array {
+function write(events: (StreamEvent | OrderEvent)[]): Uint8Array {
   const blocks = events.map(({ type, ...data }) => `event: ${type}\ndata: ${JSON.stringify(data)}\n\n`)
   return new TextEncoder().encode(blocks.join(''))
 }
@@ -33,6 +33,20 @@ async function read(body: ReadableStream<Uint8Array>): Promise<StreamEvent[]> {
 
 test('several events in one read all arrive', async () => {
   expect(await read(streamOf([write(EVENTS)]))).toEqual(EVENTS)
+})
+
+test('the event of an Order is read from its stream', async () => {
+  const order: OrderEvent = {
+    type: 'order',
+    order_id: 'o1',
+    status: 'PREPARING',
+    restaurant_name: 'Chaat Hub 1',
+    total: 343,
+    eta_minutes: 29,
+  }
+  const events: OrderEvent[] = []
+  for await (const event of readEvents<OrderEvent>(streamOf([write([order])]))) events.push(event)
+  expect(events).toEqual([order])
 })
 
 test('a cut at any byte changes nothing, also inside a ₹ or a Hindi letter', async () => {

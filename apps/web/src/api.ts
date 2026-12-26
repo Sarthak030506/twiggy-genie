@@ -9,6 +9,8 @@ import type {
   ConversationSummary,
   Diet,
   NewAddress,
+  Order,
+  OrderEvent,
   Profile,
   StreamEvent,
 } from './types.ts'
@@ -97,6 +99,7 @@ async function request(
   path: string,
   body?: unknown,
   headers: Record<string, string> = {},
+  signal?: AbortSignal,
 ): Promise<Response> {
   let response
   try {
@@ -104,6 +107,7 @@ async function request(
       method,
       headers: { 'Content-Type': 'application/json', ...headers },
       body: body === undefined ? undefined : JSON.stringify(body),
+      signal,
     })
   } catch {
     throw new ApiError(0, 'The server could not be reached. Check your connection and try again.')
@@ -113,9 +117,14 @@ async function request(
 }
 
 /** A request with the Bearer Token. If the token is no longer valid, it goes to the login page. */
-async function requestAsCustomer(method: string, path: string, body?: unknown): Promise<Response> {
+async function requestAsCustomer(
+  method: string,
+  path: string,
+  body?: unknown,
+  signal?: AbortSignal,
+): Promise<Response> {
   try {
-    return await request(method, path, body, { Authorization: `Bearer ${getToken()}` })
+    return await request(method, path, body, { Authorization: `Bearer ${getToken()}` }, signal)
   } catch (error) {
     if (error instanceof ApiError && error.status === 401) {
       forgetLogin()
@@ -194,6 +203,24 @@ export async function getCart(): Promise<Cart> {
 export async function setCartItem(dishId: string, quantity: number): Promise<Cart> {
   const path = `/api/cart/items/${encodeURIComponent(dishId)}`
   return (await requestAsCustomer('PUT', path, { quantity })).json()
+}
+
+// A placed Order
+
+const orderPath = (orderId: string) => `/api/orders/${encodeURIComponent(orderId)}`
+
+/** Gives the Order now and after each new Order Status. Aborting `signal` closes the stream. */
+export async function followOrder(
+  orderId: string,
+  signal: AbortSignal,
+): Promise<AsyncGenerator<OrderEvent>> {
+  const path = `${orderPath(orderId)}/events`
+  const response = await requestAsCustomer('GET', path, undefined, signal)
+  return readEvents<OrderEvent>(response.body!)
+}
+
+export async function cancelOrder(orderId: string): Promise<Order> {
+  return (await requestAsCustomer('POST', `${orderPath(orderId)}/cancel`)).json()
 }
 
 // Genie

@@ -48,7 +48,8 @@ ends after `DELIVERED` and after `CANCELLED`; a cancel between two rounds is see
 
 **Status:** built, and followed with `curl -N` at speed 10. An Order with an ETA of 15 minutes gave its five events
 within 2 seconds of their times. With 20 streams open, `GET /api/cart` took 15 ms at most. Ctrl+C does not stop the
-server while a stream is open: uvicorn waits until the caller leaves. A second Ctrl+C stops it at once.
+server while a stream is open: uvicorn waits until the caller leaves. By its code a second Ctrl+C stops it at once; that
+was not tried.
 
 **Proves:** a caller with a Bearer Token gets each change pushed over one open connection.
 
@@ -69,7 +70,7 @@ the stream is still open; the loop stops when the caller leaves. Then, against t
 
 **Blocked by:** step 2
 
-### 4. Read the Order's stream on the website
+### ✅ 4. Read the Order's stream on the website
 
 **Proves:** the page can follow and cancel an Order, and knows which card belongs to which call.
 

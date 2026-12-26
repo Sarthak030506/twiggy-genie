@@ -4,13 +4,15 @@ import type { StreamEvent } from './types.ts'
 const MAX_SILENCE = 40_000
 
 /**
- * Turns the body of POST /api/chat into events. The browser's own EventSource cannot send a POST or
- * a Bearer Token.
+ * Turns the body of a stream into events: a Turn's, or with <OrderEvent> an Order's. The browser's
+ * own EventSource cannot send a POST or a Bearer Token.
  *
- * A dropped connection ends it like a normal end, so the caller must look for `done` or `error`. A
+ * A dropped connection ends it like a normal end, so the caller must look for the last event. A
  * phone that loses its network can keep a dead connection open, so a long silence counts as dropped.
  */
-export async function* readEvents(body: ReadableStream<Uint8Array>): AsyncGenerator<StreamEvent> {
+export async function* readEvents<Event = StreamEvent>(
+  body: ReadableStream<Uint8Array>,
+): AsyncGenerator<Event> {
   const reader = body.getReader()
   const decoder = new TextDecoder()
   let waiting = '' // the start of an event whose end has not arrived
@@ -40,13 +42,13 @@ export async function* readEvents(body: ReadableStream<Uint8Array>): AsyncGenera
     waiting = blocks.pop() ?? ''
     for (const block of blocks) {
       const event = readBlock(block)
-      if (event) yield event
+      if (event) yield event as Event
     }
   }
 }
 
 /** Null for a keep-alive, which is only a line that starts with a colon. */
-function readBlock(block: string): StreamEvent | null {
+function readBlock(block: string): unknown {
   const lines = block.split('\n')
   const type = lines.find((line) => line.startsWith('event: '))?.slice('event: '.length)
   const data = lines.find((line) => line.startsWith('data: '))?.slice('data: '.length)

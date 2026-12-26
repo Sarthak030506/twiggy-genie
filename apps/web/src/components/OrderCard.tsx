@@ -21,6 +21,7 @@ export default function OrderCard({ orderId }: { orderId: string }) {
   const [notice, setNotice] = useState('')
   const [news, setNews] = useState('') // for screen readers
   const heading = useRef<HTMLHeadingElement>(null)
+  const button = useRef<HTMLButtonElement>(null)
 
   useEffect(() => {
     const controller = new AbortController()
@@ -31,7 +32,8 @@ export default function OrderCard({ orderId }: { orderId: string }) {
       while (!signal.aborted) {
         try {
           for await (const event of await followOrder(orderId, signal)) {
-            setOrder(event)
+            // An event that was already on its way must not undo a cancel.
+            setOrder((shown) => (shown?.status === 'CANCELLED' ? shown : event))
             setConnected(true)
             // Not the first one, or opening an old chat would read out every Order in it.
             if (seen && event.status !== seen) setNews(currentMessage(event))
@@ -58,9 +60,11 @@ export default function OrderCard({ orderId }: { orderId: string }) {
     setCancelling(true)
     setNotice('')
     try {
-      setOrder(await cancelOrder(orderId))
-      // The button is gone, so the keyboard would start from the top of the page.
-      heading.current?.focus()
+      const cancelled = await cancelOrder(orderId)
+      // The button goes now, and the keyboard would start from the top of the page. Someone who is
+      // already typing elsewhere is left alone.
+      if (document.activeElement === button.current) heading.current?.focus()
+      setOrder(cancelled)
     } catch (error) {
       setNotice(errorText(error))
     }
@@ -69,6 +73,8 @@ export default function OrderCard({ orderId }: { orderId: string }) {
 
   // Not a Guardrail: the server refuses a late cancel in any case.
   const canCancel = order?.status === 'PLACED' || order?.status === 'ACCEPTED'
+  // Why a cancel failed. Once the food is on its way or the Order has ended, it is out of date.
+  const showNotice = !order || canCancel || order.status === 'PREPARING'
 
   return (
     <section
@@ -108,6 +114,7 @@ export default function OrderCard({ orderId }: { orderId: string }) {
         {canCancel && (
           // aria-disabled and not disabled, which would lose the keyboard's place.
           <button
+            ref={button}
             type="button"
             className="button-quiet aria-disabled:opacity-60"
             aria-disabled={cancelling}
@@ -118,8 +125,8 @@ export default function OrderCard({ orderId }: { orderId: string }) {
         )}
       </div>
 
-      <p role="alert" className={notice ? 'notice mt-3' : ''}>
-        {notice}
+      <p role="alert" className={showNotice && notice ? 'notice mt-3' : ''}>
+        {showNotice && notice}
       </p>
       <p role="status" className="sr-only">
         {news}

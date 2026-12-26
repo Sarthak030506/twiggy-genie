@@ -3,6 +3,7 @@ import Markdown from 'react-markdown'
 import { cardState, readPreview } from '../orderPreview.ts'
 import type { Cart, ChatItem, ToolResult } from '../types.ts'
 import OrderPreviewCard from './OrderPreviewCard.tsx'
+import OrderUpdateLine from './OrderUpdateLine.tsx'
 import TraceLine from './TraceLine.tsx'
 
 // Everything else, such as a link or an image, is shown as its plain text. A Restaurant's
@@ -28,7 +29,8 @@ export default function Messages({ items, cart, now, running, onSend }: Props) {
   return (
     <div className="flex flex-col">
       {items.map((item, index) => {
-        // Items are only ever added at the end, so the index is a safe key.
+        // An Order Update can come in between, so the index of an item can change. That is safe for
+        // everything but a Tool call, which can be open and has a button.
         switch (item.type) {
           case 'customer_message':
             return (
@@ -54,7 +56,7 @@ export default function Messages({ items, cart, now, running, onSend }: Props) {
             const result = results.get(item.call_id) ?? (running ? undefined : unfinished)
             const preview = result ? readPreview(item.name, result) : null
             return (
-              <Fragment key={index}>
+              <Fragment key={item.call_id}>
                 <TraceLine call={item} result={result} />
                 {preview && (
                   <OrderPreviewCard
@@ -70,7 +72,7 @@ export default function Messages({ items, cart, now, running, onSend }: Props) {
           case 'tool_result':
             return null // shown with its call
           case 'order_update':
-            return null
+            return <OrderUpdateLine key={index} update={item} />
         }
       })}
       {thinking && <p className="animate-pulse py-1 text-sm text-ink-soft">Genie is thinking…</p>}

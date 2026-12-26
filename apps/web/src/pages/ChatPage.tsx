@@ -70,7 +70,8 @@ export default function ChatPage() {
   const [loadFailed, setLoadFailed] = useState(false) // the page may not match the server
   const [now, setNow] = useState(() => new Date()) // decides when an Order Preview has expired
   const [announcement, setAnnouncement] = useState('') // for screen readers
-  const { orders, lost, news, loadOrders, updateOrder } = useOrders()
+  const { orders, lost, news, changes, loadOrders, updateOrder } = useOrders()
+  const shownChanges = useRef(0) // how many of `changes` the chat already shows
 
   // The Conversation on this page. The saved id only says which one to load first: all tabs share it,
   // so another tab can change it.
@@ -113,6 +114,26 @@ export default function ChatPage() {
     const timer = setInterval(() => setNow(new Date()), 10_000)
     return () => clearInterval(timer)
   }, [])
+
+  // An Order has a new Order Status: the chat is loaded again, now with its Order Update. During a
+  // Turn this waits, and runs when `running` changes.
+  useEffect(() => {
+    if (running || changes === shownChanges.current) return
+    let outdated = false // there is a newer change, or a Turn has started
+    const id = shownId.current
+    loadItems(id).then(
+      (loaded) => {
+        // Otherwise a message that was just sent, or another chat, would be replaced.
+        if (outdated || currentTurn || shownId.current !== id) return
+        shownChanges.current = changes
+        if (loaded) setItems(loaded)
+      },
+      () => {}, // the card shows it anyway, and the next change or Turn tries again
+    )
+    return () => {
+      outdated = true
+    }
+  }, [changes, running])
 
   // Before the browser paints, so that new text does not flicker below the edge first.
   useLayoutEffect(() => {

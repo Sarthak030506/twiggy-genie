@@ -13,6 +13,7 @@ export function useOrders() {
   const [orders, setOrders] = useState<Order[]>([])
   const [lost, setLost] = useState<string[]>([]) // the Orders whose connection dropped
   const [news, setNews] = useState('') // for screen readers
+  const [changes, setChanges] = useState(0) // counts each new Order Status
   const streams = useRef(new Map<string, AbortController>()) // by order_id
 
   // useCallback, so that an effect of the page can depend on it without running again.
@@ -44,6 +45,9 @@ export function useOrders() {
           for await (const event of await followOrder(orderId, signal)) {
             updateOrder(event)
             setLost((ids) => ids.filter((id) => id !== orderId))
+            // The first one counts too, unless nothing has happened yet: the chat may have been
+            // loaded just before it.
+            if (event.status !== (seen?.status ?? 'PLACED')) setChanges((count) => count + 1)
             // Not the first one, or opening the page would read out every Order.
             if (seen && event.status !== seen.status) setNews(orderText(event))
             seen = event
@@ -77,5 +81,5 @@ export function useOrders() {
     }
   }, [])
 
-  return { orders, lost, news, loadOrders, updateOrder }
+  return { orders, lost, news, changes, loadOrders, updateOrder }
 }

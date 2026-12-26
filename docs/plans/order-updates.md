@@ -13,7 +13,7 @@ Each step ends with the check or the web check, whichever covers its files, and 
 
 ## Steps
 
-### 1. Commit this plan
+### ✅ 1. Commit this plan
 
 **Proves:** nothing yet; it puts the plan and its decisions in the history.
 
@@ -25,7 +25,7 @@ Each step ends with the check or the web check, whichever covers its files, and 
 
 **Blocked by:** none
 
-### 2. Work out when each Order Status started
+### ✅ 2. Work out when each Order Status started
 
 **Proves:** the Simulator gives the past of an Order, and it agrees with `order_status()`.
 
@@ -43,7 +43,7 @@ nothing later; at each returned time `order_status()` gives that same Order Stat
 
 **Blocked by:** step 1
 
-### 3. Put the Order Updates into a Conversation that is read
+### ✅ 3. Put the Order Updates into a Conversation that is read
 
 **Proves:** `GET /api/conversations/{conversation_id}` gives the Order Updates in the right places, and Genie never
 gets them.
@@ -69,7 +69,7 @@ against the running server.
 
 **Blocked by:** step 2
 
-### 4. Add `GET /api/orders`
+### ✅ 4. Add `GET /api/orders`
 
 **Proves:** the site can ask which Orders are on the way.
 
@@ -85,7 +85,7 @@ first; another Customer's Orders are absent. Then a real request against the run
 
 **Blocked by:** step 1
 
-### 5. Read both on the website
+### ✅ 5. Read both on the website
 
 **Proves:** the page has the data and the words, before anything is drawn.
 
@@ -104,7 +104,10 @@ filled one, with no Order, and with two.
 
 **Blocked by:** steps 3 and 4
 
-### 6. Move the Order Card to the panel
+### ✅ 6. Move the Order Card to the panel
+
+**Status:** built. A script checked every case below in Chrome, at 1280px and 360px, with a scripted model, a throwaway
+database and speed 60. There were no console errors.
 
 **Proves:** a Customer sees every Order on the way beside the chat, on a laptop and on a phone.
 
@@ -127,7 +130,10 @@ refresh removes it; cancel with the button; place one over `/mcp` and see it aft
 
 **Blocked by:** step 5
 
-### 7. Show the Order Updates in the chat
+### ✅ 7. Show the Order Updates in the chat
+
+**Status:** built, and checked in the same way, together with an answer that comes 2.5 seconds late. Left for step 8:
+after "cancel it" in the chat, the line "Order cancelled" stands above the line of the Tool call that cancelled it.
 
 **Proves:** the chat gets a line for each new Order Status, and looks the same after a refresh.
 

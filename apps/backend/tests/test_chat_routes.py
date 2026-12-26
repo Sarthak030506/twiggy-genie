@@ -17,7 +17,8 @@ from app.models import BearerToken, Conversation
 from tests.conftest import FakeModel, use
 from tests.test_auth_routes import sign_up
 from tests.test_genie import ADD_DOSA, assert_only_finished_pairs
-from tests.test_orders_service import count
+from tests.test_genie import place as place_step
+from tests.test_orders_service import count, move_order
 
 
 @pytest.fixture
@@ -318,6 +319,29 @@ async def test_reading_a_conversation_gives_everything_but_the_prompt(
     ]
     assert events[2]["result"]["total"] == 343
     assert "You are Genie" not in response.text
+
+
+async def test_an_order_placed_in_the_chat_brings_its_updates(
+    client: AsyncClient, fake_model: FakeModel, session: AsyncSession, seed_restaurants
+) -> None:
+    await seed_restaurants("R001")
+    headers = await sign_up(client)
+    fake_model.steps = [ADD_DOSA, use("preview_order"), "Shall I?", place_step(), "Placed"]
+    conversation_id = (await chat(client, headers, "a dosa"))[0]["conversation_id"]
+    events = await chat(client, headers, "yes", conversation_id=conversation_id)
+    [order_id] = [event["result"]["order_id"] for event in events if event["type"] == "tool_result"]
+    await move_order(session, order_id, 15)
+
+    messages = (await read(client, headers, conversation_id)).json()["messages"]
+
+    [update] = [message for message in messages if message["type"] == "order_update"]
+    assert datetime.fromisoformat(update.pop("at")).tzinfo is not None
+    assert update == {
+        "type": "order_update",
+        "order_id": order_id,
+        "restaurant_name": "Chaat Hub 1",
+        "status": "ACCEPTED",
+    }
 
 
 async def test_each_customer_lists_and_opens_only_their_own_conversations(

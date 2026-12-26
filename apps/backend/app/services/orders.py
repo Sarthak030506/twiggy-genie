@@ -15,7 +15,7 @@ from app.models import Address, CartItem, Order, OrderItem, OrderPreview, Restau
 from app.services.cart import CartView, lock_cart, view_cart
 from app.services.guardrails import HIGH_VALUE_ABOVE, MESSAGES, RefusedError
 from app.services.profile import get_profile
-from app.services.simulator import order_status
+from app.services.simulator import order_status, status_times
 
 CONFIRMATION_MINUTES = 10
 CAN_CANCEL = ("PLACED", "ACCEPTED")  # from PREPARING on, food would be wasted
@@ -61,6 +61,15 @@ class OrderView(BaseModel):
     eta_minutes: int  # counted from placed_at
     placed_at: datetime
     cancelled_at: datetime | None
+
+
+class OrderUpdate(BaseModel):
+    """That an Order reached an Order Status, and when."""
+
+    order_id: uuid.UUID
+    restaurant_name: str
+    status: str
+    at: datetime
 
 
 def parse_id(text: str) -> uuid.UUID | None:
@@ -294,6 +303,29 @@ async def track_orders(
     on_the_way = [order for order in orders if current_status(order) in ON_THE_WAY]
     # An empty list counts as false. orders[:1] is also empty for a Customer who never ordered.
     return [await build_order_view(session, order) for order in on_the_way or orders[:1]]
+
+
+async def find_order_updates(
+    session: AsyncSession, customer_id: uuid.UUID, order_ids: list[str]
+) -> list[OrderUpdate]:
+    """What has happened to these Orders so far, the oldest first. Nothing of this is stored."""
+    ids = [parse_id(order_id) for order_id in order_ids]
+    query = (
+        select(Order, Restaurant.name)
+        .join(Restaurant, Restaurant.id == Order.restaurant_id)
+        .where(Order.id.in_(ids), Order.customer_id == customer_id)
+    )
+    # populate_existing takes the values just read, even if this session already held the rows.
+    rows = await session.execute(query, execution_options={"populate_existing": True})
+    now, speed = datetime.now(UTC), get_settings().simulator_speed
+    updates = [
+        OrderUpdate(order_id=order.id, restaurant_name=name, status=status, at=at)
+        for order, name in rows
+        for status, at in status_times(
+            order.placed_at, order.eta_minutes, order.cancelled_at, now, speed
+        )
+    ]
+    return sorted(updates, key=lambda update: update.at)
 
 
 async def cancel_order(session: AsyncSession, customer_id: uuid.UUID, order_id: str) -> OrderView:

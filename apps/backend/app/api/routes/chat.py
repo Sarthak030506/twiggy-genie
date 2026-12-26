@@ -8,7 +8,8 @@ from fastapi import APIRouter, Depends, HTTPException
 from fastapi.sse import EventSourceResponse, ServerSentEvent
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.agent.genie import run_turn, to_event
+from app.agent.genie import run_turn
+from app.agent.history import read_history
 from app.api.schemas.chat import ChatIn, ConversationOut
 from app.core.auth import Caller, get_caller, get_customer_id
 from app.core.database import get_session, open_session
@@ -17,7 +18,6 @@ from app.services.conversations import (
     ConversationSummary,
     UnknownConversationError,
     check_conversation,
-    load_items,
     start_conversation,
 )
 
@@ -83,9 +83,7 @@ async def read_conversation(
     session: Annotated[AsyncSession, Depends(get_session)],
 ) -> ConversationOut:
     try:
-        items = await load_items(session, customer_id, conversation_id)
+        messages = await read_history(session, customer_id, conversation_id)
     except UnknownConversationError as error:
         raise HTTPException(status_code=404, detail=str(error)) from None
-    return ConversationOut(
-        conversation_id=conversation_id, messages=[to_event(item) for item in items]
-    )
+    return ConversationOut(conversation_id=conversation_id, messages=messages)

@@ -1,5 +1,6 @@
 """Request and response shapes for chatting with Genie. The events are in app/agent/genie.py."""
 
+from datetime import datetime
 from typing import Annotated, Any, Literal
 
 from pydantic import BaseModel, Field
@@ -39,11 +40,22 @@ class ToolResultOut(BaseModel):
     refused: bool
 
 
+class OrderUpdateOut(BaseModel):
+    """Not saved and not from Genie: the server works it out when the Conversation is read."""
+
+    type: Literal["order_update"]
+    order_id: str
+    restaurant_name: str
+    status: str
+    at: datetime
+
+
 class ConversationOut(BaseModel):
     conversation_id: str
-    # `type` says which of the four shapes an item has.
+    # `type` says which of the five shapes an item has.
     messages: list[
         Annotated[
-            CustomerMessageOut | TextOut | ToolCallOut | ToolResultOut, Field(discriminator="type")
+            CustomerMessageOut | TextOut | ToolCallOut | ToolResultOut | OrderUpdateOut,
+            Field(discriminator="type"),
         ]
     ]

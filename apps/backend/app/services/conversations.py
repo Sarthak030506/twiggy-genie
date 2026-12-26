@@ -79,15 +79,23 @@ async def check_conversation(
     return found
 
 
+async def load_messages(
+    session: AsyncSession, customer_id: uuid.UUID, conversation_id: str
+) -> list[Message]:
+    """Every saved item with the time it was saved, oldest first."""
+    found = await check_conversation(session, customer_id, conversation_id)
+    messages = await session.scalars(
+        select(Message).where(Message.conversation_id == found).order_by(Message.id)
+    )
+    return list(messages)
+
+
 async def load_items(
     session: AsyncSession, customer_id: uuid.UUID, conversation_id: str
 ) -> list[dict[str, Any]]:
-    """Every saved item, oldest first."""
-    found = await check_conversation(session, customer_id, conversation_id)
-    items = await session.scalars(
-        select(Message.item).where(Message.conversation_id == found).order_by(Message.id)
-    )
-    return list(items)
+    """Every saved item, oldest first. This is what the model gets."""
+    messages = await load_messages(session, customer_id, conversation_id)
+    return [message.item for message in messages]
 
 
 async def add_items(

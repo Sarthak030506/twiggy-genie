@@ -29,6 +29,7 @@ from app.services.orders import (
     OrderView,
     UnknownOrderError,
     cancel_order,
+    find_order_updates,
     follow_order,
     get_order,
     place_order,
@@ -725,6 +726,41 @@ async def test_a_customer_who_never_ordered_has_nothing_to_track(
     await add_order(session)  # another Customer's
 
     assert await track_orders(session, await add_customer(session)) == []
+
+
+async def updates(session: AsyncSession, customer_id: uuid.UUID, *order_ids) -> list[tuple]:
+    found = await find_order_updates(session, customer_id, list(order_ids))
+    return [(str(update.order_id), update.status) for update in found]
+
+
+async def test_the_updates_of_two_orders_come_in_the_order_they_happened(
+    session: AsyncSession, seed_restaurants
+) -> None:
+    await seed_restaurants("R001")
+    customer_id, first = await add_order(session, 100)
+    second = await order_again(session, customer_id, 15)
+
+    assert await updates(session, customer_id, second, first) == [
+        (first, "ACCEPTED"),
+        (first, "PREPARING"),
+        (first, "OUT_FOR_DELIVERY"),
+        # The second Order was accepted 5 percent of its ETA ago, and the first arrived just now.
+        (second, "ACCEPTED"),
+        (first, "DELIVERED"),
+    ]
+    assert await updates(session, customer_id, second) == [(second, "ACCEPTED")]
+    [update] = await find_order_updates(session, customer_id, [second])
+    assert update.restaurant_name == "Chaat Hub 1"
+
+
+async def test_only_your_own_orders_have_updates(session: AsyncSession, seed_restaurants) -> None:
+    await seed_restaurants("R001")
+    asha, order_id = await add_order(session, 100)
+    ravi = await add_customer(session)
+
+    assert await updates(session, ravi, order_id) == []
+    assert await updates(session, asha, "not-an-id", str(uuid.uuid4())) == []
+    assert await updates(session, asha) == []
 
 
 async def test_two_calls_at_once_place_one_order_and_cancel_it_once(engine: AsyncEngine) -> None:

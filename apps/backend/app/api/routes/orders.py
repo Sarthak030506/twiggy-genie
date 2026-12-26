@@ -55,6 +55,15 @@ async def place_order(
         return refusal_response(error)
 
 
+@router.get("/orders")
+async def list_orders(
+    customer_id: Annotated[uuid.UUID, Depends(get_customer_id)],
+    session: Annotated[AsyncSession, Depends(get_session)],
+) -> list[OrderView]:
+    """Every Order on the way, the newest first. If none is, only the latest Order."""
+    return await orders.track_orders(session, customer_id)
+
+
 @router.get("/orders/{order_id}")
 async def read_order(
     order_id: str,

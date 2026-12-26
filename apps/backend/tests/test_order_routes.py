@@ -86,6 +86,30 @@ async def test_from_cart_to_cancel(client: AsyncClient, seed_restaurants) -> Non
     assert read.json() == cancelled.json()
 
 
+async def test_the_list_holds_your_own_orders_on_the_way(
+    client: AsyncClient, session: AsyncSession, seed_restaurants
+) -> None:
+    await seed_restaurants("R001")
+    asha = await sign_up(client)
+    ravi = await sign_up(client, email="ravi@example.com")
+
+    async def listed(headers: dict) -> list[tuple[str, str]]:
+        response = await client.get("/api/orders", headers=headers)
+        assert response.status_code == 200
+        return [(order["order_id"], order["status"]) for order in response.json()]
+
+    assert await listed(asha) == []
+    first, _ = await add_order(client, asha)
+    second, _ = await add_order(client, asha)
+    assert await listed(asha) == [(second, "PLACED"), (first, "PLACED")]
+    assert await listed(ravi) == []
+
+    await deliver(session, first)
+    assert await listed(asha) == [(second, "PLACED")]
+    await deliver(session, second)
+    assert await listed(asha) == [(second, "DELIVERED")]  # none is on the way
+
+
 async def test_an_empty_cart_gives_409(client: AsyncClient) -> None:
     response = await preview(client, await sign_up(client))
 
@@ -242,6 +266,7 @@ async def test_no_token_gives_401(client: AsyncClient) -> None:
 
     assert (await preview(client, {})).status_code == 401
     assert (await place(client, {}, confirmation_id="fake")).status_code == 401
+    assert (await client.get("/api/orders")).status_code == 401
     assert (await client.get(f"/api/orders/{order_id}")).status_code == 401
     assert (await client.get(f"/api/orders/{order_id}/events")).status_code == 401
     assert (await client.post(f"/api/orders/{order_id}/cancel")).status_code == 401

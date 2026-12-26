@@ -93,7 +93,7 @@ server's environment has the chosen model, an empty fallback and the Eval databa
 
 **Blocked by:** steps 2 and 3
 
-### 5. ⚠ Run three Intents with the real model
+### ✅ 5. ⚠ Run three Intents with the real model
 
 **Proves:** the script works with a real model, and the cost is real.
 
@@ -106,7 +106,7 @@ the three Conversations, the model tokens and the cost. The cost is compared wit
 
 **Blocked by:** step 4
 
-### 6. ⚠ Run all 40 Intents
+### ✅ 6. ⚠ Run all 40 Intents
 
 **Proves:** the first honest numbers.
 

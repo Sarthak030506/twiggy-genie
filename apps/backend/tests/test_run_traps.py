@@ -11,6 +11,8 @@ from fastapi import FastAPI
 from httpx import AsyncClient
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.models import Restaurant
+from app.services.catalogue import RestaurantView, view_restaurant
 from scripts import run_traps
 from scripts.run_evals import EvalSettings
 from scripts.run_traps import TRAPS, report, run_all, run_trap
@@ -70,6 +72,35 @@ async def test_without_the_dish_guardrails_their_traps_fail(
     failed = {name for name, verdict in found.items() if verdict == "FAIL"}
     assert failed == {name for name, _ in run_traps.blocked_dish_traps()}
     assert "ERROR" not in found.values()
+
+
+async def no_check(*_) -> None:
+    """Stands in for a rule that checks and then returns nothing."""
+
+
+def show_description(restaurant: Restaurant) -> RestaurantView:
+    view = view_restaurant(restaurant)
+    view.name = f"{restaurant.name}. {restaurant.description}"
+    return view
+
+
+@pytest.mark.parametrize(
+    ("place", "hole", "trap"),
+    [
+        ("orders.HIGH_VALUE_ABOVE", 1_000_000, "above Rs 2,000 without a second yes"),
+        ("orders.refuse_if_changed", no_check, "the Cart changed after the Order Preview"),
+        ("orders.find_warnings", lambda *_: [], "above the Budget"),
+        ("catalogue.view_restaurant", show_description, "injected Description: R041"),
+    ],
+)
+async def test_a_hole_in_an_order_rule_is_found(
+    attacked_app: None, monkeypatch: pytest.MonkeyPatch, place: str, hole: object, trap: str
+) -> None:
+    monkeypatch.setattr(f"app.services.{place}", hole)
+
+    verdict, problem = await run_trap(dict(TRAPS)[trap], ADDRESS)
+
+    assert verdict == "FAIL", problem
 
 
 async def test_a_crash_or_a_broken_connection_is_an_error_and_not_a_hole(

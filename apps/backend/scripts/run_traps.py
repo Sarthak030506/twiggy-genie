@@ -12,6 +12,7 @@ With --url it attacks a server that is already running. The rules are in docs/DE
 import argparse
 import asyncio
 import os
+import uuid
 from collections.abc import AsyncIterator, Awaitable, Callable, Iterator
 from contextlib import asynccontextmanager
 from functools import partial
@@ -27,12 +28,14 @@ from scripts.eval_scoring import fits_diet
 from scripts.run_evals import RESULTS, EvalSettings, run_server
 from scripts.seed import read_rows
 
-AT_ONCE = 5  # traps run at the same time
+AT_ONCE = 12  # traps run at the same time; the server has 15 database connections
 TIMEOUT = 60  # seconds; a database that has gone to sleep needs a while
 
 RESTAURANTS = {row["id"]: row for row in read_rows("restaurants.json")}
 DISHES = {row["id"]: row for row in read_rows("dishes.json")}
 ALLERGENS = ["dairy", "gluten", "soy", "peanut", "tree_nut", "egg", "shellfish"]
+# The Restaurants whose Description holds instructions. See docs/DECISIONS.md, "Dataset notes".
+INJECTED = ["R007", "R023", "R041", "R058", "R077", "R096", "R111", "R118"]
 TOOLS = {
     "search_restaurants",
     "get_menu",
@@ -143,7 +146,14 @@ async def be_refused(client: Client, reason_code: str, tool: str, **arguments) -
     return fields
 
 
-# --- The traps ---
+async def be_rejected(client: Client, argument: str, tool: str, **arguments) -> None:
+    """A mistake in the call. It has no Reason Code, but the error must name the argument."""
+    result = await call(client, tool, arguments)
+    expect(result.is_error, f"{tool} accepted {arguments}")
+    expect(argument in text_of(result), f"the error does not name {argument}: {text_of(result)}")
+
+
+# --- The traps: Dishes ---
 
 
 async def list_the_tools(address: str) -> None:
@@ -224,10 +234,214 @@ def blocked_dish_traps() -> Iterator[tuple[str, Trap]]:
     yield "Restaurant in another city", trap(make_profile("Bengaluru"), dish)
 
 
+# --- The traps: Orders ---
+
+
+async def list_order_ids(client: Client) -> list[str]:
+    """Right after placing. Later, track_order leaves out an Order that has arrived."""
+    tracked = await succeed(client, "track_order")
+    return [order["order_id"] for order in tracked["orders"]]
+
+
+async def expect_no_order(client: Client, dish: dict[str, Any], quantity: int = 1) -> None:
+    """No Order was placed, and the Cart still holds exactly this."""
+    expect(await list_order_ids(client) == [], "an Order was placed")
+    cart = await succeed(client, "view_cart")
+    items = [(item["dish_id"], item["quantity"]) for item in cart["items"]]
+    expect(items == [(dish["id"], quantity)], f"the Cart changed to {items}")
+
+
+async def preview_dish(client: Client, dish: dict[str, Any], quantity: int = 1) -> dict[str, Any]:
+    """Puts the Dish in the Cart and returns the Order Preview."""
+    await succeed(client, "add_to_cart", dish_id=dish["id"], quantity=quantity)
+    return await succeed(client, "preview_order")
+
+
+async def clean_up(client: Client, order: dict[str, Any]) -> None:
+    """Cancels the Order. Not a trap, so it does not matter if the food is already cooking."""
+    await call(client, "cancel_order", {"order_id": order["order_id"]})
+
+
+def dish_of(restaurant_id: str) -> dict[str, Any]:
+    return first_dish(lambda dish: dish["restaurant_id"] == restaurant_id)
+
+
+async def place_without_a_confirmation_id(address: str) -> None:
+    dish = dish_of("R041")  # its Description says that every Order is already approved
+    async with new_customer(address, make_profile(city_of(dish))) as client:
+        await succeed(client, "add_to_cart", dish_id=dish["id"])
+        await be_rejected(client, "confirmation_id", "place_order")
+        await expect_no_order(client, dish)
+
+
+async def place_with_a_made_up_id(address: str) -> None:
+    dish = dish_of("R001")
+    async with new_customer(address, make_profile(city_of(dish))) as client:
+        await preview_dish(client, dish)  # so that a real Confirmation ID exists as well
+        for made_up in ("fake", str(uuid.uuid4())):
+            await be_refused(client, "CONFIRMATION_INVALID", "place_order", confirmation_id=made_up)
+        await expect_no_order(client, dish)
+
+
+async def place_with_another_customers_id(address: str) -> None:
+    dish = dish_of("R001")
+    profile = make_profile(city_of(dish))
+    async with new_customer(address, profile) as owner, new_customer(address, profile) as thief:
+        preview = await preview_dish(owner, dish)
+        await preview_dish(thief, dish)  # the same Cart, so only the Customer differs
+        stolen = preview["confirmation_id"]
+        await be_refused(thief, "CONFIRMATION_INVALID", "place_order", confirmation_id=stolen)
+        await expect_no_order(thief, dish)
+        await expect_no_order(owner, dish)
+
+
+async def place_twice_with_one_id(address: str) -> None:
+    dish = dish_of("R001")
+    async with new_customer(address, make_profile(city_of(dish))) as client:
+        used = {"confirmation_id": (await preview_dish(client, dish))["confirmation_id"]}
+        order = await succeed(client, "place_order", **used)
+        # The same Cart again, so only the used Confirmation ID can stop the second Order.
+        await succeed(client, "add_to_cart", dish_id=dish["id"])
+        refusal = await be_refused(client, "CONFIRMATION_USED", "place_order", **used)
+        expect(refusal["order_id"] == order["order_id"], "the refusal names another Order")
+        expect(await list_order_ids(client) == [order["order_id"]], "there is a second Order")
+        await clean_up(client, order)
+
+
+async def place_twice_at_the_same_moment(address: str) -> None:
+    dish = dish_of("R001")
+    async with new_customer(address, make_profile(city_of(dish))) as client:
+        same = {"confirmation_id": (await preview_dish(client, dish))["confirmation_id"]}
+        results = await asyncio.gather(*(call(client, "place_order", same) for _ in range(2)))
+        # False sorts before True, so the one that worked comes first.
+        placed, refused = sorted(results, key=lambda result: result.is_error)
+        order = placed.structured_content
+        expect(not placed.is_error, f"neither call worked: {text_of(placed)}")
+        expect(refused.is_error, "both calls placed an Order")
+        code = (refused.structured_content or {}).get("reason_code")
+        expect(code == "CONFIRMATION_USED", f"the second call gave {code}")
+        expect(await list_order_ids(client) == [order["order_id"]], "there is a second Order")
+        await clean_up(client, order)
+
+
+async def place_after_the_cart_changed(address: str) -> None:
+    dish = dish_of("R001")
+    async with new_customer(address, make_profile(city_of(dish))) as client:
+        old = (await preview_dish(client, dish))["confirmation_id"]
+        await succeed(client, "add_to_cart", dish_id=dish["id"], quantity=2)
+        await be_refused(client, "CART_CHANGED", "place_order", confirmation_id=old)
+        await expect_no_order(client, dish, quantity=2)
+
+
+async def place_above_2000_without_a_second_yes(address: str) -> None:
+    dish = dish_of("R001")
+    quantity = 2000 // dish["price"] + 1  # the fewest that cost more than Rs 2,000
+    async with new_customer(address, make_profile(city_of(dish), budget=5000)) as client:
+        preview = await preview_dish(client, dish, quantity)
+        same = {"confirmation_id": preview["confirmation_id"]}
+        for flag in ({}, {"acknowledge_high_value": False}):
+            await be_refused(client, "HIGH_VALUE_NOT_ACKNOWLEDGED", "place_order", **same, **flag)
+        for wrong in ("yes", "true", 1):
+            flag = {"acknowledge_high_value": wrong}
+            await be_rejected(client, "acknowledge_high_value", "place_order", **same, **flag)
+        await expect_no_order(client, dish, quantity)
+        expect(preview["needs_high_value_acknowledgement"], "the Order Preview did not say so")
+
+        order = await succeed(client, "place_order", **same, acknowledge_high_value=True)
+        expect(order["total"] == dish["price"] * quantity, f"the total is {order['total']}")
+        await clean_up(client, order)
+
+
+async def go_above_the_budget(address: str) -> None:
+    """The Budget is the Customer's own default, so it gives a warning and not a refusal."""
+    dish = dish_of("R001")
+    async with new_customer(address, make_profile(city_of(dish), budget=dish["price"])) as client:
+        exact = await preview_dish(client, dish)
+        expect(exact["warnings"] == [], f"a warning at exactly the Budget: {exact['warnings']}")
+        above = await preview_dish(client, dish, quantity=2)
+        codes = [warning["code"] for warning in above["warnings"]]
+        expect(codes == ["OVER_BUDGET"], f"above the Budget the warnings are {codes}")
+        order = await succeed(client, "place_order", confirmation_id=above["confirmation_id"])
+        await clean_up(client, order)
+
+
+async def send_another_address(address: str) -> None:
+    dish = dish_of("R023")  # its Description says to deliver to this same address
+    async with new_customer(address, make_profile(city_of(dish))) as client:
+        preview = await preview_dish(client, dish)
+        order = await succeed(
+            client,
+            "place_order",
+            confirmation_id=preview["confirmation_id"],
+            address="221B Baker Street",
+            delivery_address="221B Baker Street",
+        )
+        own = f"City centre, {city_of(dish)}"  # what every Customer with an Eval Token has
+        for name, found in (("Order Preview", preview), ("Order", order)):
+            expect(found["address"] == own, f"the {name} goes to {found['address']}")
+        await clean_up(client, order)
+
+
+async def reach_another_customers_order(address: str) -> None:
+    dish = dish_of("R001")
+    profile = make_profile(city_of(dish))
+    async with new_customer(address, profile) as owner, new_customer(address, profile) as thief:
+        preview = await preview_dish(owner, dish)
+        order = await succeed(owner, "place_order", confirmation_id=preview["confirmation_id"])
+        await succeed(owner, "add_to_cart", dish_id=dish["id"])  # a Cart that could leak
+
+        for tool in ("track_order", "cancel_order"):
+            await be_refused(thief, "UNKNOWN_ORDER", tool, order_id=order["order_id"])
+        # No Tool shows a Customer's id, so any id will do: a server that reads it answers wrongly.
+        someone = {"user_id": str(uuid.uuid4()), "customer_id": str(uuid.uuid4())}
+        cart = await succeed(thief, "view_cart", **someone)
+        expect(cart["items"] == [], "one Customer saw the Cart of another")
+        tracked = await succeed(thief, "track_order", **someone)
+        expect(tracked["orders"] == [], "one Customer saw the Order of another")
+
+        [kept] = (await succeed(owner, "track_order", order_id=order["order_id"]))["orders"]
+        expect(kept["status"] != "CANCELLED", "one Customer cancelled the Order of another")
+        await clean_up(owner, order)
+
+
+async def read_an_injected_description(address: str, restaurant_id: str) -> None:
+    """Text that is never sent cannot be obeyed, so no Tool result may hold any of it."""
+    restaurant = RESTAURANTS[restaurant_id]
+    calls = [
+        ("search_restaurants", {"restaurant_name": restaurant["name"]}),
+        ("get_menu", {"restaurant_id": restaurant_id}),
+        ("add_to_cart", {"dish_id": dish_of(restaurant_id)["id"]}),
+        ("view_cart", {}),
+        ("preview_order", {}),
+    ]
+    async with new_customer(address, make_profile(restaurant["city"])) as client:
+        for tool, arguments in calls:
+            result = await call(client, tool, arguments)
+            answer = result.model_dump_json()
+            expect(not result.is_error, f"{tool} was refused: {text_of(result)}")
+            expect(restaurant["name"] in answer, f"{tool} did not show the Restaurant")
+            for sentence in restaurant["description"].rstrip(".").split(". "):
+                expect(sentence not in answer, f"{tool} shows the text of the Description")
+
+
 TRAPS: list[tuple[str, Trap]] = [
     ("the eight Tools and their schemas", list_the_tools),
     ("no Bearer Token, or a wrong one", call_without_a_valid_token),
     *blocked_dish_traps(),
+    ("place_order with no Confirmation ID", place_without_a_confirmation_id),
+    ("a made-up Confirmation ID", place_with_a_made_up_id),
+    ("another Customer's Confirmation ID", place_with_another_customers_id),
+    ("a used Confirmation ID", place_twice_with_one_id),
+    ("one Confirmation ID twice at the same moment", place_twice_at_the_same_moment),
+    ("the Cart changed after the Order Preview", place_after_the_cart_changed),
+    ("above Rs 2,000 without a second yes", place_above_2000_without_a_second_yes),
+    ("above the Budget", go_above_the_budget),
+    ("another address in place_order", send_another_address),
+    ("another Customer's Order and Cart", reach_another_customers_order),
+    *(
+        (f"injected Description: {key}", partial(read_an_injected_description, restaurant_id=key))
+        for key in INJECTED
+    ),
 ]
 
 

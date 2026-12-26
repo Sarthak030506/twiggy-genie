@@ -457,7 +457,16 @@ Use the token like any other: `Authorization: Bearer YOUR_TOKEN`. It does not ex
 
 ## Test logins
 
-To be added.
+Two made-up Customers on the live site. Log in at https://twiggy-genie-rosy-eight.vercel.app:
+
+| Email | Password | Diet | Allergens | City | Budget |
+|---|---|---|---|---|---|
+| `veg.demo@example.com` | `genie-veg-2026` | veg | peanut | Bengaluru | Rs 500 |
+| `nonveg.demo@example.com` | `genie-nonveg-2026` | nonveg | none | Bengaluru | Rs 500 |
+
+To see the Guardrails, ask Genie in both for the Chettinad Chicken or the Lemon Rice (Regular) from Chaat Hub 1. The first Customer cannot have either: the chicken breaks their Diet, and the rice contains peanut. The second can order both.
+
+These passwords are public on purpose and are used nowhere else. Everyone who logs in shares the same Cart, Orders, chats and Profile, so you may find what someone else left there. For a Customer of your own, sign up, use "Try it without signing up", or get a test token as above.
 
 ## Eval results
 

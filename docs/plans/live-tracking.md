@@ -136,7 +136,7 @@ Orders on the way in one chat, an expired token, and a long Restaurant name.
 
 **Blocked by:** step 5
 
-### 7. Make Genie look before it answers
+### ✅ 7. Make Genie look before it answers
 
 **Proves:** the prompt holds the rule of decision 8.
 

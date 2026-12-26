@@ -20,6 +20,10 @@ def test_the_profile_is_in_the_prompt() -> None:
     assert "- City: Pune" in lines
 
 
+def test_genie_is_told_to_look_before_it_says_where_an_order_is() -> None:
+    assert "Always call track_order before you say where an Order is" in prompt_for()
+
+
 def test_no_allergens_and_no_budget_read_as_plain_words() -> None:
     prompt = prompt_for(allergens=[], budget=None)
 

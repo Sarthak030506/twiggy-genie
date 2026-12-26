@@ -118,6 +118,20 @@ G3: the site shows each new Order Status without being asked. Grilled on 26 Dec 
 | 13 | An Order Update looks like a line of the Tool trace, and not like a reply of Genie. A cancelled Order keeps the ones from before the cancel. | Genie did not write it and does not have it in its history. |
 | 14 | On a phone, the bar above the message box names the Order and its Order Status while one is on the way and the Cart is empty. It opens the same dialog, with the cards above the Cart. | One panel for both sizes. The cost is one more tap to cancel. |
 
+### Voice ordering
+
+A bonus: the Customer speaks to Genie, and Genie answers aloud. Grilled on 27 Dec 2026.
+
+| # | Decision | Why |
+|---|---|---|
+| 1 | The browser turns speech into text and text into speech. The backend does not change. | It needs no key, no cost and no new service that must stay up until 31 Jan. The cost is that it depends on the browser: Firefox has no speech recognition. |
+| 2 | What was heard is sent like a typed message, through `POST /api/chat`. | There is one way to an Order. Every Guardrail and the check for a yes apply to it as they are. |
+| 3 | The message is sent by itself when the Customer stops talking, also a "yes". | Pressing Send after every sentence would not be voice ordering. A misheard Dish or quantity is seen in the Order Preview before anything is ordered. The microphone listens only after a tap. |
+| 4 | Genie reads a reply aloud only if the message was spoken. | Nobody who types expects the page to talk. |
+| 5 | The reply is read when the Turn has ended, and one tap stops it. | On the live site the text comes almost all at once at the end, so reading earlier would gain nothing. |
+| 6 | The language is Indian English, `en-IN`. | The replies are in English. Hindi belongs to the Hinglish bonus. |
+| 7 | A browser without speech recognition shows no microphone. The message box works in every browser. | A button that cannot work is worse than none. |
+
 ### Evals
 
 - For each intent: create a user through `/api/eval/token`, run the conversation through the real chat endpoint, then check database state against the intent's `expect` block.

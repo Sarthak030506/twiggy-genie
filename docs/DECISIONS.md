@@ -99,19 +99,24 @@ Rejections return a reason code (for example `ALLERGEN_BLOCKED`), so the agent c
 
 ### Live tracking
 
-G3: the chat shows each new Order Status without being asked. Grilled on 26 Dec 2026:
+G3: the site shows each new Order Status without being asked. Grilled on 26 Dec 2026. On 27 Dec the Order Card moved from the chat to the panel with the Cart, which changed rows 2 and 7 and added rows 10 to 14:
 
 | # | Decision | Why |
 |---|---|---|
 | 1 | Each Order has its own SSE stream, `GET /api/orders/{order_id}/events`. It sends the whole Order as the event `order`. | The chat's stream ends with the Turn, and the Order goes on for minutes after it. The updates go one way only, so a WebSocket would add nothing. |
-| 2 | An Order Card in the chat shows one fixed message for each Order Status, and which of them are reached. A cancelled Order shows only that it was placed and cancelled. | Messages from the model would cost money and could interrupt a reply. Saved messages would need a job that runs while the page is closed, which ADR 0003 rules out. Nothing records how far a cancelled Order had come. |
+| 2 | An Order Card shows one fixed message for each Order Status, and which of them are reached. A cancelled Order shows only that it was placed and cancelled. The chat also gets an Order Update for each Order Status after `PLACED`. | The card is always in view, and the chat keeps the history. Messages from the model would cost money and could interrupt a reply. Genie's own reply already says that the Order was placed. |
 | 3 | The open stream works out the Order Status every 2 seconds, and sends the Order first at once and then only after a change. It ends after `DELIVERED` or `CANCELLED`. | Nothing happens on the server when an Order Status changes, so there is no event to wait for. Sleeping until the next change would miss a cancel by another MCP Client. The loop ends with the page, so it is not a background job. |
 | 4 | The stream holds no database session while it waits. | It can be open for minutes. The pool has 15 connections, and REST and `/mcp` need them too. |
 | 5 | If the connection drops, the card keeps what it shows and connects again after 3 seconds. | The stream only reads, so repeating it is safe. A Turn is different: it is never sent again by itself. |
 | 6 | The card has a "Cancel Order" button while the Order is `PLACED` or `ACCEPTED`. One click cancels, through `POST /api/orders/{order_id}/cancel` and not through Genie. | At speed 10 an Order with an ETA of 11 minutes can be cancelled for 20 seconds, and a Turn can use up most of that. The service still refuses a late cancel. "Place order" stays a chat message, because an Order needs the recorded yes. |
-| 7 | The card stands only under `place_order`, and only under the first call that returned that Order, also when it answered `CONFIRMATION_USED`. | Each Order then has one card. Under `track_order`, asking three times would show three. The cost is that an Order placed by another MCP Client has no card. |
+| 7 | The cards stand above the Cart, one for every Order on the way, the newest first, whichever chat is open and whoever placed it. An Order that ends stays until the page is loaded again. | The Cart also belongs to the Customer and not to a chat. Under `place_order` the card scrolled away, and an Order placed by another MCP Client had none. Such an Order appears when the page loads or after a Turn. The cost is a new route, `GET /api/orders`. |
 | 8 | Genie calls `track_order` before it says where an Order is. | Its Conversation does not show a cancel made with the button, and an Order Status in it is soon out of date. |
 | 9 | The live site runs at `SIMULATOR_SPEED=10`. The default in the code stays 5. | A 35-minute Order arrives in 3 and a half minutes, so a visitor sees every step. The cost is half the time to cancel. This replaces the speed in decision 7 of `design/orders.md`. |
+| 10 | Order Updates are not stored. The server works them out from `placed_at`, the ETA and `cancelled_at` each time a Conversation is loaded, and puts them between the saved messages by time. | They survive a refresh, and none is missing if the page was closed. Stored rows would need a job (ADR 0003), could be saved twice by two tabs, and would reach the model. The cost is that a new `SIMULATOR_SPEED` moves the times of old ones. |
+| 11 | An Order Update appears only in the Conversation that placed the Order. | The others say nothing about that Order. The card shows it in any case. |
+| 12 | When an Order Status changes, the page loads the Conversation again and does not write the line itself. During a Turn it waits until the reply has ended; the card changes at once. | The chat is then the same live and after a refresh, and no line splits a reply. The cost is one more request for each change. |
+| 13 | An Order Update looks like a line of the Tool trace, and not like a reply of Genie. A cancelled Order keeps the ones from before the cancel. | Genie did not write it and does not have it in its history. |
+| 14 | On a phone, the bar above the message box names the Order and its Order Status while one is on the way and the Cart is empty. It opens the same dialog, with the cards above the Cart. | One panel for both sizes. The cost is one more tap to cancel. |
 
 ### Evals
 

@@ -73,8 +73,11 @@ _Avoid_: purchase, booking, transaction
 **Order Status**: One of `PLACED`, `ACCEPTED`, `PREPARING`, `OUT_FOR_DELIVERY`, `DELIVERED`, `CANCELLED`.
 _Avoid_: state, stage
 
-**Order Card**: The part of the chat that shows one placed Order and its Order Status as it changes.
+**Order Card**: The box above the Cart that shows one placed Order and its Order Status as it changes.
 _Avoid_: tracker, tracking widget, status card
+
+**Order Update**: One line in the chat that says an Order reached an Order Status, and when. Genie does not write it.
+_Avoid_: status message, notification, alert
 
 **Simulator**: The code that derives an Order's Order Status from the time since it was placed.
 _Avoid_: worker, scheduler, job

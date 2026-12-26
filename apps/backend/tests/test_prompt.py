@@ -61,4 +61,6 @@ def test_a_blocked_usual_comes_with_its_reason() -> None:
 
 
 def test_no_usual_reads_as_plain_words() -> None:
-    assert "- Usual: none yet, because they have no past Order" in prompt_for().splitlines()
+    line = "- Usual: none yet, because they have no past Order, or only cancelled ones"
+
+    assert line in prompt_for().splitlines()

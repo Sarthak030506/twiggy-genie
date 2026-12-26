@@ -44,10 +44,13 @@ const IN_ORDER: OrderStatus[] = [
 
 export type Step = { message: string; state: 'reached' | 'current' | 'to_come' }
 
-/** One step for each Order Status. The server does not say how far a cancelled Order had come. */
-export function orderSteps(status: OrderStatus): Step[] {
+/**
+ * One step for each Order Status. The server does not say how far a cancelled Order had come. With
+ * null, for an Order that has not loaded, every step is still to come.
+ */
+export function orderSteps(status: OrderStatus | null): Step[] {
   const statuses: OrderStatus[] = status === 'CANCELLED' ? ['PLACED', 'CANCELLED'] : IN_ORDER
-  const current = statuses.indexOf(status)
+  const current = status ? statuses.indexOf(status) : -1
   return statuses.map((one, index) => {
     const state = index < current ? 'reached' : index === current ? 'current' : 'to_come'
     return { message: MESSAGES[one], state }

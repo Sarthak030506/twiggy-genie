@@ -56,6 +56,10 @@ test.each([
   expect(orderSteps(status).map((step) => step.state)).toEqual(states)
 })
 
+test('before the Order has loaded, every step is still to come', () => {
+  expect(orderSteps(null).map((step) => step.state)).toEqual(Array(5).fill('to_come'))
+})
+
 test('a cancelled Order shows only that it was placed and cancelled', () => {
   expect(orderSteps('CANCELLED')).toEqual([
     { message: 'Order placed', state: 'reached' },

@@ -90,7 +90,12 @@ result give none; the steps for each of the six Order Statuses; an `order` event
 
 **Blocked by:** step 3
 
-### 5. Add the Order Card
+### ✅ 5. Add the Order Card
+
+**Status:** built. A script checked every case below in Chrome on a laptop, at speed 10, with a scripted model and a
+throwaway database. Each step came within 2 seconds of its time, a cancel in the chat reached the card in under 2
+seconds, and there were no console errors. Still to be looked at by a person: whether the card is clear and pleasant
+to watch, and what a real screen reader says.
 
 **Proves:** a Customer sees their Order move in the chat, and can cancel it there.
 

@@ -48,13 +48,12 @@ export type OrderStatus =
   | 'DELIVERED'
   | 'CANCELLED'
 
-/** A placed Order. The server also sends its items, address and times, which no page shows. */
+/** A placed Order. The server also sends its items, address, ETA and times, which the card does not show. */
 export type Order = {
   order_id: string
   status: OrderStatus
   restaurant_name: string
   total: number
-  eta_minutes: number
 }
 
 /** The only event of an Order's own stream. */

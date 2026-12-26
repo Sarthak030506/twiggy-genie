@@ -42,7 +42,6 @@ test('the event of an Order is read from its stream', async () => {
     status: 'PREPARING',
     restaurant_name: 'Chaat Hub 1',
     total: 343,
-    eta_minutes: 29,
   }
   const events: OrderEvent[] = []
   for await (const event of readEvents<OrderEvent>(streamOf([write([order])]))) events.push(event)

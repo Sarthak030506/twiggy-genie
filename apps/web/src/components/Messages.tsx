@@ -74,6 +74,8 @@ export default function Messages({ items, cart, now, running, onSend }: Props) {
           }
           case 'tool_result':
             return null // shown with its call
+          case 'order_update':
+            return null
         }
       })}
       {thinking && <p className="animate-pulse py-1 text-sm text-ink-soft">Genie is thinking…</p>}

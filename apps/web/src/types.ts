@@ -75,8 +75,22 @@ export type ToolResult = {
   refused: boolean
 }
 
-/** One thing in a Conversation. The stream and a saved Conversation both give these. */
-export type ChatItem = { type: 'customer_message'; text: string } | Text | ToolCall | ToolResult
+/** That an Order reached an Order Status. Only a loaded Conversation has these, not the stream. */
+export type OrderUpdate = {
+  type: 'order_update'
+  order_id: string
+  restaurant_name: string
+  status: OrderStatus
+  at: string
+}
+
+/** One thing in a Conversation. */
+export type ChatItem =
+  | { type: 'customer_message'; text: string }
+  | Text
+  | ToolCall
+  | ToolResult
+  | OrderUpdate
 
 /** One row of the list of old chats. */
 export type ConversationSummary = {

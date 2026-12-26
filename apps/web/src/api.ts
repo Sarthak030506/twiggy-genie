@@ -209,6 +209,11 @@ export async function setCartItem(dishId: string, quantity: number): Promise<Car
 
 const orderPath = (orderId: string) => `/api/orders/${encodeURIComponent(orderId)}`
 
+/** Every Order on the way, the newest first. If none is, only the latest Order. */
+export async function getOrders(): Promise<Order[]> {
+  return (await requestAsCustomer('GET', '/api/orders')).json()
+}
+
 /** Gives the Order now and after each new Order Status. Aborting `signal` closes the stream. */
 export async function followOrder(
   orderId: string,

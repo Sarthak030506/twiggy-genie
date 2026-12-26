@@ -1,10 +1,14 @@
 import { expect, test } from 'vitest'
-import { dayAndTime, rupees } from './format.ts'
+import { dayAndTime, rupees, timeOfDay } from './format.ts'
 
 test('prices are written as Genie writes them, with Indian grouping', () => {
   expect(rupees(343)).toBe('Rs 343')
   expect(rupees(2400)).toBe('Rs 2,400')
   expect(rupees(100000)).toBe('Rs 1,00,000')
+})
+
+test('a time of day has no date', () => {
+  expect(timeOfDay('2026-12-27T23:52:10')).toMatch(/^11:52\spm$/)
 })
 
 test('a time from today or yesterday says so, and an older one gives the date', () => {

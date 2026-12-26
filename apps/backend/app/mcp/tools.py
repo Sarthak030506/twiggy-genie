@@ -156,6 +156,9 @@ async def place_order(confirmation_id: str, acknowledge_high_value: Flag = False
     confirmation_id comes from preview_order. If the preview has needs_high_value_acknowledgement,
     the total is above Rs 2,000: ask the Customer a second time about the amount, and send
     acknowledge_high_value as true only if they agree again. Never send it without asking.
+
+    If this fails without a reason_code, the Order may still have been placed. Call it again with
+    the same confirmation_id, which can never order twice: CONFIRMATION_USED means it was placed.
     """
     async with open_session() as session:
         return await orders.place_order(

@@ -14,6 +14,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.agent.genie import FAILED, NOT_SET_UP, TOO_MANY_STEPS, run_turn
 from app.core.settings import Settings
 from app.models import CartItem, Order
+from app.services import orders
 from app.services.auth import find_customer_id
 from app.services.conversations import load_items, start_conversation
 from tests.conftest import FakeModel, use
@@ -164,6 +165,28 @@ async def test_preview_and_place_order_in_two_turns_make_one_order(
     events = await chat.say("yes", place(), "Placed")
 
     assert results(events)[0]["result"]["status"] == "PLACED"
+    assert await count(session, Order) == 1
+
+
+async def test_a_retry_after_a_lost_reply_finds_the_order_and_makes_no_second_one(
+    chat: Chat, session: AsyncSession, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    await chat.say("a dosa please", ADD_DOSA, PREVIEW, "Shall I place it?")
+    real_place_order = orders.place_order
+
+    async def place_and_lose_the_reply(*args) -> None:
+        await real_place_order(*args)
+        monkeypatch.setattr(orders, "place_order", real_place_order)  # only the first call fails
+        raise ConnectionError("the reply was lost")
+
+    monkeypatch.setattr(orders, "place_order", place_and_lose_the_reply)
+
+    events = await chat.say("yes", place(), place(), "It is placed")
+
+    lost, retried = results(events)
+    assert not lost["refused"]
+    assert retried["result"]["reason_code"] == "CONFIRMATION_USED"
+    assert retried["result"]["order_id"]
     assert await count(session, Order) == 1
 
 

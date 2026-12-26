@@ -174,7 +174,7 @@ the bar and the dialog on a real phone or at 360px, and say whether it is clear.
 
 **Blocked by:** step 7
 
-### 9. Document it
+### ✅ 9. Document it
 
 **Proves:** the docs match what the site does.
 

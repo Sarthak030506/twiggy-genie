@@ -97,7 +97,7 @@ Neither is part of the fixed contract. Both need a Bearer Token.
 | Endpoint | Does |
 |---|---|
 | `POST /api/chat` | runs one Turn; the body has `message` and an optional `conversation_id`; without one, a new Conversation starts |
-| `GET /api/conversations/{conversation_id}` | the saved Conversation, so the page can be drawn again after a refresh |
+| `GET /api/conversations/{conversation_id}` | the saved Conversation, so the page can be drawn again after a refresh. Its Order Updates are not saved but worked out: see "Live tracking" in `docs/DECISIONS.md`, decisions 10 and 11 |
 
 | Event | Carries |
 |---|---|

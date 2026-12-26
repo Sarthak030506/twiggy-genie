@@ -54,8 +54,10 @@ type StreamEvent =
   | { type: "error"; message: string };
 ```
 
-`GET /api/conversations/{id}` returns the same shapes, plus `customer_message`. So one list of items draws
-the page, whether it came from the stream or from a refresh.
+`GET /api/conversations/{id}` returns the same shapes, plus `customer_message` and `order_update`. So one list of
+items draws the page, whether it came from the stream or from a refresh. An `order_update` never comes in the stream:
+the page loads the Conversation again when an Order Status changes. See "Live tracking" in `docs/DECISIONS.md`,
+decisions 10 to 13.
 
 If the stream ends with neither `done` nor `error`, the page loads the Conversation and the Cart again. It
 never sends the message again by itself: an Order may already have been placed.
@@ -90,6 +92,8 @@ It loads `GET /api/cart` when the page opens and after each Tool result of `add_
 so it changes while Genie is still writing. Plus, minus and remove call `PUT /api/cart/items/{dish_id}`, and
 the panel shows the Cart that comes back. A total is never worked out in the browser. A Dish with a
 `reason_code` is marked, says why in words, and can only be removed.
+
+The Order Cards stand above it: see "Live tracking" in `docs/DECISIONS.md`, decisions 7 and 14.
 
 ## 5. The Tool trace
 

@@ -115,7 +115,9 @@ The paths are proposed here; none is part of the fixed contract. All need a Bear
 |---|---|
 | `POST /api/order-previews` | previews the Cart; no body |
 | `POST /api/orders` | places the Order; the body has `confirmation_id` and `acknowledge_high_value` |
+| `GET /api/orders` | every Order on the way, the newest first, or only the latest if none is; added for the Order Cards |
 | `GET /api/orders/{order_id}` | one Order with its current Order Status |
+| `GET /api/orders/{order_id}/events` | a stream of that Order after each change: see "Live tracking" in `docs/DECISIONS.md` |
 | `POST /api/orders/{order_id}/cancel` | cancels it |
 
 A refusal gives 409 with `reason_code` and `message`, plus `order_id` for `CONFIRMATION_USED`. An unknown

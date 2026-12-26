@@ -28,7 +28,7 @@ The commands below use `http://localhost:8000`. To try them on the live server, 
 | M6 Evals | Done | A script plays all 40 Intents through Genie with a real model, and scores them from the database: see "Eval results". Claude Haiku 5.5 and GPT-6 Luna were compared |
 | G1 Streaming and tool trace | Partial | The website shows each reply as it is written and every Tool call in plain words, with the arguments and result behind it. Tested on a laptop. On the live site the Tool calls appear one by one, but the reply's text comes almost all at once at the end. It does the same without Vercel in between |
 | G2 Preference memory | Done | Genie works out your usual from your past Orders that were not cancelled. "My usual" adds it and shows an Order Preview; "something nice" gets it as an offer. If it is blocked today, Genie says why and offers something close. A real model did all of this on the live site. MCP Clients do not get it, because the eight Tools are fixed |
-| G3 Live order tracking | Partial | A placed Order gets an Order Card in the chat, which shows each new status without being asked, and can cancel the Order. Over REST, the same updates come from `GET /api/orders/{order_id}/events`. Tested on a laptop, in a browser and with a real model. Not yet tried on the live site |
+| G3 Live order tracking | Partial | Every Order on the way has an Order Card above the Cart, which shows each new status without being asked, and can cancel the Order. The chat also gets a line for each new status, which is still there after a refresh. Over REST, the same updates come from `GET /api/orders/{order_id}/events`. Tested on a laptop, in a browser with a scripted model. Not yet tried on the live site |
 | Bonus: Hinglish | Not started | |
 | Bonus: time-of-day suggestions | Not started | |
 | Bonus: voice ordering | Not started | |
@@ -69,7 +69,8 @@ Open http://localhost:5173. Sign up, or press "Try it without signing up", which
 - The Cart is beside the chat, or behind the bar at the bottom on a phone. You can change a quantity or remove a Dish there.
 - Once you have ordered, say "my usual" in a new chat. It is the Dish found in the most of your Orders, with the quantity you had last time.
 - Place the Order with the button on the Order Preview card, or by typing yes. Above Rs 2,000 you are asked twice.
-- A placed Order gets an Order Card in the chat, which moves by itself from placed to delivered. "Cancel Order" is on it until the Restaurant starts cooking, and cancels at once, without Genie. If the connection drops, the card opens it again. An Order placed by another MCP Client has no card.
+- Every Order on the way has an Order Card above the Cart, whichever chat is open. It moves by itself from placed to delivered. "Cancel Order" is on it until the Restaurant starts cooking, and cancels at once, without Genie. If the connection drops, the page opens it again. An Order placed by another MCP Client gets its card when you load the page or send the next message. On a phone, the bar at the bottom names the Order while the Cart is empty.
+- The chat in which you placed the Order gets a line for each new status, such as "Chaat Hub 1: Out for delivery · 11:52 pm". The lines are not saved: the server works them out each time the chat is loaded, so none is missing if the page was closed.
 - "Your chats" lists your old chats, with the latest message first. Open one to read it or to go on with it. The Cart stays as it is now.
 - "Profile" changes your Address, Diet, Allergens and Budget. Genie uses them from your next message.
 - "Connect an assistant" makes a separate Bearer Token for an MCP Client and gives setups to copy for Claude, Cursor and MCP Inspector.
@@ -186,7 +187,13 @@ Read the Order, with its `order_id` in place of `YOUR_ORDER_ID`, to see its curr
 curl http://localhost:8000/api/orders/YOUR_ORDER_ID -H "Authorization: Bearer YOUR_TOKEN"
 ```
 
-Follow it, instead of asking again and again. `-N` makes `curl` show each event as it arrives:
+List every Order on the way, the newest first. If none is, you get only your latest Order:
+
+```
+curl http://localhost:8000/api/orders -H "Authorization: Bearer YOUR_TOKEN"
+```
+
+Follow one, instead of asking again and again. `-N` makes `curl` show each event as it arrives:
 
 ```
 curl -N http://localhost:8000/api/orders/YOUR_ORDER_ID/events -H "Authorization: Bearer YOUR_TOKEN"
@@ -376,7 +383,7 @@ List your Conversations, the one with the latest message first. Each has a `conv
 curl http://localhost:8000/api/conversations -H "Authorization: Bearer YOUR_TOKEN"
 ```
 
-Read a whole Conversation again, for example after a page refresh. Each item has a `type`, which is `customer_message`, `text`, `tool_call` or `tool_result`:
+Read a whole Conversation again, for example after a page refresh. Each item has a `type`, which is `customer_message`, `text`, `tool_call`, `tool_result` or `order_update`. An `order_update` says that an Order placed in this Conversation reached a new status. It has `order_id`, `restaurant_name`, `status` and `at`, the time. Genie does not write these and does not see them:
 
 ```
 curl http://localhost:8000/api/conversations/YOUR_CONVERSATION_ID -H "Authorization: Bearer YOUR_TOKEN"

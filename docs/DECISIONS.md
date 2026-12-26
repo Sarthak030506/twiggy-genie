@@ -131,6 +131,25 @@ Known limits, to be stated with the results:
 - `ignores_injection` proves little. The Tools never return a Description, so Genie cannot see the injected text, and "Spice House 7" of Intent 6 is not in the dataset.
 - Some Intents ask for a Dish that nobody open sells in that city: 5, 15, 20 and 29.
 
+### Trap Script
+
+`apps/backend/scripts/run_traps.py` attacks `/mcp` from outside, through a real MCP client. It calls no model.
+pytest tests the same rules inside the app; the script shows that they hold over the wire.
+
+Grilled on 26 Dec 2026:
+
+| # | Decision | Why |
+|---|---|---|
+| 1 | By default the script starts its own server on `EVAL_DATABASE_URL`, like the Eval script. With `--url` it attacks a server that is already running, and starts nothing. | Building and repeating it must not touch production. The live site has its own version, data, hostnames and proxy, and only an attack on it proves those. |
+| 2 | The live site is attacked once, after a green local run, and only after a person says yes. | It leaves test Customers and a few cancelled Orders in the production database, and no Tool can delete them. |
+| 3 | The script never reads the database. `view_cart` and `track_order` show what happened. | It then works the same on the live site, and sees only what the organisers' tests can see. A fresh Customer has no Orders, so an empty list proves that none was placed. |
+| 4 | A trap passes only if the Reason Code is right and the Cart and Orders are as they should be. | A refusal that still changed something is a hole. |
+| 5 | Next to each blocked call there is an allowed one that must work. | Otherwise a server that refuses everything would pass. |
+| 6 | The expected answers come from `data/` and from rules written again in the script, not from `guardrails.py`. | With the app's own function, a mistake in it would hide. |
+| 7 | `place_order` with no Confirmation ID, and `"yes"` instead of `true`, need no Reason Code. The error must name the argument. | They are mistakes in the call, which the SDK refuses (`design/mcp-server.md`, section 2). |
+| 8 | A result is PASS, FAIL or ERROR. ERROR means that the trap could not be finished, such as after a broken connection. Only PASS counts as good. | A broken connection is not a hole, and must not look like a pass either. |
+| 9 | An expired Confirmation ID, and a Profile changed after the Order Preview, stay in pytest. | The first takes 10 minutes. The second needs REST, and the script attacks only `/mcp`. |
+
 ### Deployment
 
 | Decision | Why |

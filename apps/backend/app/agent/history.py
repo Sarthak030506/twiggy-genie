@@ -33,7 +33,15 @@ async def read_history(
     # Joins two sorted lists by time. At the same time the saved item comes first, so nothing gets
     # between a Tool call and its result, which are saved together.
     merged = heapq.merge(saved, updates, key=lambda entry: entry[0])
-    return [event for _, event in merged]
+    events = [event for _, event in merged]
+
+    # A Tool call is saved once it has finished, so a cancel by Genie is older than its own call. It
+    # goes below the call and its result, which is always the item after the call.
+    for i in range(len(events) - 2):
+        cancelled = events[i].get("status") == "CANCELLED"
+        if cancelled and events[i + 1].get("name") == "cancel_order":
+            events[i : i + 3] = [events[i + 1], events[i + 2], events[i]]
+    return events
 
 
 def find_placed(saved: list[tuple[datetime, dict[str, Any]]]) -> dict[str, datetime]:

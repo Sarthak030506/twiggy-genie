@@ -138,6 +138,39 @@ async def test_a_cancelled_order_ends_with_the_cancel(
     assert (await read(session, customer_id, conversation_id))[2:] == ["ACCEPTED", "CANCELLED"]
 
 
+async def test_a_cancel_by_genie_stands_below_its_tool_call(
+    session: AsyncSession, seed_restaurants
+) -> None:
+    await seed_restaurants("R001")
+    customer_id, order_id = await add_order(session, 15)
+    await cancel_order(session, customer_id, order_id)
+    order = await session.get_one(Order, uuid.UUID(order_id))
+    cancel = place(order_id, "2")
+    cancel[0]["name"] = "cancel_order"
+    moment = timedelta(milliseconds=1)
+
+    by_genie = await save(
+        session,
+        customer_id,
+        (order.placed_at, place(order_id)),
+        (order.cancelled_at - moment, say("cancel it")),
+        (order.cancelled_at + moment, cancel),
+    )
+    expected = ["cancel it", "tool_call", "tool_result", "CANCELLED"]
+    assert (await read(session, customer_id, by_genie))[3:] == expected
+
+    # Cancelled with the button first. The later call changed nothing, so the line stays above.
+    by_button = await save(
+        session,
+        customer_id,
+        (order.placed_at, place(order_id)),
+        (order.cancelled_at + moment, say("cancel it")),
+        (order.cancelled_at + 2 * moment, cancel),
+    )
+    expected = ["CANCELLED", "cancel it", "tool_call", "tool_result"]
+    assert (await read(session, customer_id, by_button))[3:] == expected
+
+
 async def test_other_conversations_and_other_tools_have_no_updates(
     session: AsyncSession, seed_restaurants
 ) -> None:

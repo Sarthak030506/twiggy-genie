@@ -153,7 +153,12 @@ the card moves and no line appears; a cancelled Order keeps its earlier lines.
 
 **Blocked by:** step 6
 
-### 8. Harden and polish
+### ✅ 8. Harden and polish
+
+**Status:** built. A script went through every state below in Chrome, with a scripted model. Two things were fixed: a
+cancel by Genie now stands below its Tool call, and "Open Cart" scrolls past the Orders to the Cart. The longest
+Restaurant name in the dataset has 19 characters, so the bar on a phone stays one line. Still to be looked at by a
+person: a real phone and a real screen reader.
 
 **Proves:** it also works when something goes wrong, and is pleasant to look at.
 

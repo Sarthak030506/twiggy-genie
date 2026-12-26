@@ -77,6 +77,7 @@ export default function ChatPage() {
   // so another tab can change it.
   const shownId = useRef<string | null>(null)
   const panelDialog = useRef<HTMLDialogElement>(null) // the Orders and the Cart on a phone
+  const dialogCart = useRef<HTMLDivElement>(null) // the Cart in it
   const scroller = useRef<HTMLDivElement>(null)
   const following = useRef(true) // false once the Customer has scrolled up
 
@@ -240,20 +241,22 @@ export default function ChatPage() {
     setNotice('')
   }
 
-  // Drawn twice: beside the chat on a laptop, and in a dialog on a phone.
-  const panel = cart && (
-    <>
-      {orders.map((order) => (
-        <OrderCard
-          key={order.order_id}
-          order={order}
-          connected={!lost.includes(order.order_id)}
-          onCancelled={updateOrder}
-        />
-      ))}
-      <CartPanel cart={cart} locked={running} onChange={setCart} />
-    </>
-  )
+  function openPanel() {
+    panelDialog.current?.showModal()
+    // The bar said "Open Cart", and the Orders above it can fill the screen.
+    if (cart && cart.items.length > 0) dialogCart.current?.scrollIntoView()
+  }
+
+  // Both are drawn twice: beside the chat on a laptop, and in a dialog on a phone.
+  const orderCards = orders.map((order) => (
+    <OrderCard
+      key={order.order_id}
+      order={order}
+      connected={!lost.includes(order.order_id)}
+      onCancelled={updateOrder}
+    />
+  ))
+  const cartPanel = cart && <CartPanel cart={cart} locked={running} onChange={setCart} />
   const bar = cart && barText(orders, cart)
 
   return (
@@ -316,7 +319,7 @@ export default function ChatPage() {
             <button
               type="button"
               className="flex min-h-11 items-center justify-between gap-3 border-t border-line bg-shade px-4 text-left font-semibold lg:hidden"
-              onClick={() => panelDialog.current?.showModal()}
+              onClick={openPanel}
             >
               <span className="min-w-0 wrap-anywhere tabular-nums">{bar.text}</span>
               <span className="shrink-0 text-brinjal underline underline-offset-4">
@@ -337,17 +340,19 @@ export default function ChatPage() {
           </p>
         </main>
 
-        {panel && (
+        {cartPanel && (
           <>
             <aside className="hidden w-88 shrink-0 overflow-y-auto border-l border-line bg-surface p-5 lg:block">
-              {panel}
+              {orderCards}
+              {cartPanel}
             </aside>
             <dialog
               ref={panelDialog}
               aria-label={orders.length > 0 ? 'Your Orders and Cart' : 'Cart'}
               className="cart-dialog"
             >
-              {panel}
+              {orderCards}
+              <div ref={dialogCart}>{cartPanel}</div>
               <form method="dialog" className="mt-5">
                 <button type="submit" className="button-quiet w-full">
                   Back to the chat

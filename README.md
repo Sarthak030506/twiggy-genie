@@ -28,7 +28,7 @@ The commands below use `http://localhost:8000`. To try them on the live server, 
 | M6 Evals | Done | A script plays all 40 Intents through Genie with a real model, and scores them from the database: see "Eval results". Claude Haiku 5.5 and GPT-6 Luna were compared |
 | G1 Streaming and tool trace | Partial | The website shows each reply as it is written and every Tool call in plain words, with the arguments and result behind it. Tested on a laptop. On the live site the Tool calls appear one by one, but the reply's text comes almost all at once at the end. It does the same without Vercel in between |
 | G2 Preference memory | Done | Genie works out your usual from your past Orders that were not cancelled. "My usual" adds it and shows an Order Preview; "something nice" gets it as an offer. If it is blocked today, Genie says why and offers something close. A real model did all of this on the live site. MCP Clients do not get it, because the eight Tools are fixed |
-| G3 Live order tracking | Not started | |
+| G3 Live order tracking | Partial | A placed Order gets an Order Card in the chat, which shows each new status without being asked, and can cancel the Order. Over REST, the same updates come from `GET /api/orders/{order_id}/events`. Tested on a laptop, in a browser and with a real model. Not yet tried on the live site |
 | Bonus: Hinglish | Not started | |
 | Bonus: time-of-day suggestions | Not started | |
 | Bonus: voice ordering | Not started | |
@@ -645,6 +645,7 @@ Add `--url` and the address of a running server to attack that one instead. Each
 | 26 Dec 2026 | The Eval script, its scoring rules and their tests, three full runs with two models, and two fixes in Genie's prompt | Claude Code |
 | 26 Dec 2026 | The Trap Script and its tests | Claude Code |
 | 26 Dec 2026 | Preference Memory: its design, the query over past Orders, Genie's prompt, their tests, chats on the live site and two more Eval runs | Claude Code |
+| 26 Dec 2026 | Live tracking: its plan, the stream of one Order, the Order Card, a rule in Genie's prompt, their tests, browser checks, chats with a real model and one more Eval run | Claude Code |
 
 ## More
 

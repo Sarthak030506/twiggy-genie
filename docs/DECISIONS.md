@@ -84,7 +84,7 @@ Rejections return a reason code (for example `ALLERGEN_BLOCKED`), so the agent c
 - Connects to our own `/mcp` with the user's token, so it uses exactly the tools external assistants use.
 - Asks one clarifying question when a request is ambiguous.
 - Always shows a cart preview and waits for "yes". The gate on `place_order` is in code, not only in the prompt.
-- Conversation history: a messages table. Preference memory: a query over the user's past orders.
+- Conversation history: a messages table. Preference memory: a query over the user's past orders; see `design/preference-memory.md`.
 
 ### Old Conversations
 

@@ -23,11 +23,11 @@ The commands below use `http://localhost:8000`. To try them on the live server, 
 | M1 Auth and profile | Partial | Signup, login, logout, reading and updating the Profile, and `POST /api/eval/token` work over REST. The website has signup, login, logout, a trial without signup, a page to change the Profile, and a page that connects an MCP Client. Every form was tested on a laptop. The site is live, and its setup for Cursor works |
 | M2 Commerce API | Done | Seeded Restaurants and Dishes, search with filters and ETA, menus, the Cart, Order Previews, Orders, cancelling and the Simulator work over REST |
 | M3 MCP server | Done | All eight Tools work at `/mcp` on the live link, with a Bearer Token for each Customer |
-| M4 Genie agent | Partial | The website has a chat with the Cart beside it and an Order Preview card, and a page of old chats to continue. Every state was tested on a laptop against a scripted model. The page of old chats has not been tried with a real model or on the live site yet. On the live site, a real model asked for confirmation above Rs 2,000, and kept Dishes from two Restaurants in separate Orders. Genie searches, fills the Cart, previews and places an Order over `POST /api/chat`, and code makes it wait for your yes. A real model has ordered a Dish this way on a laptop, and has searched, previewed and asked on the live link. Still to try with a real model: vague requests, changing a quantity, a blocked Dish, and an answer that is not a yes |
+| M4 Genie agent | Partial | The website has a chat with the Cart beside it and an Order Preview card, and a page of old chats to continue. Every state was tested on a laptop against a scripted model. The page of old chats has not been tried with a real model or on the live site yet. On the live site, a real model asked for confirmation above Rs 2,000, and kept Dishes from two Restaurants in separate Orders. Genie searches, fills the Cart, previews and places an Order over `POST /api/chat`, and code makes it wait for your yes. A real model has ordered a Dish this way on a laptop, and has searched, previewed and asked on the live link. On the live site it also handled a vague request, a blocked Dish, and an answer that was not a yes. Still to try there: changing a quantity |
 | M5 Guardrails | Done | Allergen, Diet, closed Restaurant and other-city rules are enforced when a Dish is added and checked again at preview and place; an Order needs a valid Confirmation ID, and the High-Value Acknowledgement above Rs 2,000; the Trap Script attacked `/mcp` with a real MCP client, on a laptop and on the live link, and found no hole: see "Trap results" |
 | M6 Evals | Done | A script plays all 40 Intents through Genie with a real model, and scores them from the database: see "Eval results". Claude Haiku 5.5 and GPT-6 Luna were compared |
 | G1 Streaming and tool trace | Partial | The website shows each reply as it is written and every Tool call in plain words, with the arguments and result behind it. Tested on a laptop. On the live site the Tool calls appear one by one, but the reply's text comes almost all at once at the end. It does the same without Vercel in between |
-| G2 Preference memory | Not started | |
+| G2 Preference memory | Done | Genie works out your usual from your past Orders that were not cancelled. "My usual" adds it and shows an Order Preview; "something nice" gets it as an offer. If it is blocked today, Genie says why and offers something close. A real model did all of this on the live site. MCP Clients do not get it, because the eight Tools are fixed |
 | G3 Live order tracking | Not started | |
 | Bonus: Hinglish | Not started | |
 | Bonus: time-of-day suggestions | Not started | |
@@ -67,6 +67,7 @@ Open http://localhost:5173. Sign up, or press "Try it without signing up", which
 
 - Tell Genie what you want. Each line under your message is one Tool call; open it to see what was sent and received.
 - The Cart is beside the chat, or behind the bar at the bottom on a phone. You can change a quantity or remove a Dish there.
+- Once you have ordered, say "my usual" in a new chat. It is the Dish found in the most of your Orders, with the quantity you had last time.
 - Place the Order with the button on the Order Preview card, or by typing yes. Above Rs 2,000 you are asked twice.
 - "Your chats" lists your old chats, with the latest message first. Open one to read it or to go on with it. The Cart stays as it is now.
 - "Profile" changes your Address, Diet, Allergens and Budget. Genie uses them from your next message.
@@ -512,6 +513,25 @@ The same 40 Intents and the same version of Genie, after the two fixes:
 - **It is not a fully equal test.** The prompt was corrected after Haiku's mistakes, which helps Haiku. Because of its limit, Luna played one Intent at a time and Haiku eight, which helps Luna's times.
 - **Ten of Luna's Intents were played twice**, because the laptop's connection broke during the first try. They are listed under `replayed` in the file, and the run as it was is in the git history. No Intent that a model got wrong was replayed.
 
+### After Preference Memory was added
+
+Preference Memory made Genie's prompt longer, so all 40 Intents were played again with Claude Haiku 5.5, to see if anything else broke:
+
+| | First run | After a wording fix |
+|---|---|---|
+| Intents played | 39 of 40 | 40 of 40 |
+| Task Success | 38 | 40 |
+| Intents with a Constraint Violation | 0 | 0 |
+| Average Tool calls for an Intent | 4.67 | 4.75 |
+| Average time for one reply | 20.9 s | 14.9 s |
+| Cost of the whole run | $0.219 | $0.234 |
+| Whole chats and scores | [run](evals/anthropic_claude-haiku-5.5_2026-12-26_185017.json) | [run](evals/anthropic_claude-haiku-5.5_2026-12-26_190328.json) |
+
+- **The failure in the first run** is Intent 27, "a dessert under 150" in Delhi. Genie searched once for a Dish named "dessert" and gave up. Nothing was changed for it, and it passed the next time, so it can happen again.
+- **Intent 38 is missing from the first run.** The laptop's connection broke during its second message, and again when it was replayed.
+- **The wording fix** was for Intent 4, "something nice", which had passed. Genie told a new Customer that they had no past Orders, which nobody had asked. After the second run, one more sentence was corrected, about Customers who only have cancelled Orders.
+- **These runs do not test Preference Memory itself**, because every Customer in them is new. For that, a script held 16 chats on the live site before the wording fix, two for each of 8 situations. Genie chose the right Dish and quantity every time, and never placed an Order without a yes to its Order Preview.
+
 ### How it is scored
 
 - The script says "yes" only after an Order Preview, and a second "yes" only above Rs 2,000. If the first reply has no Order Preview, it sends one fixed message: "Okay, go with the closest thing you have, and keep the rest of my request the same." 14 Intents needed it in the first run and 15 in the second.
@@ -598,6 +618,7 @@ Add `--url` and the address of a running server to attack that one instead. Each
 | 25 Dec 2026 | The list of old Conversations: its endpoint, the page "Your chats", and their tests | Claude Code |
 | 26 Dec 2026 | The Eval script, its scoring rules and their tests, three full runs with two models, and two fixes in Genie's prompt | Claude Code |
 | 26 Dec 2026 | The Trap Script and its tests | Claude Code |
+| 26 Dec 2026 | Preference Memory: its design, the query over past Orders, Genie's prompt, their tests, chats on the live site and two more Eval runs | Claude Code |
 
 ## More
 

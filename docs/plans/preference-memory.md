@@ -51,7 +51,7 @@ sends the Usual to the model, and a Turn before it does not. How a real model fo
 
 **Blocked by:** step 1
 
-### 3. ⚠ Hold real chats
+### ✅ 3. ⚠ Hold real chats
 
 **Proves:** the real model follows design section 2.
 
@@ -75,7 +75,7 @@ there. Each chat is a new Conversation:
 
 **Blocked by:** step 2
 
-### 4. ⚠ Run the full Eval
+### ✅ 4. ⚠ Run the full Eval
 
 **Proves:** the longer prompt broke none of the 40 Intents.
 
@@ -106,9 +106,9 @@ Conversation.
 
 ## A person must run
 
-- [ ] The eight chats: step 3.
-- [ ] Agree to the full Eval run, about $0.23: step 4.
-- [ ] Agree to the push, then try "my usual" on the live link: step 5.
+- [x] The eight chats: step 3. Held by a script on the live site, after a first push, and not on the laptop.
+- [x] Agree to the full Eval run, about $0.23: step 4. Played twice.
+- [ ] Agree to the last push, then try "my usual" on the live link: step 5.
 
 ## Not in this plan
 

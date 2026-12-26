@@ -97,3 +97,6 @@ Nothing.
   the suggestion, because the check on `place_order` sees that a preview was shown and lets it through.
 - **"My usual" gives nothing to search for.** Under the old rule Genie would ask a question, so the prompt
   must name it as a reason to act.
+- **A model fills in a reason that it was not given.** Told only that the Usual was "none yet", Genie said
+  that the Customer had not ordered "enough times", although one Order is enough. The prompt therefore says
+  why there is none, and it must also be right for a Customer who only has cancelled Orders.

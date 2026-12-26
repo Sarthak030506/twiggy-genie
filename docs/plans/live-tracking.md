@@ -115,7 +115,12 @@ the chat, and see its card change; refresh in the middle of an Order; open an ol
 
 **Blocked by:** step 4
 
-### 6. Harden and polish the card
+### ✅ 6. Harden and polish the card
+
+**Status:** built. A script went through every state below in Chrome, with a scripted model: at 360px, at the size of
+200% zoom, and with Tab and Enter only. When the server stops, the built site says so at once and goes on by itself
+when it is back. Behind Vite's dev server it takes 40 seconds, because its proxy hides the lost connection. Still to
+be looked at by a person: a real phone, a real screen reader, and the browser's own zoom.
 
 **Proves:** the card also works when something goes wrong, and on a phone.
 

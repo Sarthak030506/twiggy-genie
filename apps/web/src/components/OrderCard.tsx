@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { ApiError, cancelOrder, errorText, followOrder } from '../api.ts'
 import { rupees } from '../format.ts'
 import { orderSteps, type Step } from '../orderCard.ts'
@@ -11,6 +11,7 @@ const DOTS: Record<Step['state'], string> = {
   current: 'bg-veg border-veg ring-4 ring-veg-soft',
   to_come: 'border-edge',
 }
+const CANCELLED_DOT = 'bg-stop border-stop ring-4 ring-stop-soft'
 
 /** One placed Order, which moves by itself. Its button cancels at once, and not through Genie. */
 export default function OrderCard({ orderId }: { orderId: string }) {
@@ -19,6 +20,7 @@ export default function OrderCard({ orderId }: { orderId: string }) {
   const [cancelling, setCancelling] = useState(false)
   const [notice, setNotice] = useState('')
   const [news, setNews] = useState('') // for screen readers
+  const heading = useRef<HTMLHeadingElement>(null)
 
   useEffect(() => {
     const controller = new AbortController()
@@ -52,10 +54,13 @@ export default function OrderCard({ orderId }: { orderId: string }) {
   }, [orderId])
 
   async function cancel() {
+    if (cancelling) return
     setCancelling(true)
     setNotice('')
     try {
       setOrder(await cancelOrder(orderId))
+      // The button is gone, so the keyboard would start from the top of the page.
+      heading.current?.focus()
     } catch (error) {
       setNotice(errorText(error))
     }
@@ -66,8 +71,16 @@ export default function OrderCard({ orderId }: { orderId: string }) {
   const canCancel = order?.status === 'PLACED' || order?.status === 'ACCEPTED'
 
   return (
-    <section aria-label="Your Order" className="my-3 rounded-lg border-2 border-line bg-surface p-4 sm:p-5">
-      <h2 className="text-sm font-semibold text-ink-soft">Your Order</h2>
+    <section
+      aria-label={order ? `Your Order from ${order.restaurant_name}` : 'Your Order'}
+      className="my-3 rounded-lg border-2 border-line bg-surface p-4 sm:p-5"
+    >
+      <div className="flex justify-between gap-3 text-sm text-ink-soft">
+        <h2 ref={heading} tabIndex={-1} className="font-semibold outline-none">
+          Your Order
+        </h2>
+        {!connected && <p>Connection lost. Trying again…</p>}
+      </div>
       <p className="text-xl font-bold wrap-anywhere">{order?.restaurant_name ?? 'Loading…'}</p>
 
       <ol className="mt-4 grid gap-3">
@@ -77,24 +90,34 @@ export default function OrderCard({ orderId }: { orderId: string }) {
             aria-current={state === 'current' ? 'step' : undefined}
             className={`flex items-center gap-3 ${state === 'current' ? 'font-bold' : ''} ${state === 'to_come' ? 'text-ink-soft' : ''}`}
           >
-            <span aria-hidden="true" className={`size-3 shrink-0 rounded-full border-2 ${DOTS[state]}`} />
+            <span
+              aria-hidden="true"
+              className={`size-3 shrink-0 rounded-full border-2 ${state === 'current' && order?.status === 'CANCELLED' ? CANCELLED_DOT : DOTS[state]}`}
+            />
             {message}
             {state === 'to_come' && <span className="sr-only">, still to come</span>}
           </li>
         ))}
       </ol>
 
-      {/* As high as the button, so that the chat does not jump when the button goes. */}
-      <div className="mt-4 flex min-h-14 items-end justify-between gap-3 border-t border-line pt-3">
-        <p className="self-center font-bold tabular-nums">{order && `Total ${rupees(order.total)}`}</p>
+      <div className="mt-4 flex items-center justify-between gap-3 border-t border-line pt-3">
+        {/* As high as the button, so that the chat does not jump when the button goes. */}
+        <p className="flex min-h-11 items-center font-bold tabular-nums">
+          {order && `Total ${rupees(order.total)}`}
+        </p>
         {canCancel && (
-          <button type="button" className="button-quiet" disabled={cancelling} onClick={() => void cancel()}>
+          // aria-disabled and not disabled, which would lose the keyboard's place.
+          <button
+            type="button"
+            className="button-quiet aria-disabled:opacity-60"
+            aria-disabled={cancelling}
+            onClick={() => void cancel()}
+          >
             {cancelling ? 'Cancelling…' : 'Cancel Order'}
           </button>
         )}
       </div>
 
-      {!connected && <p className="mt-3 text-sm text-ink-soft">Connection lost. Trying again…</p>}
       <p role="alert" className={notice ? 'notice mt-3' : ''}>
         {notice}
       </p>

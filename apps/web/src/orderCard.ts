@@ -30,7 +30,7 @@ const MESSAGES: Record<OrderStatus, string> = {
   ACCEPTED: 'The Restaurant accepted it',
   PREPARING: 'Your food is being cooked',
   OUT_FOR_DELIVERY: 'Out for delivery',
-  DELIVERED: 'Delivered. Enjoy your food!',
+  DELIVERED: 'Delivered',
   CANCELLED: 'Order cancelled',
 }
 

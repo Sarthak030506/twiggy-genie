@@ -189,7 +189,9 @@ the bar and the dialog on a real phone or at 360px, and say whether it is clear.
 
 **Blocked by:** step 8
 
-### 10. ⚠ Put it on the live link
+### ✅ 10. ⚠ Put it on the live link
+
+**Status:** pushed on 27 Dec 2026, and both deploys succeeded. The author tried it on the live site and it works.
 
 **Proves:** the panel and the Order Updates work on the public site, through Vercel and Northflank.
 
@@ -209,8 +211,8 @@ lines until it is delivered, then refresh. Cancel a second Order with the button
 ## A person must run
 
 - [ ] Watch an Order on a laptop, and look at the bar and the dialog on a phone: step 8
-- [ ] Check `SIMULATOR_SPEED` in Northflank and agree to the push: step 10
-- [ ] Follow one Order and cancel another on the live site: step 10
+- [x] Check `SIMULATOR_SPEED` in Northflank and agree to the push: step 10
+- [x] Follow one Order and cancel another on the live site: step 10
 
 ## Not in this plan
 

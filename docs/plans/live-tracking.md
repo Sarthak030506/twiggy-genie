@@ -189,7 +189,9 @@ last full run, and there is no Constraint Violation.
 
 **Blocked by:** step 8
 
-### 10. ⚠ Put it on the live link
+### ✅ 10. ⚠ Put it on the live link
+
+**Status:** done together with step 10 of [`order-updates.md`](order-updates.md).
 
 **Proves:** the Order Card moves on the public site, through Vercel and Northflank.
 

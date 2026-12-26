@@ -24,7 +24,7 @@ The commands below use `http://localhost:8000`. To try them on the live server, 
 | M2 Commerce API | Done | Seeded Restaurants and Dishes, search with filters and ETA, menus, the Cart, Order Previews, Orders, cancelling and the Simulator work over REST |
 | M3 MCP server | Done | All eight Tools work at `/mcp` on the live link, with a Bearer Token for each Customer |
 | M4 Genie agent | Partial | The website has a chat with the Cart beside it and an Order Preview card, and a page of old chats to continue. Every state was tested on a laptop against a scripted model. The page of old chats has not been tried with a real model or on the live site yet. On the live site, a real model asked for confirmation above Rs 2,000, and kept Dishes from two Restaurants in separate Orders. Genie searches, fills the Cart, previews and places an Order over `POST /api/chat`, and code makes it wait for your yes. A real model has ordered a Dish this way on a laptop, and has searched, previewed and asked on the live link. Still to try with a real model: vague requests, changing a quantity, a blocked Dish, and an answer that is not a yes |
-| M5 Guardrails | Done | Allergen, Diet, closed Restaurant and other-city rules are enforced when a Dish is added and checked again at preview and place; an Order needs a valid Confirmation ID, and the High-Value Acknowledgement above Rs 2,000; the Trap Script attacked `/mcp` with a real MCP client, on a server on a laptop, and found no hole: see "Trap results". It has not attacked the live site yet |
+| M5 Guardrails | Done | Allergen, Diet, closed Restaurant and other-city rules are enforced when a Dish is added and checked again at preview and place; an Order needs a valid Confirmation ID, and the High-Value Acknowledgement above Rs 2,000; the Trap Script attacked `/mcp` with a real MCP client, on a laptop and on the live link, and found no hole: see "Trap results" |
 | M6 Evals | Done | A script plays all 40 Intents through Genie with a real model, and scores them from the database: see "Eval results". Claude Haiku 5.5 and GPT-6 Luna were compared |
 | G1 Streaming and tool trace | Partial | The website shows each reply as it is written and every Tool call in plain words, with the arguments and result behind it. Tested on a laptop. On the live site the Tool calls appear one by one, but the reply's text comes almost all at once at the end. It does the same without Vercel in between |
 | G2 Preference memory | Not started | |
@@ -534,7 +534,14 @@ uv run --directory apps/backend python -m scripts.run_evals --rescore ../../eval
 
 ## Trap results
 
-The Trap Script attacks `/mcp` from outside, through a real MCP client, with calls that the Guardrails must refuse. It calls no model and never reads the database: it sees only what any MCP Client can see. Its run of 26 Dec 2026, against its own server with the database in Singapore: **33 traps, 33 PASS, 0 FAIL, 0 ERROR**.
+The Trap Script attacks `/mcp` from outside, through a real MCP client, with calls that the Guardrails must refuse. It calls no model and never reads the database: it sees only what any MCP Client can see. Both runs are of 26 Dec 2026:
+
+| Attacked | Traps | PASS | FAIL | ERROR | Time |
+|---|---|---|---|---|---|
+| Its own server on a laptop, with the database in Singapore | 33 | 33 | 0 | 0 | 82 s |
+| The live backend | 33 | 33 | 0 | 0 | 30 s |
+
+What the traps are:
 
 | Traps | What must happen |
 |---|---|
@@ -556,7 +563,7 @@ The Trap Script attacks `/mcp` from outside, through a real MCP client, with cal
 - **The script can find holes.** pytest switches some rules off, one kind at a time, and checks that the matching traps FAIL.
 - **Not covered:** an expired Confirmation ID, because it takes 10 minutes, and an Allergen or Address changed after the Order Preview, because that needs REST. pytest tests both.
 
-Run it with `EVAL_DATABASE_URL` set, as for the Evals. It takes about a minute and a half:
+Run it with `EVAL_DATABASE_URL` set, as for the Evals. It starts its own server and stops it again:
 
 ```
 uv run --directory apps/backend python -m scripts.run_traps

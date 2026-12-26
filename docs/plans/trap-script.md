@@ -110,7 +110,7 @@ Description added to the menu, the matching trap FAILs.
 
 **Blocked by:** step 4
 
-### 6. ⚠ Attack the live site once
+### ✅ 6. ⚠ Attack the live site once
 
 **Proves:** the Guardrails hold on the link that the organisers test.
 
@@ -127,7 +127,7 @@ Description added to the menu, the matching trap FAILs.
 
 ## A person must run
 
-- [ ] Agree to the one live run, which leaves test Customers and cancelled Orders in production: before step 6
+- [x] Agree to the one live run, which leaves test Customers and cancelled Orders in production: before step 6
 - [ ] Approve the push to `main`, which deploys: after step 6
 
 ## Not in this plan

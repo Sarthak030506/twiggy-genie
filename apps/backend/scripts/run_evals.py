@@ -180,8 +180,19 @@ async def read_state(session: AsyncSession, token: str) -> dict[str, Any]:
     return state
 
 
+def pause_after(turn: dict[str, Any], calls_per_minute: int | None) -> float:
+    """How many seconds to wait after a Turn, to stay below a limit on model calls."""
+    if calls_per_minute is None:
+        return 0
+    model_calls = len(turn["tool_calls"]) + 1  # one for each Tool call, and one for the reply
+    return max(0, model_calls * 60 / calls_per_minute - turn["seconds"])
+
+
 async def play_intent(
-    client: httpx.AsyncClient, open_session: OpenSession, intent: dict[str, Any]
+    client: httpx.AsyncClient,
+    open_session: OpenSession,
+    intent: dict[str, Any],
+    calls_per_minute: int | None = None,
 ) -> dict[str, Any]:
     """The whole Conversation with a fresh Customer. The Bearer Token is not in the result."""
     response = await client.post("/api/eval/token", json=intent["profile"])
@@ -194,6 +205,7 @@ async def play_intent(
         turn, conversation_id = await play_turn(client, token, message, conversation_id)
         async with open_session() as session:
             turns.append(turn | await read_state(session, token))
+        await asyncio.sleep(pause_after(turn, calls_per_minute))
     return {"intent": intent, "turns": turns}
 
 
@@ -338,11 +350,11 @@ async def play_all(
         async with AsyncSession(engine) as session:
             yield session
 
-    places = asyncio.Semaphore(AT_ONCE)
+    places = asyncio.Semaphore(run["at_once"])
 
     async def play(client: httpx.AsyncClient, intent: dict[str, Any]) -> None:
         async with places:
-            result = await play_intent(client, open_session, intent)
+            result = await play_intent(client, open_session, intent, run["calls_per_minute"])
         run["results"].append(result)
         run["results"].sort(key=lambda one: one["intent"]["id"])
         save(run, path)
@@ -373,6 +385,11 @@ def main() -> None:
     what.add_argument("--model", help="an OpenRouter model, such as anthropic/claude-haiku-5.5")
     what.add_argument("--rescore", type=Path, help="score a saved run again; calls no model")
     parser.add_argument("--intents", help="only these, such as 1,3,5; without it, all 40")
+    parser.add_argument(
+        "--calls-per-minute",
+        type=int,
+        help="for a model with a limit: play one Intent at a time, with pauses between the Turns",
+    )
     options = parser.parse_args()
 
     if options.rescore:
@@ -391,7 +408,8 @@ def main() -> None:
             "model": options.model,
             "started": started.isoformat(timespec="seconds"),
             "commit": current_commit(),
-            "at_once": AT_ONCE,
+            "at_once": 1 if options.calls_per_minute else AT_ONCE,
+            "calls_per_minute": options.calls_per_minute,
             "not_played": [],
             "results": [],
         }

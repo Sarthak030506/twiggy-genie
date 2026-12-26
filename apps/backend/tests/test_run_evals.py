@@ -17,6 +17,7 @@ from scripts.run_evals import (
     EvalSettings,
     choose_intents,
     next_message,
+    pause_after,
     play_intent,
     result_path,
     server_environment,
@@ -167,6 +168,14 @@ def test_without_an_eval_database_nothing_starts(monkeypatch: pytest.MonkeyPatch
 
     with pytest.raises(SystemExit, match="EVAL_DATABASE_URL is empty"):
         run_evals.main()
+
+
+def test_the_pause_keeps_below_a_limit_on_model_calls() -> None:
+    three_calls = {"tool_calls": [{}, {}], "seconds": 4}
+
+    assert pause_after(three_calls, None) == 0
+    assert pause_after(three_calls, 20) == 5  # 3 calls may take 9 seconds, and 4 have passed
+    assert pause_after(three_calls | {"seconds": 30}, 20) == 0
 
 
 def test_choosing_intents() -> None:

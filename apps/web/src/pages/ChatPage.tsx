@@ -18,7 +18,7 @@ import Messages from '../components/Messages.tsx'
 import OrderCard from '../components/OrderCard.tsx'
 import { barText } from '../orderCard.ts'
 import type { Cart, ChatItem, Profile, StreamEvent } from '../types.ts'
-import { useOrders } from '../useOrders.ts'
+import { RETRY_AFTER, useOrders } from '../useOrders.ts'
 import { describeProfile } from '../words.ts'
 
 const EXAMPLES = [
@@ -72,6 +72,7 @@ export default function ChatPage() {
   const [announcement, setAnnouncement] = useState('') // for screen readers
   const { orders, lost, news, changes, loadOrders, updateOrder } = useOrders()
   const shownChanges = useRef(0) // how many of `changes` the chat already shows
+  const [retries, setRetries] = useState(0) // of loading the chat again after a change
 
   // The Conversation on this page. The saved id only says which one to load first: all tabs share it,
   // so another tab can change it.
@@ -117,24 +118,30 @@ export default function ChatPage() {
   }, [])
 
   // An Order has a new Order Status: the chat is loaded again, now with its Order Update. During a
-  // Turn this waits, and runs when `running` changes.
+  // Turn this waits, and runs when `running` changes. It also waits for the first load of the page,
+  // which could otherwise end later and put back an older chat.
+  const loaded = cart !== null
   useEffect(() => {
-    if (running || changes === shownChanges.current) return
+    if (!loaded || running || changes === shownChanges.current) return
     let outdated = false // there is a newer change, or a Turn has started
+    let timer: number | undefined
     const id = shownId.current
     loadItems(id).then(
-      (loaded) => {
+      (newItems) => {
         // Otherwise a message that was just sent, or another chat, would be replaced.
         if (outdated || currentTurn || shownId.current !== id) return
         shownChanges.current = changes
-        if (loaded) setItems(loaded)
+        if (newItems) setItems(newItems)
       },
-      () => {}, // the card shows it anyway, and the next change or Turn tries again
+      () => {
+        if (!outdated) timer = window.setTimeout(() => setRetries((n) => n + 1), RETRY_AFTER)
+      },
     )
     return () => {
       outdated = true
+      clearTimeout(timer)
     }
-  }, [changes, running])
+  }, [loaded, changes, running, retries])
 
   // Before the browser paints, so that new text does not flicker below the edge first.
   useLayoutEffect(() => {

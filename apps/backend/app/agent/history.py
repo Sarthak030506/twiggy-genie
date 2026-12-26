@@ -30,6 +30,8 @@ async def read_history(
         fields = update.model_dump() | {"order_id": str(update.order_id)}
         updates.append((place, {"type": "order_update"} | fields))
 
+    updates.sort(key=lambda entry: entry[0])  # by place, which can differ from the time
+
     # Joins two sorted lists by time. At the same time the saved item comes first, so nothing gets
     # between a Tool call and its result, which are saved together.
     merged = heapq.merge(saved, updates, key=lambda entry: entry[0])

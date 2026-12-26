@@ -11,7 +11,7 @@ from app.models import Message, Order
 from app.services.conversations import load_items, start_conversation
 from app.services.orders import cancel_order
 from tests.test_catalogue_service import add_customer
-from tests.test_orders_service import add_order
+from tests.test_orders_service import add_order, order_again
 
 ALL_FOUR = ["ACCEPTED", "PREPARING", "OUT_FOR_DELIVERY", "DELIVERED"]
 
@@ -124,6 +124,27 @@ async def test_an_order_returned_twice_has_its_updates_once(
 
     seen = await read(session, customer_id, conversation_id)
     assert [word for word in seen if word in ALL_FOUR] == ALL_FOUR
+
+
+async def test_a_late_result_does_not_move_the_updates_of_another_order(
+    session: AsyncSession, seed_restaurants
+) -> None:
+    await seed_restaurants("R001")
+    customer_id, first, placed_at, took = await delivered_order(session)
+    second = await order_again(session, customer_id, 90)
+    second_placed_at = (await session.get_one(Order, uuid.UUID(second))).placed_at
+    conversation_id = await save(
+        session,
+        customer_id,
+        (second_placed_at, place(second, "1")),
+        (placed_at + took * 0.95, say("did the first one work?")),
+        # Its first answer was lost, so this is the first result that names it.
+        (placed_at + took * 0.95, place(first, "2", reason_code="CONFIRMATION_USED")),
+    )
+
+    seen = await read(session, customer_id, conversation_id)
+    before = seen[: seen.index("did the first one work?")]
+    assert before[2:] == ["ACCEPTED", "PREPARING", "OUT_FOR_DELIVERY"]  # all of the second Order
 
 
 async def test_a_cancelled_order_ends_with_the_cancel(

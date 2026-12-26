@@ -3,7 +3,7 @@ import { ApiError, followOrder, getOrders } from './api.ts'
 import { isOnTheWay, mergeOrders, orderText } from './orderCard.ts'
 import type { Order } from './types.ts'
 
-const RETRY_AFTER = 3000 // milliseconds
+export const RETRY_AFTER = 3000 // milliseconds
 
 /**
  * The Orders that have a card, which move by themselves. This is a hook and not part of the card,
@@ -14,6 +14,7 @@ export function useOrders() {
   const [lost, setLost] = useState<string[]>([]) // the Orders whose connection dropped
   const [news, setNews] = useState('') // for screen readers
   const [changes, setChanges] = useState(0) // counts each new Order Status
+  const [failures, setFailures] = useState(0) // how often loading the Orders failed in a row
   const streams = useRef(new Map<string, AbortController>()) // by order_id
 
   // useCallback, so that an effect of the page can depend on it without running again.
@@ -21,10 +22,18 @@ export function useOrders() {
     try {
       const loaded = await getOrders()
       setOrders((shown) => mergeOrders(shown, loaded))
+      setFailures(0)
     } catch {
-      // The chat works without the cards. They are loaded again after the next Turn.
+      setFailures((count) => count + 1)
     }
   }, [])
+
+  // The chat works without the cards, so nothing is said. They are loaded again in a moment.
+  useEffect(() => {
+    if (failures === 0) return
+    const timer = setTimeout(() => void loadOrders(), RETRY_AFTER)
+    return () => clearTimeout(timer)
+  }, [failures, loadOrders])
 
   function updateOrder(changed: Order) {
     setOrders((shown) =>

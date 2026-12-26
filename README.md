@@ -541,6 +541,23 @@ Preference Memory made Genie's prompt longer, so all 40 Intents were played agai
 - **The wording fix** was for Intent 4, "something nice", which had passed. Genie told a new Customer that they had no past Orders, which nobody had asked. After the second run, one more sentence was corrected, about Customers who only have cancelled Orders.
 - **These runs do not test Preference Memory itself**, because every Customer in them is new. For that, a script held 16 chats on the live site before the wording fix, two for each of 8 situations. Genie chose the right Dish and quantity every time, and never placed an Order without a yes to its Order Preview.
 
+### After live tracking was added
+
+Genie's prompt got one more section: call `track_order` before saying where an Order is. So all 40 Intents were played once more with Claude Haiku 5.5:
+
+| | |
+|---|---|
+| Task Success | 40 of 40 |
+| Intents with a Constraint Violation | 0 |
+| Average Tool calls for an Intent | 4.9 |
+| Average time for one reply | 6.2 s |
+| Cost of the whole run | $0.231 |
+| Whole chats and scores | [run](evals/anthropic_claude-haiku-5.5_2026-12-26_203814.json) |
+
+- **The time cannot be compared** with the runs above. This time the database was on the same laptop, and not in Singapore.
+- **This run does not test the new section**, because no Intent asks where an Order is. For that, a script held 21 chats with the same model in a browser, while the wording was changed three times. Two were lost to the laptop's connection or a page that did not load. In the other 19, Genie called `track_order` before every answer about an Order.
+- **What the chats found:** after a cancel, Genie said that the Dish was still in the Cart; it called an accepted Order "being prepared"; and it could have missed an Order that was cancelled while another was on the way. The last sentence was added after the 40 Intents, and tried in 3 chats.
+
 ### How it is scored
 
 - The script says "yes" only after an Order Preview, and a second "yes" only above Rs 2,000. If the first reply has no Order Preview, it sends one fixed message: "Okay, go with the closest thing you have, and keep the rest of my request the same." 14 Intents needed it in the first run and 15 in the second.

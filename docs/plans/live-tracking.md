@@ -151,7 +151,11 @@ cancelled, even if the Conversation already holds an answer.
 
 **Blocked by:** step 1
 
-### 8. ⚠ Hold real chats, then run the full Eval
+### ✅ 8. ⚠ Hold real chats, then run the full Eval
+
+**Status:** done by a script, on a throwaway local database. Both chats below went as expected with the final wording.
+The chats changed the wording three times: see "After live tracking was added" in the README. The Eval gave 40 of 40
+and no Constraint Violation, for $0.231. The replies are for the author to read.
 
 **Proves:** the real model follows the new rule, and the 40 Intents still work.
 

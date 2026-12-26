@@ -1,15 +1,17 @@
-"""Previewing the caller's Cart, and placing, reading and cancelling their Orders."""
+"""Previewing the caller's Cart, and placing, reading, following and cancelling their Orders."""
 
 import uuid
+from collections.abc import AsyncIterator
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import JSONResponse
+from fastapi.sse import EventSourceResponse, ServerSentEvent
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.schemas.orders import OrderRefusalOut, PlaceOrderIn
-from app.core.auth import get_customer_id
-from app.core.database import get_session
+from app.core.auth import Caller, get_caller, get_customer_id
+from app.core.database import get_session, open_session
 from app.services import orders
 from app.services.guardrails import RefusedError
 from app.services.orders import OrderPreviewView, OrderView, UnknownOrderError
@@ -63,6 +65,30 @@ async def read_order(
         return await orders.get_order(session, customer_id, order_id)
     except UnknownOrderError as error:
         raise HTTPException(status_code=404, detail=str(error)) from None
+
+
+async def check_order(order_id: str, caller: Annotated[Caller, Depends(get_caller)]) -> uuid.UUID:
+    """Gives the Customer's id. A dependency, so that a 401 or 404 is sent before the stream starts.
+
+    Its session, like the one of get_caller, is closed again before then.
+    """
+    try:
+        async with open_session() as session:
+            await orders.get_order(session, caller.customer_id, order_id)
+    except UnknownOrderError as error:
+        raise HTTPException(status_code=404, detail=str(error)) from None
+    return caller.customer_id
+
+
+# FastAPI stops the loop in follow_order when the caller leaves. See chat.py for the rest of what
+# EventSourceResponse does.
+@router.get("/orders/{order_id}/events", response_class=EventSourceResponse)
+async def follow_order(
+    order_id: str, customer_id: Annotated[uuid.UUID, Depends(check_order)]
+) -> AsyncIterator[ServerSentEvent]:
+    """Sends the Order now and after each change of its Order Status, until it has ended."""
+    async for order in orders.follow_order(customer_id, order_id):
+        yield ServerSentEvent(event="order", data=order)
 
 
 @router.post("/orders/{order_id}/cancel", response_model=OrderView, responses=REFUSAL)

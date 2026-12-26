@@ -1,3 +1,4 @@
+import asyncio
 import uuid
 from datetime import timedelta
 
@@ -8,6 +9,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.models import Order
 from tests.test_auth_routes import sign_up
 from tests.test_cart_routes import EMPTY, put
+from tests.test_chat_routes import events_in, stream
 from tests.test_orders_service import set_price
 
 # sign_up() makes a veg Customer with a peanut Allergen, in Indiranagar, Bengaluru.
@@ -27,6 +29,12 @@ async def add_order(client: AsyncClient, headers: dict) -> tuple[str, str]:
     confirmation_id = (await preview(client, headers)).json()["confirmation_id"]
     order = await place(client, headers, confirmation_id=confirmation_id)
     return order.json()["order_id"], confirmation_id
+
+
+async def deliver(session: AsyncSession, order_id: str) -> None:
+    order = await session.get_one(Order, uuid.UUID(order_id))
+    order.placed_at -= timedelta(days=1)
+    await session.commit()
 
 
 async def test_from_cart_to_cancel(client: AsyncClient, seed_restaurants) -> None:
@@ -141,9 +149,7 @@ async def test_cancelling_too_late_gives_409(
     await seed_restaurants("R001")
     headers = await sign_up(client)
     order_id, _ = await add_order(client, headers)
-    order = await session.get_one(Order, uuid.UUID(order_id))
-    order.placed_at -= timedelta(days=1)
-    await session.commit()
+    await deliver(session, order_id)
 
     response = await client.post(f"/api/orders/{order_id}/cancel", headers=headers)
 
@@ -151,11 +157,52 @@ async def test_cancelling_too_late_gives_409(
     assert response.json()["reason_code"] == "TOO_LATE_TO_CANCEL"
 
 
+async def test_a_delivered_order_gives_one_event_and_the_stream_ends(
+    client: AsyncClient, session: AsyncSession, seed_restaurants
+) -> None:
+    await seed_restaurants("R001")
+    headers = await sign_up(client)
+    order_id, _ = await add_order(client, headers)
+    await deliver(session, order_id)
+
+    response = await client.get(f"/api/orders/{order_id}/events", headers=headers)
+
+    assert response.status_code == 200
+    assert response.headers["Content-Type"].startswith("text/event-stream")
+    order = (await client.get(f"/api/orders/{order_id}", headers=headers)).json()
+    assert order["status"] == "DELIVERED"
+    assert events_in(response.text) == [{"type": "order"} | order]
+
+
+async def test_the_first_event_comes_at_once_and_leaving_ends_the_stream(
+    client: AsyncClient, seed_restaurants, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr("app.services.orders.CHECK_SECONDS", 0.01)
+    await seed_restaurants("R001")
+    headers = await sign_up(client)
+    order_id, _ = await add_order(client, headers)
+    gone = asyncio.Event()
+    pieces = []
+
+    def on_piece(piece: str) -> None:
+        pieces.append(piece)
+        if "event: order\n" in piece:
+            gone.set()
+
+    # The Order stays PLACED, so this only returns if the event came while the stream was open, and
+    # if the loop stopped once the caller had gone. Otherwise it fails after 20 seconds.
+    await stream(headers, on_piece, gone, "GET", f"/api/orders/{order_id}/events")
+
+    assert [event["status"] for event in events_in("".join(pieces))] == ["PLACED"]
+
+
 @pytest.mark.parametrize("order_id", ["fake", "%00", str(uuid.uuid4())])  # %00 is a NUL character
 async def test_an_unknown_order_gives_404(client: AsyncClient, order_id: str) -> None:
     headers = await sign_up(client)
 
     assert (await client.get(f"/api/orders/{order_id}", headers=headers)).status_code == 404
+    followed = await client.get(f"/api/orders/{order_id}/events", headers=headers)
+    assert followed.status_code == 404
     cancelled = await client.post(f"/api/orders/{order_id}/cancel", headers=headers)
     assert cancelled.status_code == 404
 
@@ -196,6 +243,7 @@ async def test_no_token_gives_401(client: AsyncClient) -> None:
     assert (await preview(client, {})).status_code == 401
     assert (await place(client, {}, confirmation_id="fake")).status_code == 401
     assert (await client.get(f"/api/orders/{order_id}")).status_code == 401
+    assert (await client.get(f"/api/orders/{order_id}/events")).status_code == 401
     assert (await client.post(f"/api/orders/{order_id}/cancel")).status_code == 401
 
 
@@ -215,6 +263,8 @@ async def test_one_customer_never_reads_places_or_cancels_anothers_order(
     assert placed.status_code == 409
     assert placed.json()["reason_code"] == "CONFIRMATION_INVALID"
     assert (await client.get(f"/api/orders/{ashas_order}", headers=ravi)).status_code == 404
+    followed = await client.get(f"/api/orders/{ashas_order}/events", headers=ravi)
+    assert followed.status_code == 404
     cancelled = await client.post(f"/api/orders/{ashas_order}/cancel", headers=ravi)
     assert cancelled.status_code == 404
 

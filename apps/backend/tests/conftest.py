@@ -89,9 +89,20 @@ def seed_restaurants(session: AsyncSession) -> Callable[..., Awaitable[None]]:
 
 
 @pytest.fixture
-async def client(session: AsyncSession) -> AsyncIterator[AsyncClient]:
+async def client(
+    session: AsyncSession, monkeypatch: pytest.MonkeyPatch
+) -> AsyncIterator[AsyncClient]:
     """Calls the app directly, with no server. Every request uses the test's own session."""
+
+    @asynccontextmanager
+    async def open_test_session() -> AsyncIterator[AsyncSession]:
+        with anyio.CancelScope(shield=True):  # see open_locked_session below
+            yield session
+
     app.dependency_overrides[get_session] = lambda: session
+    # The stream of an Order opens its own sessions.
+    for place in ("app.core.auth", "app.api.routes.orders", "app.services.orders"):
+        monkeypatch.setattr(f"{place}.open_session", open_test_session)
     eval_token_limit.calls.clear()  # every test has the same IP, so they would share one count
     async with AsyncClient(transport=ASGITransport(app), base_url="http://test") as client:
         yield client

@@ -44,7 +44,11 @@ ends after `DELIVERED` and after `CANCELLED`; a cancel between two rounds is see
 
 **Blocked by:** step 1
 
-### 3. Add `GET /api/orders/{order_id}/events`
+### ✅ 3. Add `GET /api/orders/{order_id}/events`
+
+**Status:** built, and followed with `curl -N` at speed 10. An Order with an ETA of 15 minutes gave its five events
+within 2 seconds of their times. With 20 streams open, `GET /api/cart` took 15 ms at most. Ctrl+C does not stop the
+server while a stream is open: uvicorn waits until the caller leaves. A second Ctrl+C stops it at once.
 
 **Proves:** a caller with a Bearer Token gets each change pushed over one open connection.
 

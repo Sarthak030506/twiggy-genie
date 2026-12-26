@@ -187,8 +187,14 @@ async def test_after_an_error_the_next_message_works(
     assert events[-1]["type"] == "done"
 
 
-async def stream(headers: dict, on_piece: Callable[[str], None], gone: asyncio.Event) -> None:
-    """POST /api/chat without httpx, which would wait for the whole answer. `on_piece` gets each
+async def stream(
+    headers: dict,
+    on_piece: Callable[[str], None],
+    gone: asyncio.Event,
+    method: str = "POST",
+    path: str = "/api/chat",
+) -> None:
+    """Calls the app without httpx, which would wait for the whole answer. `on_piece` gets each
     piece as it is sent. Once `gone` is set, the app is told that the caller has left."""
     body = json.dumps({"message": "a dosa please"}).encode()
     requests = [{"type": "http.request", "body": body, "more_body": False}]
@@ -207,10 +213,10 @@ async def stream(headers: dict, on_piece: Callable[[str], None], gone: asyncio.E
         "type": "http",
         "asgi": {"version": "3.0", "spec_version": "2.3"},  # what uvicorn says
         "http_version": "1.1",
-        "method": "POST",
+        "method": method,
         "scheme": "http",
-        "path": "/api/chat",
-        "raw_path": b"/api/chat",
+        "path": path,
+        "raw_path": path.encode(),
         "root_path": "",
         "query_string": b"",
         "headers": [(k.lower().encode(), v.encode()) for k, v in sent_headers.items()],

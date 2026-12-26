@@ -24,6 +24,12 @@ def test_genie_is_told_to_look_before_it_says_where_an_order_is() -> None:
     assert "Always call track_order before you say where an Order is" in prompt_for()
 
 
+def test_genie_is_told_to_ask_before_it_adds_a_different_dish() -> None:
+    prompt = " ".join(prompt_for().split())  # without the line breaks
+
+    assert "do not call add_to_cart or preview_order before they agree" in prompt
+
+
 def test_no_allergens_and_no_budget_read_as_plain_words() -> None:
     prompt = prompt_for(allergens=[], budget=None)
 

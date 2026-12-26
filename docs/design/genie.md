@@ -82,6 +82,8 @@ about the amount; second yes, with the flag.
 | "make it two", Cart empty | asks: two of what? |
 | "make it two", one Dish in the Cart | acts: changes the quantity and previews again |
 | "prawn curry", with a shellfish Allergen | says why not and offers an alternative, without adding it |
+| "a burger", which nobody sells | says so, offers one or two real Dishes with prices, and asks which one and how many; nothing is added and there is no Order Preview until the Customer agrees |
+| "yes, the fried rice", after such an offer | acts: adds 1, because no number was given, and shows the Order Preview |
 | a Dish from another Restaurant, Cart not empty | asks before it replaces the Cart |
 
 The prompt also holds the Customer's Diet, Allergens, Budget and city, read from the Profile at the start

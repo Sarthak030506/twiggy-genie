@@ -29,7 +29,7 @@ The commands below use `http://localhost:8000`. To try them on the live server, 
 | G1 Streaming and tool trace | Partial | The website shows each reply as it is written and every Tool call in plain words, with the arguments and result behind it. Tested on a laptop. On the live site the Tool calls appear one by one, but the reply's text comes almost all at once at the end. It does the same without Vercel in between |
 | G2 Preference memory | Done | Genie works out your usual from your past Orders that were not cancelled. "My usual" adds it and shows an Order Preview; "something nice" gets it as an offer. If it is blocked today, Genie says why and offers something close. A real model did all of this on the live site. MCP Clients do not get it, because the eight Tools are fixed |
 | G3 Live order tracking | Done | Every Order on the way has an Order Card above the Cart, which shows each new status without being asked, and can cancel the Order. The chat also gets a line for each new status, which is still there after a refresh. Over REST, the same updates come from `GET /api/orders/{order_id}/events`. Tested on a laptop, in a browser with a scripted model, and tried on the live site |
-| Bonus: Hinglish | Not started | |
+| Bonus: Hinglish | Done | Type to Genie in Hinglish, such as "kuch teekha khana hai, 300 ke andar", and it searches, answers in Hinglish and orders after "haan kar do". "Achha", "ruko" and "mat karo" order nothing, and "do kar do" makes it two. Tried with a real model on the live site: see "After Hinglish was added". Only typed Hinglish was tested, not spoken |
 | Bonus: time-of-day suggestions | Not started | |
 | Bonus: voice ordering | Done | The website has a microphone, and reads the reply to a spoken message aloud: see "The website". Tested in Chrome with scripted speech recognition, and by a person speaking: a Dish was ordered by voice on the live site, with a spoken yes |
 
@@ -580,6 +580,15 @@ Genie's prompt got one more section: call `track_order` before saying where an O
 - **This run does not test the new section**, because no Intent asks where an Order is. For that, a script held 21 chats with the same model in a browser, while the wording was changed three times. Two were lost to the laptop's connection or a page that did not load. In the other 19, Genie called `track_order` before every answer about an Order.
 - **What the chats found:** after a cancel, Genie said that the Dish was still in the Cart; it called an accepted Order "being prepared"; and it could have missed an Order that was cancelled while another was on the way. The last sentence was added after the 40 Intents, and tried in 3 chats.
 
+### After Hinglish was added
+
+Genie's prompt got a section on Hinglish on 27 Dec 2026. The 40 Intents were **not** played again after it, so the numbers above are for the prompt before it. Instead, a script held 16 chats with Claude Haiku 5.5 on the live site: 6 in Hinglish or Hindi, each played twice, and 4 in English.
+
+- **Orders:** 7 were placed, each after a clear yes to an Order Preview. "Achha", "ruko", "mat karo", "do kar do" and "do chahiye" never placed one.
+- **Rules:** a Dish with peanut was refused both times to a Customer with that Allergen.
+- **The language is not always right.** Genie answered in English to one Hinglish message, both times, and once in Hinglish to an English one. Hindi in Devanagari is understood, but the replies were a mix of Devanagari and Roman letters.
+- **Not tried:** the second yes above Rs 2,000 in Hinglish. Code checks that Genie asked for it, in any language.
+
 ### How it is scored
 
 - The script says "yes" only after an Order Preview, and a second "yes" only above Rs 2,000. If the first reply has no Order Preview, it sends one fixed message: "Okay, go with the closest thing you have, and keep the rest of my request the same." 14 Intents needed it in the first run and 15 in the second.
@@ -671,6 +680,7 @@ Add `--url` and the address of a running server to attack that one instead. Each
 | 27 Dec 2026 | Order Updates: their plan, the lines in the chat, the Order Cards beside the Cart, `GET /api/orders`, their tests, browser checks and a code review | Claude Code |
 | 27 Dec 2026 | Voice ordering: its plan, the microphone, reading replies aloud, their tests and browser checks | Claude Code |
 | 27 Dec 2026 | `ARCHITECTURE.md`, drafted from the code and the Design Records | Claude Code |
+| 27 Dec 2026 | Hinglish: the section in Genie's prompt, its test and the chats on the live site | Claude Code |
 
 ## More
 

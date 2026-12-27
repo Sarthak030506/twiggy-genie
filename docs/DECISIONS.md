@@ -140,7 +140,7 @@ A bonus: the Customer types Hinglish and Genie answers in it. Grilled on 27 Dec 
 | # | Decision | Why |
 |---|---|---|
 | 1 | Only Genie's prompt changes. | The Guardrails and the check before `place_order` are code, and do not depend on the language. |
-| 2 | Genie replies in the language of the latest message. Hindi in Devanagari gets a reply in Roman letters too. | A reply in English to Hinglish would hardly show the feature. |
+| 2 | Genie replies in the language of the latest message. Hindi in Devanagari should get a reply in Roman letters too. | A reply in English to Hinglish would hardly show the feature. On the live site the model does not always keep to this: see the README. |
 | 3 | "Haan" and "kar do" are a yes. "Achha", "ruko" and "mat karo" are not. | "Achha" often only means "I see", and an Order must not start from a guess. |
 | 4 | "Do kar do" means two, and never a yes. | "Do" is both the number 2 and a form of "give". Reading it as a yes would order the wrong quantity. |
 | 5 | Speech stays `en-IN`. | Spoken Hinglish was not tested. |

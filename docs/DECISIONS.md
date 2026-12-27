@@ -133,6 +133,18 @@ A bonus: the Customer speaks to Genie, and Genie answers aloud. Grilled on 27 De
 | 7 | A browser without speech recognition shows no microphone. The message box works in every browser. | A button that cannot work is worse than none. |
 | 8 | One tap starts talking with Genie. The microphone is closed while Genie works and speaks, and opens by itself when the reply has been read. It stays closed after a silence, a tap on Stop or the microphone, a typed message or a click on another button. | A tap before every answer is not a conversation. An open microphone would hear Genie's own voice. The cost is that it can hear someone else in the room, also after "Shall I place it?". The silence keeps it from staying open for long. |
 
+### Hinglish
+
+A bonus: the Customer types Hinglish and Genie answers in it. Grilled on 27 Dec 2026.
+
+| # | Decision | Why |
+|---|---|---|
+| 1 | Only Genie's prompt changes. | The Guardrails and the check before `place_order` are code, and do not depend on the language. |
+| 2 | Genie replies in the language of the latest message. Hindi in Devanagari gets a reply in Roman letters too. | A reply in English to Hinglish would hardly show the feature. |
+| 3 | "Haan" and "kar do" are a yes. "Achha", "ruko" and "mat karo" are not. | "Achha" often only means "I see", and an Order must not start from a guess. |
+| 4 | "Do kar do" means two, and never a yes. | "Do" is both the number 2 and a form of "give". Reading it as a yes would order the wrong quantity. |
+| 5 | Speech stays `en-IN`. | Spoken Hinglish was not tested. |
+
 ### Evals
 
 - For each intent: create a user through `/api/eval/token`, run the conversation through the real chat endpoint, then check database state against the intent's `expect` block.

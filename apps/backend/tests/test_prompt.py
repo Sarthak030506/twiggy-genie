@@ -30,6 +30,14 @@ def test_genie_is_told_to_ask_before_it_adds_a_different_dish() -> None:
     assert "do not call add_to_cart or preview_order before they agree" in prompt
 
 
+def test_genie_is_told_how_to_read_hinglish() -> None:
+    prompt = " ".join(prompt_for().split())  # without the line breaks
+
+    assert "Reply in the language of the Customer's latest message" in prompt
+    assert '"Do kar do" and "do chahiye" change the quantity to 2' in prompt
+    assert '"mat karo", "rehne do" and "achha" alone are not a yes' in prompt
+
+
 def test_no_allergens_and_no_budget_read_as_plain_words() -> None:
     prompt = prompt_for(allergens=[], budget=None)
 
